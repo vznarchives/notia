@@ -128,8 +128,12 @@ function Trend({ values }: { values: number[] }) {
   );
 }
 
-export function PracticeClient({ exams, courses, topics, today }: { exams: Exam[]; courses: { id: string; code: string }[]; topics: { id: string; courseId: string; label: string }[]; today: string }) {
+/** `only`: "form" = just the log form, open; "list" = just the filter and table (inside template accordion rows). */
+export { Trend };
+
+export function PracticeClient({ exams, courses, topics, today, only }: { exams: Exam[]; courses: { id: string; code: string }[]; topics: { id: string; courseId: string; label: string }[]; today: string; only?: "form" | "list" }) {
   const [adding, setAdding] = useState(false);
+  const [formKey, setFormKey] = useState(0);
   const [editing, setEditing] = useState<string | null>(null);
   const [course, setCourse] = useState<string>("all");
   const [pending, start] = useTransition();
@@ -147,10 +151,11 @@ export function PracticeClient({ exams, courses, topics, today }: { exams: Exam[
   );
 
   if (!courses.length) return <p className="rounded-[20px] border border-dashed border-foreground/15 p-6 text-sm text-muted-foreground">Add a course first, then you can log practice exams for it.</p>;
+  if (only === "form") return <ExamForm key={formKey} courses={courses} topics={topics} today={today} onDone={() => setFormKey((k) => k + 1)} />;
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div hidden={only === "list"} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {perCourse.map((c) => (
           <article key={c.id} className="overflow-hidden rounded-[20px] border border-border bg-card">
             <div className="flex items-center justify-between p-4">
@@ -179,7 +184,7 @@ export function PracticeClient({ exams, courses, topics, today }: { exams: Exam[
             </button>
           ))}
         </div>
-        {!adding && (
+        {!adding && only !== "list" && (
           <button onClick={() => setAdding(true)} className="inline-flex h-11 items-center gap-2.5 rounded-[12px] bg-primary py-1 pl-1 pr-4 text-sm text-primary-foreground">
             <span className="grid h-9 w-9 place-items-center rounded-[9px] bg-primary-foreground text-primary">
               <Plus className="h-4 w-4" />

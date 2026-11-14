@@ -244,6 +244,7 @@ export default async function CourseGradesPage({ params, searchParams }: { param
         />
       )}
       <NotiaAccordion
+        key={open ?? "none"}
         c={{
           eyebrow: "GRADES",
           intro: "Enter grades as they come back. Imported scores stay marked until you confirm them.",
