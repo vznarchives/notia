@@ -1,0 +1,12 @@
+/*
+ * Isolation for template pages (not part of the template). Notia's root styles must not leak into
+ * the ported markup: inherited text properties go back to what a fresh page has, as on the original.
+ */
+#main.spartan {
+  letter-spacing: normal;
+  line-height: normal;
+  font-family: sans-serif;
+  font-size: 12px;
+  color: #000;
+  background: rgb(255, 255, 255);
+}
