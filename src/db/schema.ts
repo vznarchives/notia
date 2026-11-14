@@ -99,6 +99,9 @@ export const courses = pgTable(
     notes: text("notes"),
     sourceRef: text("source_ref"),
     createdAt: createdAt(),
+    /** Archived courses keep every record but leave planning, dashboards and pickers (0003). */
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    semester: text("semester"),
   },
   (t) => [uniqueIndex("courses_user_code_uq").on(t.userId, t.code, t.termId)],
 );
@@ -460,7 +463,39 @@ export const mistakeRecords = pgTable("mistake_records", {
   description: text("description").notNull(),
   resolved: boolean("resolved").notNull().default(false),
   createdAt: createdAt(),
+  // Mistake journal (0003)
+  question: text("question"),
+  studentAnswer: text("student_answer"),
+  correctAnswer: text("correct_answer"),
+  explanation: text("explanation"),
+  reviewStep: smallint("review_step").notNull().default(0),
+  nextReviewOn: date("next_review_on"),
+  lastReviewedAt: timestamp("last_reviewed_at", { withTimezone: true }),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  resolvedByAttemptId: uuid("resolved_by_attempt_id").references(() => questionAttempts.id, { onDelete: "set null" }),
 });
+
+/** Practice exams: logged separately from official assessments. Never read by the grade calculator. */
+export const practiceExams = pgTable(
+  "practice_exams",
+  {
+    id: id(),
+    userId: userId(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    takenOn: date("taken_on").notNull(),
+    totalMarks: num("total_marks").notNull(),
+    marks: num("marks").notNull(),
+    difficulty: smallint("difficulty").notNull().default(2),
+    durationMin: integer("duration_min"),
+    topicIds: uuid("topic_ids").array().notNull().default(sql`'{}'::uuid[]`),
+    notes: text("notes"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("practice_exams_course_idx").on(t.courseId)],
+);
 
 /* ───────────────────────── Rewards (auditable) ───────────────────────── */
 

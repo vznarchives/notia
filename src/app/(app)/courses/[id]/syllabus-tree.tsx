@@ -18,7 +18,7 @@ import {
   setPrerequisiteStatusAction,
   updateTopicAction,
 } from "@/app/actions";
-import { COVERAGE_LABEL, COVERAGE_ORDER, type CoverageState } from "@/domain/mastery";
+import { CONFIDENCE_LABEL, COVERAGE_LABEL, COVERAGE_ORDER, type CoverageState } from "@/domain/mastery";
 import { cn } from "@/lib/utils";
 
 const LEVELS = ["chapter", "lesson", "topic", "subtopic", "objective"] as const;
@@ -160,7 +160,7 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf }: { node: Nod
                 <ConfidenceDots rating={props.confidence[node.id]} />
                 <span className="ml-1 flex gap-0.5" role="group" aria-label="Rate confidence">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} onClick={() => act(() => rateConfidenceAction(node.id, n), `Confidence ${n}/5 saved`)} className="h-5 w-5 rounded-full border border-border text-[10px] hover:bg-mauve-soft" title={`Rate ${n} of 5`}>
+                    <button key={n} onClick={() => act(() => rateConfidenceAction(node.id, n), `Confidence saved: ${CONFIDENCE_LABEL[n]}`)} className="h-5 w-5 rounded-full border border-border text-[10px] hover:bg-mauve-soft" title={`${n}: ${CONFIDENCE_LABEL[n]}`} aria-label={`Confidence ${n} of 5: ${CONFIDENCE_LABEL[n]}`}>
                       {n}
                     </button>
                   ))}

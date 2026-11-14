@@ -13,6 +13,7 @@ import type { CareResource } from "@/domain/rewards";
 import { requireUser, signIn, signOut, signUp } from "@/server/auth";
 import * as grades from "@/server/grades";
 import * as gh from "@/server/greenhouse";
+import * as journal from "@/server/journal";
 import { importFall2026 } from "@/server/import/fall2026";
 import * as planner from "@/server/planner";
 import * as study from "@/server/study";
@@ -294,8 +295,62 @@ export async function deleteNoteAction(id: string) {
     await db.delete(t.quickNotes).where(and(eq(t.quickNotes.id, id), eq(t.quickNotes.userId, userId)));
   }, []);
 }
-export async function setMistakeResolvedAction(id: string, resolved: boolean) {
+/** Reopening is always allowed. Resolving needs evidence: see resolveMistakeAction. */
+export async function reopenMistakeAction(id: string) {
   return run(async ({ db, userId }) => {
-    await db.update(t.mistakeRecords).set({ resolved }).where(and(eq(t.mistakeRecords.id, id), eq(t.mistakeRecords.userId, userId)));
-  });
+    await db.update(t.mistakeRecords).set({ resolved: false, resolvedAt: null }).where(and(eq(t.mistakeRecords.id, id), eq(t.mistakeRecords.userId, userId)));
+  }, ["/archive", "/progress"]);
+}
+
+/* ─────────────── Mistake journal ─────────────── */
+
+const mistakeFromForm = (f: FormData) => ({
+  topicId: str(f, "topicId"),
+  question: str(f, "question"),
+  studentAnswer: str(f, "studentAnswer"),
+  correctAnswer: str(f, "correctAnswer"),
+  explanation: str(f, "explanation"),
+  category: str(f, "category"),
+});
+export async function addMistakeAction(f: FormData) {
+  return run(async ({ db, userId }) => {
+    await journal.addMistake(db, userId, mistakeFromForm(f));
+  }, ["/archive", "/progress"]);
+}
+export async function updateMistakeAction(id: string, f: FormData) {
+  return run(({ db, userId }) => journal.updateMistake(db, userId, id, mistakeFromForm(f)), ["/archive"]);
+}
+export async function deleteMistakeAction(id: string) {
+  return run(({ db, userId }) => journal.deleteMistake(db, userId, id), ["/archive", "/progress"]);
+}
+export async function reviewMistakeAction(id: string, outcome: "clear" | "unsure") {
+  return run(({ db, userId }) => journal.reviewMistake(db, userId, id, outcome), ["/archive", "/progress"]);
+}
+export async function resolveMistakeAction(id: string, difficulty: 1 | 2 | 3) {
+  return run(({ db, userId }) => journal.resolveMistake(db, userId, id, { difficulty }), ["/archive", "/progress", "/greenhouse"]);
+}
+
+/* ─────────────── Practice exams ─────────────── */
+
+const practiceFromForm = (f: FormData) => ({
+  courseId: str(f, "courseId"),
+  name: str(f, "name"),
+  takenOn: str(f, "takenOn"),
+  totalMarks: Number(str(f, "totalMarks")),
+  marks: Number(str(f, "marks")),
+  difficulty: Number(str(f, "difficulty") || 2),
+  durationMin: numOrNull(str(f, "durationMin")),
+  topicIds: f.getAll("topicIds").map(String).filter(Boolean),
+  notes: str(f, "notes"),
+});
+export async function addPracticeExamAction(f: FormData) {
+  return run(async ({ db, userId }) => {
+    await journal.addPracticeExam(db, userId, practiceFromForm(f));
+  }, ["/practice", "/progress"]);
+}
+export async function updatePracticeExamAction(id: string, f: FormData) {
+  return run(({ db, userId }) => journal.updatePracticeExam(db, userId, id, practiceFromForm(f)), ["/practice", "/progress"]);
+}
+export async function deletePracticeExamAction(id: string) {
+  return run(({ db, userId }) => journal.deletePracticeExam(db, userId, id), ["/practice", "/progress"]);
 }

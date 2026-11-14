@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { BAND_LABEL, COVERAGE_LABEL, type CoverageState, type MasteryBand } from "@/domain/mastery";
+import { BAND_LABEL, CONFIDENCE_LABEL, COVERAGE_LABEL, type CoverageState, type MasteryBand } from "@/domain/mastery";
 
 const pill = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium leading-5 whitespace-nowrap";
 
@@ -55,9 +55,9 @@ export function CoverageBadge({ state, className }: { state: string; className?:
 export function ConfidenceDots({ rating, className }: { rating: number | null | undefined; className?: string }) {
   if (!rating) return <span className={cn("text-[11px] text-muted-foreground", className)}>Confidence not rated</span>;
   return (
-    <span className={cn("inline-flex items-center gap-1 text-[11px] text-muted-foreground", className)} title="Your self-rated confidence (separate from mastery)">
+    <span className={cn("inline-flex items-center gap-1 text-[11px] text-muted-foreground", className)} title={`Your self-rated confidence: ${CONFIDENCE_LABEL[rating] ?? rating} (separate from mastery)`}>
       Confidence
-      <span className="flex gap-[2px]" aria-label={`${rating} of 5`}>
+      <span className="flex gap-[2px]" aria-label={`${rating} of 5, ${CONFIDENCE_LABEL[rating] ?? ""}`}>
         {Array.from({ length: 5 }, (_, i) => (
           <span key={i} className={cn("h-2 w-2 rounded-full", i < rating ? "bg-[color:var(--mauve)]" : "bg-border")} />
         ))}

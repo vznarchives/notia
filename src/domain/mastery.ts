@@ -181,3 +181,12 @@ export function autoAdvanceCoverage(
   if (evidence.independentCorrectMedHard > 0) lift("independently_tested");
   return target;
 }
+
+/** Self-rated confidence, 1–5. Stored and shown separately from evidence-based mastery. */
+export const CONFIDENCE_LABEL: Record<number, string> = {
+  1: "Unfamiliar",
+  2: "Starting to understand",
+  3: "Understand with help",
+  4: "Usually independent",
+  5: "Confident with unfamiliar problems",
+};
