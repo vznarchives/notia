@@ -43,7 +43,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   notifications: "all",
   celebration: "full",
   density: "comfortable",
-  calmBackground: "hills",
+  calmBackground: "none",
   reducedMotion: false,
   highContrast: false,
   focusOverride: false,
@@ -115,14 +115,14 @@ export function prefsToVars(p: UiPrefs) {
 export const PREFS_COOKIE = "notia_prefs";
 
 export const ROOMS = {
-  hall: { name: "The Great Study Hall", calm: "Today", blurb: "Today's missions, deadlines and progress" },
-  desk: { name: "The Academic Desk", calm: "Plan", blurb: "Daily study planning" },
-  library: { name: "The Library", calm: "Courses", blurb: "Courses, syllabus and knowledge" },
-  observatory: { name: "The Observatory", calm: "Grades", blurb: "Grades, projections and readiness" },
-  conservatory: { name: "The Conservatory", calm: "Greenhouse", blurb: "Your living botanical collection" },
+  hall: { name: "The Great Study Hall", calm: "Dashboard", blurb: "What to do next, deadlines and progress" },
+  desk: { name: "The Academic Desk", calm: "Study Plan", blurb: "Daily and weekly study tasks" },
+  library: { name: "The Library", calm: "My Courses", blurb: "Courses, syllabus and knowledge" },
+  observatory: { name: "The Observatory", calm: "Grades", blurb: "Grades, targets and the path to an A" },
+  conservatory: { name: "The Conservatory", calm: "Conservatory", blurb: "Botanical learning rewards" },
   archive: { name: "The Research Archive", calm: "Mistake journal", blurb: "What past mistakes can teach" },
   chamber: { name: "The Examination Chamber", calm: "Focus", blurb: "One task, full attention" },
-  record: { name: "The Scholar's Record", calm: "Progress", blurb: "XP, tokens and honours" },
+  record: { name: "The Scholar's Record", calm: "Learning Progress", blurb: "Coverage, confidence and mastery" },
   study: { name: "The Warden's Office", calm: "Settings", blurb: "Make Notia comfortable" },
 } as const;
 export type RoomKey = keyof typeof ROOMS;

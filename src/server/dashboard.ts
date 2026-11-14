@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, eq, gte, lte, sql } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
 import { isoDayInTz } from "@/domain/dates";
@@ -142,5 +142,44 @@ export async function dashboardData(db: Db, userId: string, now = new Date()) {
     totals: { xp: await xpTotal(db, userId), tokens: await tokenBalance(db, userId) },
     care: await careBalances(db, userId),
     exams: exams.sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999)),
+    learning: await learningSummary(db, userId, today),
+  };
+}
+
+/**
+ * Coverage, mastery and reviews, counted separately (studying a topic is not mastering it).
+ * Only "topic" rows count; chapters and lessons are containers.
+ */
+export async function learningSummary(db: Db, userId: string, today: string) {
+  const [row] = await db
+    .select({
+      topics: sql<number>`count(*)::int`,
+      covered: sql<number>`count(*) filter (where ${t.topicCoverage.state} in ('independently_tested','completed'))::int`,
+      started: sql<number>`count(*) filter (where coalesce(${t.topicCoverage.state},'not_started') <> 'not_started')::int`,
+      mastered: sql<number>`count(*) filter (where ${t.topicMastery.band} = 'secure')::int`,
+      proficient: sql<number>`count(*) filter (where ${t.topicMastery.band} = 'proficient')::int`,
+      assessed: sql<number>`count(*) filter (where ${t.topicMastery.band} is not null and ${t.topicMastery.band} <> 'not_enough_evidence')::int`,
+    })
+    .from(t.syllabusTopics)
+    .leftJoin(t.topicCoverage, eq(t.topicCoverage.topicId, t.syllabusTopics.id))
+    .leftJoin(t.topicMastery, eq(t.topicMastery.topicId, t.syllabusTopics.id))
+    .where(and(eq(t.syllabusTopics.userId, userId), eq(t.syllabusTopics.level, "topic")));
+  const [rev] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(t.reviewSchedules)
+    .where(and(eq(t.reviewSchedules.userId, userId), lte(t.reviewSchedules.dueOn, today)));
+  const [mis] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(t.mistakeRecords)
+    .where(and(eq(t.mistakeRecords.userId, userId), eq(t.mistakeRecords.resolved, false)));
+  return {
+    topics: Number(row?.topics ?? 0),
+    covered: Number(row?.covered ?? 0),
+    started: Number(row?.started ?? 0),
+    mastered: Number(row?.mastered ?? 0),
+    proficient: Number(row?.proficient ?? 0),
+    assessed: Number(row?.assessed ?? 0),
+    reviewsDue: Number(rev?.n ?? 0),
+    openMistakes: Number(mis?.n ?? 0),
   };
 }

@@ -410,3 +410,6 @@ html.dark[data-calm-bg="hills"] .app-header { background: linear-gradient(180deg
 /* Bare text that sits directly on the photo gets a whisper of contrast. */
 html[data-calm-bg="hills"]:not(.dark) main > div > header .display-title,
 html[data-calm-bg="hills"]:not(.dark) main .mono-label { text-shadow: 0 1px 12px rgb(244 244 240 / 0.7); }
+
+/* Template navigation pill: labels sit on one line, as on the original's top bar */
+.nimbus-label { white-space: nowrap; }

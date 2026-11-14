@@ -21,7 +21,7 @@ export interface StudyStats {
   tokens: number;
   care: { water: number; light: number; nutrients: number };
   today: { minutes: number; goal: number; sessions: number };
-  deadlines: { title: string; course: string; when: string; days: number }[];
+  deadlines: { title: string; course: string; when: string; days: number; kind: string }[];
   targets: { code: string; secured: number; projected: number | null; target: number; gradedToDate: number | null }[];
   attempts: { labels: string[]; solved: number[]; notYet: number[]; independent: number[] };
   mastery: {
@@ -117,7 +117,7 @@ export async function studyStats(db: Db, userId: string, now = new Date()): Prom
     for (const a of g.model.assessments) {
       if (!a.dueAt || a.dueAt.getTime() < now.getTime() || g.model.resultBy.has(a.id)) continue;
       const days = daysBetween(today, isoDayInTz(a.dueAt, tz));
-      if (days <= 30) deadlines.push({ title: a.title, course: c.code, when: a.dueAt.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: tz }), days });
+      if (days <= 30) deadlines.push({ title: a.title, course: c.code, when: a.dueAt.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: tz }), days, kind: a.kind });
     }
   }
   deadlines.sort((a, b) => a.days - b.days);

@@ -31,7 +31,7 @@ export type MasteryBand = "not_enough_evidence" | "emerging" | "developing" | "p
 export const BAND_ORDER: MasteryBand[] = ["not_enough_evidence", "emerging", "developing", "proficient", "secure"];
 
 export const BAND_LABEL: Record<MasteryBand, string> = {
-  not_enough_evidence: "Not enough evidence",
+  not_enough_evidence: "Not assessed",
   emerging: "Emerging",
   developing: "Developing",
   proficient: "Proficient",
@@ -159,9 +159,9 @@ export const COVERAGE_LABEL: Record<CoverageState, string> = {
   not_started: "Not started",
   introduced: "Introduced",
   learning: "Learning",
-  practised: "Practised",
+  practised: "Practising",
   independently_tested: "Independently tested",
-  completed: "Completed",
+  completed: "Covered",
 };
 
 /**
