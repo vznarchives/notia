@@ -66,14 +66,11 @@ export function PrefsProvider({ initial, initialTheme, children }: { initial: Ui
     [persist],
   );
 
-  // Keyboard shortcut: Alt+M switches Immersive ⇄ Calm; Alt+F toggles Focus Override.
+  // Keyboard shortcut: Alt+F toggles Focus Override.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.metaKey || e.ctrlKey) return;
-      if (e.code === "KeyM") {
-        e.preventDefault();
-        set({ mode: latest.current.prefs.mode === "immersive" ? "calm" : "immersive", modeChosen: true });
-      } else if (e.code === "KeyF") {
+      if (e.code === "KeyF") {
         e.preventDefault();
         set({ focusOverride: !latest.current.prefs.focusOverride });
       }

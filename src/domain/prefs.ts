@@ -58,7 +58,8 @@ export function normalizePrefs(raw: unknown): UiPrefs {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const d = DEFAULT_PREFS;
   return {
-    mode: oneOf(r.mode, ["immersive", "calm"] as const, d.mode),
+    // Immersive mode retired with the old app shell: every page is built on the template, so stored values read as Calm.
+    mode: "calm",
     modeChosen: bool(r.modeChosen, d.modeChosen),
     envAnimations: bool(r.envAnimations, d.envAnimations),
     pageTransitions: bool(r.pageTransitions, d.pageTransitions),
