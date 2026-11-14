@@ -8,14 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { archiveCourseAction, deleteCourseAction, updateCourseAction } from "@/app/actions";
 
-export function CourseSettings({ course }: { course: { id: string; title: string; section: string | null; instructor: string | null; color: string; semester: string | null; archived: boolean } }) {
+/** `bare`: render the form only (inside a template accordion row, which already says "Course details"). */
+export function CourseSettings({ course, bare = false }: { course: { id: string; title: string; section: string | null; instructor: string | null; color: string; semester: string | null; archived: boolean }; bare?: boolean }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   return (
-    <details className="rounded-[20px] bg-card p-6">
-      <summary className="cursor-pointer text-sm font-medium">Course details</summary>
+    <Wrap bare={bare}>
       <form
-        className="mt-4 grid gap-3 sm:grid-cols-2"
+        className={bare ? "grid gap-3 sm:grid-cols-2" : "mt-4 grid gap-3 sm:grid-cols-2"}
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
@@ -93,6 +93,16 @@ export function CourseSettings({ course }: { course: { id: string; title: string
           </Button>
         </div>
       </form>
+    </Wrap>
+  );
+}
+
+function Wrap({ bare, children }: { bare: boolean; children: React.ReactNode }) {
+  if (bare) return <>{children}</>;
+  return (
+    <details className="rounded-[20px] bg-card p-6">
+      <summary className="cursor-pointer text-sm font-medium">Course details</summary>
+      {children}
     </details>
   );
 }

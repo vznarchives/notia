@@ -41,3 +41,49 @@ html:has(#main.spartan) .lg-panel { background: linear-gradient(180deg, rgb(255 
 /* The vision portrait frame holds the plant illustration. */
 .notia-plant { position: absolute; inset: 0; display: grid; place-items: end center; }
 .notia-plant svg { width: 78%; height: auto; }
+
+/*
+ * Notia's controls inside the template's dark accordion rows (syllabus, course details).
+ * Same components as elsewhere in Notia; only their theme tokens are set to the row's colours:
+ * the template's #1a1a1a surface, white type, and its faint white borders.
+ */
+.notia-ui-dark {
+  --background: rgba(255, 255, 255, 0.06);
+  --foreground: rgb(255, 255, 255);
+  --card: rgba(255, 255, 255, 0.04);
+  --card-foreground: rgb(255, 255, 255);
+  --popover: rgb(38, 38, 38);
+  --popover-foreground: rgb(255, 255, 255);
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: rgba(255, 255, 255, 0.62);
+  --secondary: rgba(255, 255, 255, 0.1);
+  --secondary-foreground: rgb(255, 255, 255);
+  --accent: rgba(255, 255, 255, 0.1);
+  --accent-foreground: rgb(255, 255, 255);
+  --primary: rgb(255, 255, 255);
+  --primary-foreground: rgb(26, 26, 26);
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.22);
+  --ring: rgba(255, 255, 255, 0.5);
+  --forest: rgb(169, 195, 163);
+  --sage-soft: rgba(169, 195, 163, 0.16);
+  --gold-soft: rgba(209, 182, 126, 0.16);
+  --mauve: rgb(199, 168, 179);
+  --mauve-soft: rgba(199, 168, 179, 0.16);
+  color: rgb(255, 255, 255);
+  font-family: "Inter", "Inter Placeholder", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-align: left;
+  cursor: auto;
+  margin-top: 12px;
+}
+.notia-ui-dark select, .notia-ui-dark input { color-scheme: dark; }
+.notia-ui-dark .tag-pill { border-color: rgba(255, 255, 255, 0.25); }
+/* Assessment cards (template: team portraits) → the assessment's short label in the portrait frame. */
+.notia-portrait {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: rgb(255, 255, 255); font-family: "Inter Display", sans-serif; font-weight: 600;
+  font-size: 64px; letter-spacing: -0.04em;
+}

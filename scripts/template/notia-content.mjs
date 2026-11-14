@@ -431,4 +431,135 @@ function literalsIn(src, from, to, exprs, label) {
   write("faq.tsx", s);
 }
 
-console.log("src/notia: shell, hero, statement, experiences, works, pricing, faq");
+/* ───────────── Process → course header, exam roadmap (steps), upcoming assessments (team) ───────────── */
+{
+  let s = derive("process.tsx", "NotiaProcess", "ProcessContent", ['import Link from "next/link";', 'import { useState, useTransition } from "react";', 'import { useRouter } from "next/navigation";', 'import { toast } from "sonner";'], true);
+  s = s.replace("export function NotiaProcess({ c }: { c: ProcessContent }) {", `export function NotiaProcess({ c }: { c: ProcessContent }) {
+  const [active, setActive] = useState(0);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const pick = (k: number) => ({ role: "button", tabIndex: 0, "aria-expanded": active === k, onClick: () => setActive(k), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActive(k); } }, style: { cursor: "pointer" } });
+  const build = (e: React.MouseEvent) => {
+    if (!c.build.action) return; // plain link
+    e.preventDefault();
+    start(async () => {
+      const r = await c.build.action!();
+      if (r.ok) { toast.success("Roadmap updated"); router.refresh(); } else toast.error(r.error ?? "Couldn't build the roadmap");
+    });
+  };`);
+  s = swap(s, '{"OUR PROCESS"}', "{c.eyebrow}");
+  s = swap(s, '{"From raw data to refined intelligence. Our iterative deployment cycle."}', "{c.title}");
+  // Steps: the template's expanded (u7b82f) and collapsed (17pzoqo) step variants, chosen by state.
+  const stepAt = (v) => s.indexOf(`framer-v-${v}"`) >= 0 ? s.lastIndexOf('<div className="framer-AVG0P', s.indexOf(`framer-v-${v}"`)) : -1;
+  const e0 = stepAt("u7b82f"), c0 = stepAt("17pzoqo");
+  let expTpl = s.slice(e0, closeOf(s, e0)), colTpl = s.slice(c0, closeOf(s, c0));
+  expTpl = literalsIn(expTpl, 0, expTpl.length, ["c.steps[k]?.num", "c.steps[k]?.title", "c.steps[k]?.tag", "c.steps[k]?.text"], "expanded step");
+  colTpl = literalsIn(colTpl, 0, colTpl.length, ["c.steps[k]?.num", "c.steps[k]?.title"], "collapsed step");
+  colTpl = colTpl.replace('<div className="framer-AVG0P', '<div {...pick(k)} className="framer-AVG0P');
+  let steps = 0;
+  for (;;) {
+    const a = s.indexOf('<div className="framer-AVG0P');
+    if (a < 0) break;
+    const k = steps % 4;
+    // wrap the step's slot container so missing milestones leave no empty step
+    const slot = s.lastIndexOf("<div", s.lastIndexOf('-container"', a));
+    const slotEnd = closeOf(s, slot);
+    const b = closeOf(s, a);
+    s = s.slice(0, slot) + `@@STEP_OPEN_${k}@@` + s.slice(slot, a) + `@@STEP_${k}@@` + s.slice(b, slotEnd) + "@@STEP_CLOSE@@" + s.slice(slotEnd);
+    steps++;
+  }
+  if (steps !== 8) throw new Error(`steps: expected 8, found ${steps}`);
+  s = s.replace(/@@STEP_OPEN_(\d)@@/g, (_, k) => `{c.steps[${k}] && (`).replace(/@@STEP_CLOSE@@/g, ")}");
+  s = s.replace(/@@STEP_(\d)@@/g, (_, k) => `{((k) => (active === k ? (\n${expTpl}\n) : (\n${colTpl}\n)))(${k})}`);
+  s = swap(s, '{"WE DON\'T JUST SHIP CODE; WE SHIP COMPETITIVE ADVANTAGES. EVERY STEP IS DESIGNED TO ENSURE YOUR AI INFRASTRUCTURE IS FUTURE-PROOF AND SCALABLE."}', "{c.summary}");
+  s = swap(s, '{"Build Now"}', "{pending ? \"Building…\" : c.build.label}");
+  s = swap(s, 'href="./contact"', 'href={c.build.href} onClick={build} aria-busy={pending}');
+  // Team → upcoming assessments
+  s = swap(s, '{"We are a collective of engineers, designers, and researchers dedicated to the frontier of AI."}', "{c.team.title}");
+  s = swap(s, '{"Bridging the gap between academic research and commercial deployment with precision engineering."}', "{c.team.intro}");
+  s = swap(s, '{"Our Story"}', "{c.team.cta.label}");
+  s = swap(s, 'href="./about"', "href={c.team.cta.href}");
+  const people = [
+    ["SARAH JENKINS", "Head of Machine Learning", "Our focus remains on the ethical deployment of large-scale models. We don't just optimize for performance; we ensure every neural architecture we build is interpretable, secure, and ready for enterprise-grade scrutiny."],
+    [" MARCUS CHENG", "Principal Design Director", "AI shouldn't feel like a black box. My goal is to design intuitive interfaces that make complex data actionable, ensuring that the human-machine collaboration is seamless, visually stunning, and highly efficient for users."],
+    ["ELENA VANCE", "Lead Cognitive Scientist", "We study the cognitive friction between AI output and human decision-making. By applying behavioral science to our agentic workflows, we create tools that naturally align with how your best employees actually think and work."],
+    ["DAVID ROSSI", "Infrastructure Architect", "Latency is the enemy of adoption. I architect the backbone of our solutions to ensure that even the most complex RAG systems deliver sub-second responses, maintaining 99.9% uptime across distributed global compute clusters."],
+  ];
+  let cards = 0;
+  for (let from = 0; ; ) {
+    const a = s.indexOf('<div className="framer-azibb', from);
+    if (a < 0) break;
+    const b = closeOf(s, a);
+    let card = s.slice(a, b);
+    const j = people.findIndex(([n]) => card.includes(`{${JSON.stringify(n)}}`));
+    if (j < 0) throw new Error("assessment card: person not found");
+    const [n, r, bio] = people[j];
+    const it = `c.team.items[${j}]`;
+    card = card.split(`{${JSON.stringify(n)}}`).join(`{${it}?.title}`).split(`{${JSON.stringify(r)}}`).join(`{${it}?.meta}`).split(`{${JSON.stringify(bio)}}`).join(`{${it}?.note}`);
+    card = card.replace(/href="https:\/\/(?:x\.com|github\.com)[^"]*"/g, `href={${it}?.href ?? "#"} aria-label={${it}?.title}`);
+    // portrait photo → the assessment's short label in the same frame (the texture image stays)
+    card = card.replace(/<img [^>]*src="\/_ext\/framerusercontent\.com\/images\/(?!ssKw1Uch7OIVz4Suw9U15iwfys)[^"]+"[^>]*\/>/g, `<span className="notia-portrait">{${it}?.badge}</span>`);
+    const slot = s.lastIndexOf("<div", s.lastIndexOf('-container"', a));
+    const slotEnd = closeOf(s, slot);
+    const wrapped = `{${it} && (\n` + s.slice(slot, a) + card + s.slice(b, slotEnd) + "\n)}";
+    s = s.slice(0, slot) + wrapped + s.slice(slotEnd);
+    cards++;
+    from = slot + wrapped.length;
+  }
+  if (cards !== 8) throw new Error(`assessment cards: expected 8, found ${cards}`);
+  if (/x\.com\/sirdelani|github\.com/.test(s)) throw new Error("template social links left");
+  write("process.tsx", s);
+}
+
+/* ───────────── FAQ → general accordion (any number of rows, any content in the open row) ───────────── */
+{
+  let s = derive("faq.tsx", "NotiaFaq", "AccordionContent", ['import Link from "next/link";', 'import { useState } from "react";'], true).replace("export function NotiaFaq(", "export function NotiaAccordion(");
+  s = s.replace("export function NotiaAccordion({ c }: { c: AccordionContent }) {", `export function NotiaAccordion({ c }: { c: AccordionContent }) {
+  const [open, setOpen] = useState(c.initialOpen ?? 0);
+  const toggle = (k: number) => setOpen((o) => (o === k ? -1 : k));
+  const keys = (k: number) => (e: React.KeyboardEvent) => { if (e.target !== e.currentTarget) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(k); } };`);
+  s = swap(s, '{"COMMON QUERIES"}', "{c.eyebrow}");
+  s = swap(s, '{"Find answers to technical specifications, deployment timelines, and our data security protocols."}', "{c.intro}");
+  s = swap(s, '{"Everything you need to know about our AI."}', "{c.title}");
+  s = swap(s, '{"Contact Support"}', "{c.cta.label}");
+  s = swap(s, 'href="./contact"', "href={c.cta.href}");
+  const compStart = (i) => s.lastIndexOf('<div className="framer-hYikM', i);
+  const fo = compStart(s.indexOf('data-framer-name="Open"')), fc = compStart(s.indexOf('data-framer-name="Close"'));
+  let openTpl = s.slice(fo, closeOf(s, fo)), closeTpl = s.slice(fc, closeOf(s, fc));
+  openTpl = literalsIn(openTpl, 0, openTpl.length, ["c.rows[k]?.q", "c.rows[k]?.a"], "accordion open row");
+  closeTpl = literalsIn(closeTpl, 0, closeTpl.length, ["c.rows[k]?.q"], "accordion closed row");
+  // The open row's answer paragraph can be replaced by any content (row.body).
+  const pAt = openTpl.indexOf('<p className="framer-text framer-styles-preset-ull0yy"');
+  const pEnd = openTpl.indexOf("</p>", pAt) + 4;
+  openTpl = openTpl.slice(0, pAt) + `{c.rows[k]?.body ?? (\n${openTpl.slice(pAt, pEnd)}\n)}` + openTpl.slice(pEnd);
+  // only the row's header toggles it, so controls inside the open row work normally
+  const header = (tpl, expanded) => tpl.replace('<div className="framer-176g870">', `<div className="framer-176g870" role="button" tabIndex={0} aria-expanded={${expanded}} onClick={() => toggle(k)} onKeyDown={keys(k)} style={{ cursor: "pointer" }}>`).replace('tabIndex="0"', "");
+  openTpl = header(openTpl, true);
+  closeTpl = header(closeTpl, false);
+  const first = s.indexOf('<div className="framer-hqme98-container">');
+  const lastStart = s.indexOf('<div className="framer-3dksz-container">');
+  if (first < 0 || lastStart < 0) throw new Error("accordion rows not found");
+  const end = closeOf(s, lastStart);
+  s = s.slice(0, first) + `{c.rows.map((row, k) => (\n<div key={k} className="framer-6gbuax-container">\n{open === k ? (\n${openTpl}\n) : (\n${closeTpl}\n)}\n</div>\n))}` + s.slice(end);
+  if (s.includes('className="framer-hYikM') && (s.match(/className="framer-hYikM/g) || []).length !== 2) throw new Error("accordion: leftover rows");
+  s = swap(s, '{"Insights"}', "{c.more.heading}");
+  s = swap(s, '{"A curated repository of technical frameworks, model benchmarks, and strategic guides for leaders navigating the integration of custom neural architectures."}', "{c.more.intro}");
+  s = swap(s, '{"All articles"}', "{c.more.cta.label}");
+  s = swap(s, 'href="./articles"', "href={c.more.cta.href}");
+  const arts = [
+    ["the-sovereign-cloud-why-on-premise-ai-is-the-future-of-data-privacy", "Transformation", "The Sovereign Cloud: Why On-Premise AI is the Future of Data Privacy", "Explore how federated learning and private hosting are allowing firms to innovate without risking security.", "Frank Joel"],
+    ["the-architecture-of-autonomy-scaling-ai-within-legacy-frameworks", "Architecture", "The Architecture of Autonomy: Scaling AI Within Legacy Frameworks", "A comprehensive guide on integrating custom machine learning models into complex enterprise environments.", "Damilola Manuel"],
+    ["human-centric-automation-designing-ai-that-empowers-your-workforce", "Privacy", "Human-Centric Automation: Designing AI That Empowers Your Workforce", "Why the most successful AI implementations focus on augmenting human talent rather than simply replacing it.", "Deborah Reachie"],
+  ];
+  arts.forEach(([slug, tag, title, desc, by], i) => {
+    s = swap(s, `href="./articles/${slug}"`, `href={c.more.items[${i}].href}`, { all: true });
+    s = swap(s, `{${JSON.stringify(tag)}}`, `{c.more.items[${i}].tag}`, { all: true });
+    s = swap(s, `{${JSON.stringify(title)}}`, `{c.more.items[${i}].title}`, { all: true });
+    s = swap(s, `{${JSON.stringify(desc)}}`, `{c.more.items[${i}].text}`, { all: true });
+    s = swap(s, `{${JSON.stringify(by)}}`, `{c.more.items[${i}].where}`, { all: true });
+  });
+  s = swap(s, '{"Written by"}', '{"Find it in"}', { all: true });
+  write("accordion.tsx", s);
+}
+
+console.log("src/notia: shell, hero, statement, experiences, works, pricing, faq, process, accordion");

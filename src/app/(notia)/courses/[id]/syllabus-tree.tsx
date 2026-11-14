@@ -45,6 +45,8 @@ interface Props {
   prereqs: { id: string; topicId: string; prerequisiteTopicId: string; status: string; sourceRef: string | null }[];
   external: { id: string; label: string }[];
   questionCounts: Record<string, number>;
+  /** Render only this node and its descendants; the node's own title is shown by the caller (template accordion row). */
+  rootId?: string;
 }
 
 export function SyllabusTree(props: Props) {
@@ -67,6 +69,15 @@ export function SyllabusTree(props: Props) {
       else if (msg) toast.success(msg);
     });
 
+  if (props.rootId) {
+    const root = props.topics.find((t) => t.id === props.rootId);
+    if (!root) return null;
+    return (
+      <div className={cn("space-y-2", pending && "opacity-80")}>
+        <TreeNode node={root} depth={0} childrenMap={children} props={props} act={act} labelOf={labelOf} headless />
+      </div>
+    );
+  }
   const roots = children.get(null) ?? [];
   return (
     <div className={cn("space-y-2", pending && "opacity-80")}>
@@ -80,9 +91,10 @@ export function SyllabusTree(props: Props) {
 
 type Act = (fn: () => Promise<{ ok: boolean; error?: string }>, msg?: string) => void;
 
-function TreeNode({ node, depth, childrenMap, props, act, labelOf }: { node: Node; depth: number; childrenMap: Map<string | null, Node[]>; props: Props; act: Act; labelOf: Map<string, string> }) {
+function TreeNode({ node, depth, childrenMap, props, act, labelOf, headless = false }: { node: Node; depth: number; childrenMap: Map<string | null, Node[]>; props: Props; act: Act; labelOf: Map<string, string>; headless?: boolean }) {
   const kids = childrenMap.get(node.id) ?? [];
-  const [open, setOpen] = useState(depth < 1 || node.level === "lesson");
+  const [openState, setOpen] = useState(depth < 1 || node.level === "lesson");
+  const open = headless || openState;
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(node.title);
   const [code, setCode] = useState(node.code ?? "");
@@ -93,12 +105,12 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf }: { node: Nod
   const m = props.mastery[node.id];
   const myPrereqs = props.prereqs.filter((p) => p.topicId === node.id);
 
-  const shell = node.level === "chapter" ? "rounded-[24px] bg-card" : node.level === "lesson" ? "rounded-2xl bg-muted/60" : "";
+  const shell = headless ? "" : node.level === "chapter" ? "rounded-[24px] bg-card" : node.level === "lesson" ? "rounded-2xl bg-muted/60" : "";
 
   return (
-    <div className={cn(shell, node.level === "chapter" ? "p-4 sm:p-6" : node.level === "lesson" ? "p-3 sm:p-4" : "")}>
+    <div className={cn(shell, headless ? "" : node.level === "chapter" ? "p-4 sm:p-6" : node.level === "lesson" ? "p-3 sm:p-4" : "")}>
       <div className={cn("group flex flex-wrap items-start gap-2", isTopic && "border-t border-border py-3.5")}>
-        {kids.length > 0 ? (
+        {headless ? null : kids.length > 0 ? (
           <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? "Collapse" : "Expand"} className="mt-0.5 rounded p-0.5 text-muted-foreground hover:bg-muted">
             <ChevronRight className={cn("h-4 w-4 transition-transform", open && "rotate-90")} />
           </button>
@@ -127,7 +139,7 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf }: { node: Nod
             </form>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn(node.level === "chapter" ? "text-xl font-medium tracking-[-0.03em]" : node.level === "lesson" ? "text-base font-medium tracking-[-0.02em]" : node.level === "objective" ? "text-sm font-light" : "font-medium tracking-[-0.01em]")}>
+              <span hidden={headless} className={cn(node.level === "chapter" ? "text-xl font-medium tracking-[-0.03em]" : node.level === "lesson" ? "text-base font-medium tracking-[-0.02em]" : node.level === "objective" ? "text-sm font-light" : "font-medium tracking-[-0.01em]")}>
                 {node.code && <span className="mr-1.5 text-muted-foreground tabular">{node.code}</span>}
                 {node.title}
               </span>
@@ -209,7 +221,7 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf }: { node: Nod
       </div>
 
       {open && (
-        <div className={cn("mt-2 space-y-2", depth >= 0 && "pl-3 sm:pl-5")}>
+        <div className={cn("mt-2 space-y-2", !headless && "pl-3 sm:pl-5")}>
           {objectiveKids.length > 0 && (
             <ul className="space-y-1 rounded-2xl bg-background/70 p-3">
               <li className="mono-label text-muted-foreground">{"// Learning objectives"}</li>
@@ -359,5 +371,21 @@ function AddNode({ courseId, parentId, parentLevel, act }: { courseId: string; p
         Cancel
       </Button>
     </form>
+  );
+}
+
+/** "Add a chapter or topic" at the top level of a course (used in its own template accordion row). */
+export function AddRoot({ courseId }: { courseId: string }) {
+  const [pending, start] = useTransition();
+  const act: Act = (fn, msg) =>
+    start(async () => {
+      const r = await fn();
+      if (!r.ok) toast.error(r.error ?? "Something went wrong");
+      else if (msg) toast.success(msg);
+    });
+  return (
+    <div className={cn(pending && "opacity-80")}>
+      <AddNode courseId={courseId} parentId={null} parentLevel={null} act={act} />
+    </div>
   );
 }

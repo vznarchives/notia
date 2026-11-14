@@ -91,3 +91,35 @@ export interface FaqContent {
     items: { href: string; tag: string; title: string; text: string; where: string }[];
   };
 }
+
+export interface ProcessContent {
+  eyebrow: string;
+  title: string;
+  /** up to four roadmap milestones; the first is open */
+  steps: ({ num: string; title: string; tag: string; text: string } | undefined)[];
+  summary: string;
+  /** the template's "Build Now" button: a server action (roadmap) or a plain link */
+  build: { label: string; href: string; action?: () => Promise<{ ok: boolean; error?: string }> };
+  team: {
+    title: string;
+    intro: string;
+    cta: { label: string; href: string };
+    items: ({ title: string; meta: string; note: string; badge: string; href: string } | undefined)[];
+  };
+}
+
+export interface AccordionContent {
+  eyebrow: string;
+  intro: string;
+  title: string;
+  cta: { label: string; href: string };
+  /** any number of rows; `body` replaces the answer text in the open row */
+  rows: { q: string; a?: string; body?: React.ReactNode }[];
+  initialOpen?: number;
+  more: {
+    heading: string;
+    intro: string;
+    cta: { label: string; href: string };
+    items: { href: string; tag: string; title: string; text: string; where: string }[];
+  };
+}
