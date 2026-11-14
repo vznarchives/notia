@@ -1,0 +1,301 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { and, eq } from "drizzle-orm";
+import { getDb } from "@/db/client";
+import * as t from "@/db/schema";
+import type { ResultStatus } from "@/domain/grades";
+import type { CoverageState } from "@/domain/mastery";
+import { normalizePrefs, PREFS_COOKIE } from "@/domain/prefs";
+import type { CareResource } from "@/domain/rewards";
+import { requireUser, signIn, signOut, signUp } from "@/server/auth";
+import * as grades from "@/server/grades";
+import * as gh from "@/server/greenhouse";
+import { importFall2026 } from "@/server/import/fall2026";
+import * as planner from "@/server/planner";
+import * as study from "@/server/study";
+import * as syl from "@/server/syllabus";
+
+export type ActionResult<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; error: string };
+
+async function run<T>(fn: (ctx: { userId: string; db: Awaited<ReturnType<typeof getDb>> }) => Promise<T>, paths: string[] = ["/"]): Promise<ActionResult<T>> {
+  const user = await requireUser();
+  const db = await getDb();
+  try {
+    const data = await fn({ userId: user.id, db });
+    for (const p of paths) revalidatePath(p, "layout");
+    return { ok: true, data };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Something went wrong" };
+  }
+}
+
+const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const numOrNull = (v: unknown) => {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+/* ─────────────── Auth ─────────────── */
+
+export async function signUpAction(_: unknown, f: FormData): Promise<{ error?: string }> {
+  try {
+    await signUp({ email: str(f, "email"), password: String(f.get("password") ?? ""), displayName: str(f, "displayName") });
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  redirect("/");
+}
+
+export async function signInAction(_: unknown, f: FormData): Promise<{ error?: string }> {
+  try {
+    await signIn({ email: str(f, "email"), password: String(f.get("password") ?? "") });
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  redirect("/");
+}
+
+export async function signOutAction() {
+  await signOut();
+  redirect("/login");
+}
+
+/* ─────────────── Setup ─────────────── */
+
+export async function importFall2026Action() {
+  return run(async ({ db, userId }) => {
+    const r = await importFall2026(db, userId);
+    await db.update(t.profiles).set({ onboardedAt: new Date() }).where(eq(t.profiles.id, userId));
+    return r;
+  });
+}
+
+export async function skipImportAction() {
+  return run(async ({ db, userId }) => {
+    await db.update(t.profiles).set({ onboardedAt: new Date() }).where(eq(t.profiles.id, userId));
+  });
+}
+
+/* ─────────────── Planner ─────────────── */
+
+export async function rescheduleTaskAction(taskId: string, day: string) {
+  return run(({ db, userId }) => planner.rescheduleTask(db, userId, taskId, day));
+}
+export async function updateTaskAction(taskId: string, patch: { title?: string; durationMin?: number; pinned?: boolean; status?: "planned" | "done" | "skipped" }) {
+  return run(({ db, userId }) => planner.updateTask(db, userId, taskId, patch));
+}
+export async function addTaskAction(input: { title: string; day: string; durationMin: number; courseId?: string | null; topicId?: string | null }) {
+  return run(({ db, userId }) => planner.addCustomTask(db, userId, input).then(() => undefined));
+}
+export async function regeneratePlanAction() {
+  return run(({ db, userId }) => planner.regenerateToday(db, userId).then(() => undefined));
+}
+export async function generateRoadmapAction(assessmentId: string) {
+  return run(({ db, userId }) => planner.generateRoadmap(db, userId, assessmentId).then((r) => ({ realistic: r.realistic })));
+}
+
+/* ─────────────── Focus / study ─────────────── */
+
+export async function startSessionAction(input: { taskId?: string | null; topicId?: string | null; courseId?: string | null; mode: string; plannedMinutes?: number | null }) {
+  return run(({ db, userId }) => study.startSession(db, userId, input).then((s) => ({ sessionId: s.id })), []);
+}
+export async function completeSessionAction(input: study.CompleteSessionInput) {
+  return run(({ db, userId }) => study.completeSession(db, userId, { ...input, now: undefined }));
+}
+export async function abandonSessionAction(sessionId: string) {
+  return run(({ db, userId }) => study.abandonSession(db, userId, sessionId), []);
+}
+
+/* ─────────────── Syllabus ─────────────── */
+
+export async function createCourseAction(input: { code: string; title: string; section?: string; instructor?: string; color?: string }) {
+  return run(({ db, userId }) => syl.createCourse(db, userId, input).then((c) => ({ id: c.id })));
+}
+export async function updateCourseAction(courseId: string, patch: { title?: string; section?: string | null; instructor?: string | null; color?: string; notes?: string | null }) {
+  return run(({ db, userId }) => syl.updateCourse(db, userId, courseId, patch));
+}
+export async function deleteCourseAction(courseId: string) {
+  return run(({ db, userId }) => syl.deleteCourse(db, userId, courseId));
+}
+export async function addTopicAction(input: { courseId: string; parentId: string | null; level: syl.Level; title: string; code?: string | null; week?: number | null }) {
+  return run(({ db, userId }) => syl.addTopic(db, userId, input).then(() => undefined));
+}
+export async function updateTopicAction(topicId: string, patch: Parameters<typeof syl.updateTopic>[3]) {
+  return run(({ db, userId }) => syl.updateTopic(db, userId, topicId, patch));
+}
+export async function deleteTopicAction(topicId: string) {
+  return run(({ db, userId }) => syl.deleteTopic(db, userId, topicId));
+}
+export async function moveTopicAction(topicId: string, dir: "up" | "down") {
+  return run(({ db, userId }) => syl.moveTopic(db, userId, topicId, dir));
+}
+export async function setCoverageAction(topicId: string, state: CoverageState) {
+  return run(({ db, userId }) => study.setCoverage(db, userId, topicId, state));
+}
+export async function rateConfidenceAction(topicId: string, rating: number) {
+  return run(({ db, userId }) => study.rateConfidence(db, userId, topicId, rating));
+}
+export async function addPrerequisiteAction(topicId: string, prerequisiteTopicId: string) {
+  return run(({ db, userId }) => syl.addPrerequisite(db, userId, topicId, prerequisiteTopicId));
+}
+export async function setPrerequisiteStatusAction(id: string, status: "confirmed" | "remove") {
+  return run(({ db, userId }) => syl.setPrerequisiteStatus(db, userId, id, status));
+}
+export async function addQuestionAction(topicId: string, prompt: string, difficulty: number) {
+  return run(({ db, userId }) => syl.addPracticeQuestion(db, userId, topicId, prompt, difficulty).then((q) => ({ id: q.id })));
+}
+
+/* ─────────────── Grades ─────────────── */
+
+export async function saveResultAction(assessmentId: string, input: { score: number | null; maxPoints: number; status: ResultStatus }) {
+  return run(({ db, userId }) => grades.saveResult(db, userId, assessmentId, input));
+}
+export async function confirmResultAction(assessmentId: string) {
+  return run(({ db, userId }) => grades.confirmImportedResult(db, userId, assessmentId));
+}
+export async function clearResultAction(assessmentId: string) {
+  return run(({ db, userId }) => grades.clearResult(db, userId, assessmentId));
+}
+export async function updateComponentAction(componentId: string, patch: Parameters<typeof grades.updateComponent>[3]) {
+  return run(({ db, userId }) => grades.updateComponent(db, userId, componentId, patch));
+}
+export async function addComponentAction(schemeId: string, f: FormData) {
+  return run(({ db, userId }) =>
+    grades.addComponent(db, userId, schemeId, {
+      categoryKey: str(f, "categoryKey") || str(f, "name"),
+      name: str(f, "name"),
+      weight: Number(f.get("weight") ?? 0),
+      expectedCount: numOrNull(f.get("expectedCount")),
+      dropLowest: Number(f.get("dropLowest") || 0),
+      isBonus: f.get("isBonus") === "on",
+      minRequiredPct: numOrNull(f.get("minRequiredPct")),
+    }),
+  );
+}
+export async function deleteComponentAction(componentId: string) {
+  return run(({ db, userId }) => grades.deleteComponent(db, userId, componentId));
+}
+export async function addSchemeAction(courseId: string, name: string, copyFrom?: string | null) {
+  return run(({ db, userId }) => grades.addScheme(db, userId, courseId, name, copyFrom).then(() => undefined));
+}
+export async function deleteSchemeAction(schemeId: string) {
+  return run(({ db, userId }) => grades.deleteScheme(db, userId, schemeId));
+}
+export async function addAssessmentAction(courseId: string, f: FormData) {
+  const due = str(f, "dueAt");
+  return run(({ db, userId }) =>
+    grades
+      .addAssessment(db, userId, courseId, {
+        title: str(f, "title"),
+        categoryKey: str(f, "categoryKey"),
+        kind: str(f, "kind") || "other",
+        dueAt: due ? new Date(due) : null,
+        maxPoints: Number(f.get("maxPoints") || 100),
+      })
+      .then(() => undefined),
+  );
+}
+export async function updateAssessmentAction(assessmentId: string, patch: { title?: string; dueAt?: string | null; maxPoints?: number }) {
+  return run(({ db, userId }) =>
+    grades.updateAssessment(db, userId, assessmentId, {
+      title: patch.title,
+      maxPoints: patch.maxPoints,
+      dueAt: patch.dueAt === undefined ? undefined : patch.dueAt ? new Date(patch.dueAt) : null,
+    }),
+  );
+}
+export async function deleteAssessmentAction(assessmentId: string) {
+  return run(({ db, userId }) => grades.deleteAssessment(db, userId, assessmentId));
+}
+export async function setTargetAction(courseId: string, targetPct: number | null) {
+  return run(({ db, userId }) => grades.setCourseTarget(db, userId, courseId, targetPct));
+}
+
+/* ─────────────── Greenhouse ─────────────── */
+
+export async function buyDecorationAction(slug: string) {
+  return run(({ db, userId }) => gh.buyDecoration(db, userId, slug).then(() => undefined));
+}
+export async function buyPlantAction(slug: string, zoneId: string) {
+  return run(({ db, userId }) => gh.buyPlant(db, userId, slug, zoneId).then(() => undefined));
+}
+export async function swapStarterAction(plantId: string, slug: string) {
+  return run(({ db, userId }) => gh.swapStarter(db, userId, plantId, slug));
+}
+export async function setActivePlantAction(plantId: string) {
+  return run(({ db, userId }) => gh.setActivePlant(db, userId, plantId));
+}
+export async function placeDecorationAction(itemId: string, zoneId: string | null) {
+  return run(({ db, userId }) => gh.placeDecoration(db, userId, itemId, zoneId));
+}
+export async function renamePlantAction(plantId: string, nickname: string) {
+  return run(async ({ db, userId }) => {
+    await db
+      .update(t.ownedPlants)
+      .set({ nickname: nickname.trim().slice(0, 40) || null })
+      .where(and(eq(t.ownedPlants.id, plantId), eq(t.ownedPlants.userId, userId)));
+  });
+}
+
+/* ─────────────── Settings ─────────────── */
+
+/** Display mode + sensory settings. Presentation only; never revalidates pages (so nothing re-mounts). */
+export async function savePrefsAction(raw: unknown, theme: "system" | "light" | "dark") {
+  return run(async ({ db, userId }) => {
+    const prefs = normalizePrefs(raw);
+    const th = ["system", "light", "dark"].includes(theme) ? theme : "system";
+    await db.update(t.profiles).set({ uiPrefs: prefs as unknown as Record<string, unknown>, theme: th, reducedMotion: prefs.reducedMotion }).where(eq(t.profiles.id, userId));
+    const store = await cookies();
+    store.set(PREFS_COOKIE, JSON.stringify(prefs), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    store.set("notia_theme", th, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  }, []);
+}
+
+export async function updateProfileAction(input: { displayName: string; dailyStudyMinutes: number }) {
+  return run(async ({ db, userId }) => {
+    const mins = Math.round(input.dailyStudyMinutes);
+    if (!(mins >= 15 && mins <= 600)) throw new Error("Daily study time should be between 15 and 600 minutes");
+    await db.update(t.profiles).set({ displayName: input.displayName.trim() || "Nadia", dailyStudyMinutes: mins }).where(eq(t.profiles.id, userId));
+  });
+}
+
+/* ─────────────── Conservatory care, notes, archive ─────────────── */
+
+export async function applyCareAction(plantId: string, resource: CareResource) {
+  return run(({ db, userId }) => gh.applyCare(db, userId, plantId, resource));
+}
+export async function saveZoneLayoutAction(zoneId: string, layout: unknown) {
+  return run(({ db, userId }) => gh.saveZoneLayout(db, userId, zoneId, layout), []);
+}
+export async function loadNotesAction() {
+  return run(async ({ db, userId }) => {
+    const rows = await db.select().from(t.quickNotes).where(eq(t.quickNotes.userId, userId));
+    rows.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+    return rows.map((r) => ({ id: r.id, body: r.body, updatedAt: r.updatedAt.toISOString() }));
+  }, []);
+}
+export async function saveNoteAction(id: string | null, body: string) {
+  return run(async ({ db, userId }) => {
+    const text = body.slice(0, 20000);
+    if (id) {
+      await db.update(t.quickNotes).set({ body: text, updatedAt: new Date() }).where(and(eq(t.quickNotes.id, id), eq(t.quickNotes.userId, userId)));
+      return { id };
+    }
+    const [row] = await db.insert(t.quickNotes).values({ userId, body: text }).returning();
+    return { id: row.id };
+  }, []);
+}
+export async function deleteNoteAction(id: string) {
+  return run(async ({ db, userId }) => {
+    await db.delete(t.quickNotes).where(and(eq(t.quickNotes.id, id), eq(t.quickNotes.userId, userId)));
+  }, []);
+}
+export async function setMistakeResolvedAction(id: string, resolved: boolean) {
+  return run(async ({ db, userId }) => {
+    await db.update(t.mistakeRecords).set({ resolved }).where(and(eq(t.mistakeRecords.id, id), eq(t.mistakeRecords.userId, userId)));
+  });
+}

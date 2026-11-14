@@ -1,0 +1,412 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-forest: var(--forest);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-mauve: var(--mauve);
+  --color-mauve-soft: var(--mauve-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-stone: var(--stone);
+  --color-ivory: var(--ivory);
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-charcoal: var(--charcoal);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * NOTIA botanical palette — calm, low-saturation, sensory-friendly.
+ * forest green · sage · ivory · stone · dusty mauve · champagne gold · charcoal
+ * No pure red anywhere: "attention" uses muted terracotta, never alarm colours.
+ */
+:root {
+  /* Calm (default): Spartan-style neutrals with one muted sage accent */
+  --canvas: #f0f0f0;
+  --ink: #1a1a1a;
+  --forest: #3f5a45;
+  --sage: #8fa58a;
+  --sage-soft: #e7ede3;
+  --mauve: #8c6f79;
+  --mauve-soft: #f1eaec;
+  --gold: #9a7d45;
+  --gold-soft: #f3eee2;
+  --stone: #ededed;
+  --ivory: #fafaf8;
+  --charcoal: #1a1a1a;
+
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #1a1a1a;
+  --primary-foreground: #ffffff;
+  --secondary: #ededed;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f0f0f0;
+  --muted-foreground: #6b6b6b;
+  --accent: #ededed;
+  --accent-foreground: #1a1a1a;
+  --destructive: #a5604a;
+  --border: #e4e4e4;
+  --input: #d9d9d9;
+  --ring: #8a8a8a;
+  --chart-1: #1a1a1a;
+  --chart-2: #8fa58a;
+  --chart-3: #9a7d45;
+  --chart-4: #8c6f79;
+  --chart-5: #6b7d8a;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1a1a1a;
+  --sidebar-primary: #1a1a1a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ededed;
+  --sidebar-accent-foreground: #1a1a1a;
+  --sidebar-border: #e4e4e4;
+  --sidebar-ring: #8a8a8a;
+}
+
+.dark {
+  --canvas: #161616;
+  --ink: #ededed;
+  --forest: #a9c3a3;
+  --sage: #7e9a84;
+  --sage-soft: #222a22;
+  --mauve: #c7a8b3;
+  --mauve-soft: #2c2427;
+  --gold: #d1b67e;
+  --gold-soft: #2c271c;
+  --stone: #262626;
+  --ivory: #ededed;
+  --charcoal: #ededed;
+
+  --background: #0d0d0d;
+  --foreground: #ededed;
+  --card: #1d1d1d;
+  --card-foreground: #ededed;
+  --popover: #1f1f1f;
+  --popover-foreground: #ededed;
+  --primary: #ededed;
+  --primary-foreground: #111111;
+  --secondary: #262626;
+  --secondary-foreground: #ededed;
+  --muted: #1a1a1a;
+  --muted-foreground: #9a9a9a;
+  --accent: #262626;
+  --accent-foreground: #ededed;
+  --destructive: #d29a85;
+  --border: #2a2a2a;
+  --input: #353535;
+  --ring: #6a6a6a;
+  --chart-1: #ededed;
+  --chart-2: #7e9a84;
+  --chart-3: #d1b67e;
+  --chart-4: #c7a8b3;
+  --chart-5: #94a7b5;
+  --sidebar: #1d1d1d;
+  --sidebar-foreground: #ededed;
+  --sidebar-primary: #ededed;
+  --sidebar-primary-foreground: #111111;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #ededed;
+  --sidebar-border: #2a2a2a;
+  --sidebar-ring: #6a6a6a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-sans), sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+}
+
+/* Reduced motion: honour the OS setting and NOTIA's own toggle. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Gentle leaf sway for plants — disabled by reduced motion above. */
+@keyframes notia-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.2deg); }
+}
+.notia-sway { animation: notia-sway 9s ease-in-out infinite; transform-origin: 50% 100%; }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ════════════════════════════════════════════════════════════════════
+   IMMERSIVE ACADEMIA — dark academia tokens + Liquid Glass.
+   Same components, same data; only these tokens and the backdrop differ.
+   Calm mode is the default token set above (ivory / sage / charcoal).
+   ════════════════════════════════════════════════════════════════════ */
+:root {
+  --glass-blur: 14px;
+  --bg-brightness: 0.8;
+}
+
+html[data-mode="immersive"] {
+  --forest: #b5cf9f;
+  --sage: #8fa276;
+  --sage-soft: rgb(132 150 96 / 0.2);
+  --mauve: #d3b3ba;
+  --mauve-soft: rgb(170 120 132 / 0.2);
+  --gold: #dcc083;
+  --gold-soft: rgb(205 168 92 / 0.16);
+  --stone: rgb(255 240 210 / 0.08);
+  --ivory: #f1e8d3;
+  --charcoal: #f1e8d3;
+
+  --background: #120f0b;
+  --foreground: #efe6d2;
+  --card: rgb(27 21 15 / 0.62);
+  --card-foreground: #efe6d2;
+  --popover: #1e1811;
+  --popover-foreground: #efe6d2;
+  --primary: #cdae6a;
+  --primary-foreground: #1b140a;
+  --secondary: rgb(132 150 96 / 0.22);
+  --secondary-foreground: #e2e8cc;
+  --muted: rgb(255 240 210 / 0.07);
+  --muted-foreground: #bdb198;
+  --accent: rgb(170 120 132 / 0.2);
+  --accent-foreground: #f0dde0;
+  --destructive: #e0a48c;
+  --border: rgb(232 206 150 / 0.17);
+  --input: rgb(232 206 150 / 0.28);
+  --ring: #cdae6a;
+  --chart-1: #b5cf9f;
+  --chart-2: #8fa276;
+  --chart-3: #dcc083;
+  --chart-4: #d3b3ba;
+  --chart-5: #9fb2c2;
+  --sidebar: rgb(16 12 8 / 0.6);
+  --sidebar-foreground: #efe6d2;
+  --sidebar-primary: #cdae6a;
+  --sidebar-primary-foreground: #1b140a;
+  --sidebar-accent: rgb(205 168 92 / 0.16);
+  --sidebar-accent-foreground: #f3e3ba;
+  --sidebar-border: rgb(232 206 150 / 0.14);
+  --sidebar-ring: #cdae6a;
+}
+
+html[data-mode="immersive"] body {
+  background: #120f0b;
+}
+/* Engraved display serif for headings in the immersive world */
+html[data-mode="immersive"] :is(h1, h2, h3) {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: 0.005em;
+  font-weight: 500;
+}
+
+/* Liquid Glass: every card-like surface becomes a frosted pane over the room. */
+html[data-mode="immersive"] :is(.bg-card, .glass) {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  box-shadow:
+    inset 0 1px 0 rgb(255 236 190 / 0.1),
+    inset 0 0 0 1px rgb(255 236 190 / 0.03),
+    0 12px 32px rgb(0 0 0 / 0.28);
+}
+html[data-mode="immersive"] .bg-sidebar,
+html[data-mode="immersive"] .glass-bar {
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(1.2);
+  backdrop-filter: blur(calc(var(--glass-blur) * 1.4)) saturate(1.2);
+}
+html[data-mode="immersive"] :is(input, select, textarea) {
+  background-color: rgb(12 9 6 / 0.45);
+}
+html[data-mode="immersive"] select option { background: #1e1811; color: #efe6d2; }
+
+/* Calm glass: simple, opaque, high-contrast panels. */
+html[data-mode="calm"] .glass:not(.fpb .glass) { background: var(--card); }
+
+/* Mode-specific content */
+html[data-mode="calm"] .immersive-only { display: none !important; }
+html[data-mode="immersive"] .calm-only { display: none !important; }
+
+/* Calm is quiet: no decorative motion at all. */
+html[data-mode="calm"] .notia-sway,
+html[data-plant-anim="false"] .notia-sway { animation: none; }
+
+/* High contrast (either mode) */
+html[data-contrast="high"] { --muted-foreground: #4a4a44; --border: #8b8779; --input: #7a766a; }
+html[data-contrast="high"].dark { --muted-foreground: #d9d5c8; --border: #8e9a90; --input: #9aa59c; --foreground: #ffffff; }
+html[data-contrast="high"][data-mode="immersive"] {
+  --foreground: #fffaf0; --muted-foreground: #e6dcc6; --border: rgb(245 225 175 / 0.5); --input: rgb(245 225 175 / 0.6);
+  --card: rgb(18 14 10 / 0.9); --sidebar: rgb(12 9 6 / 0.92);
+}
+
+/* UI density */
+html[data-density="compact"] { font-size: 14.5px; }
+
+/* Notification frequency: "quiet" keeps errors and warnings, hides routine confirmations. */
+html[data-notify="quiet"] [data-sonner-toast][data-type="success"],
+html[data-notify="quiet"] [data-sonner-toast][data-type="default"] { display: none !important; }
+
+/* ── Room backdrop ───────────────────────────────────────────────── */
+.room-backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #120f0b; }
+.room-backdrop .room-art { position: absolute; inset: -3%; width: 106%; height: 106%; filter: brightness(var(--bg-brightness)); }
+html[data-transitions="true"] .room-backdrop .room-art { animation: room-in 700ms ease-out both; }
+html[data-move="true"] .room-backdrop .room-drift { animation: room-drift 60s ease-in-out infinite alternate; }
+.room-backdrop .room-drift { position: absolute; inset: 0; }
+@keyframes room-in { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+@keyframes room-drift { from { transform: translate3d(-0.8%, 0, 0) scale(1.02); } to { transform: translate3d(0.8%, -0.6%, 0) scale(1.05); } }
+.room-vignette { position: absolute; inset: 0; background:
+  radial-gradient(120% 90% at 50% 30%, transparent 35%, rgb(8 6 4 / 0.55) 100%),
+  linear-gradient(180deg, rgb(8 6 4 / 0.35) 0%, transparent 22%, transparent 55%, rgb(8 6 4 / 0.72) 100%); }
+.room-grain { position: absolute; inset: 0; opacity: 0.11; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+html[data-textures="false"] .room-grain, html[data-textures="false"] .ornament { display: none; }
+
+/* Rain on the windows, dust in the light, candle flicker — all optional. */
+.room-fx { position: absolute; inset: 0; display: none; }
+html[data-fx="true"] .room-fx { display: block; }
+.fx-rain { position: absolute; inset: -20% 0 0 0; opacity: 0.16;
+  background-image: repeating-linear-gradient(100deg, transparent 0 22px, rgb(210 225 235 / 0.9) 22px 23px, transparent 23px 61px);
+  background-size: 180px 260px; animation: fx-rain 0.9s linear infinite;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 75%); mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 75%); }
+@keyframes fx-rain { to { background-position: -46px 260px; } }
+.fx-mote { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgb(255 232 180 / 0.75); filter: blur(0.6px); animation: fx-mote 16s ease-in-out infinite; }
+@keyframes fx-mote { 0%, 100% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 0.9; } 50% { transform: translate(40px, -70px); opacity: 0.5; } 80% { opacity: 0.8; } }
+.fx-candle { animation: fx-candle 4.5s ease-in-out infinite; transform-origin: center; }
+@keyframes fx-candle { 0%, 100% { opacity: 0.85; } 40% { opacity: 1; } 55% { opacity: 0.72; } 70% { opacity: 0.95; } }
+html[data-fx="false"] .fx-candle { animation: none; }
+
+/* Ornamental room title */
+.ornament { color: var(--gold); opacity: 0.85; }
+.room-eyebrow { font-family: var(--font-display), Georgia, serif; letter-spacing: 0.28em; text-transform: uppercase; font-size: 0.72rem; color: var(--gold); }
+
+/* Plant unfurl + celebration */
+@keyframes notia-unfurl { from { transform: scale(0.55) rotate(-14deg); opacity: 0.2; } to { transform: none; opacity: 1; } }
+html[data-plant-anim="true"] .plant-unfurl { animation: notia-unfurl 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: 50% 85%; }
+@keyframes leaf-float { from { transform: translate(0, 0) rotate(0); opacity: 0; } 15% { opacity: 1; } to { transform: translate(var(--dx), -160px) rotate(var(--rot)); opacity: 0; } }
+.leaf-burst span { position: absolute; left: 50%; bottom: 40%; width: 10px; height: 16px; border-radius: 80% 0 80% 0; background: var(--forest); animation: leaf-float 1900ms ease-out both; }
+html[data-celebrate="off"] .leaf-burst, html[data-plant-anim="false"] .leaf-burst { display: none; }
+html[data-celebrate="subtle"] .leaf-burst span:nth-child(n + 4) { display: none; }
+
+/* Content sits above the backdrop */
+.app-layer { position: relative; z-index: 1; }
+
+/* ── Calm (Spartan) surface rules ──────────────────────────────────── */
+/* Top-level cards sit flat on the canvas: no outline, just white on grey. */
+html[data-mode="calm"] :is(.rounded-2xl, .rounded-3xl).bg-card { border-color: transparent; }
+.mono-label { font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.02em; text-transform: uppercase; }
+.tag-pill { display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.6rem; font-family: var(--font-mono), monospace; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.02em; }
+html[data-mode="calm"] .tag-pill { border-color: color-mix(in oklab, var(--foreground) 18%, transparent); }
+.display-title { font-size: clamp(2.1rem, 4.6vw, 3.6rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; }
+.display-title .lead { color: color-mix(in oklab, var(--foreground) 40%, transparent); }
+
+/* ── Calm refinements ──────────────────────────────────────────────── */
+/* The floating header gets a soft canvas fade so content never collides with it. */
+html[data-mode="calm"] .app-header { background: linear-gradient(180deg, var(--canvas) 0%, var(--canvas) 58%, transparent 100%); }
+/* Section headings: one consistent display scale */
+html[data-mode="calm"] main h2.text-xl { font-size: 1.75rem; font-weight: 500; letter-spacing: -0.04em; line-height: 1.15; }
+html[data-mode="calm"] main h2.text-lg { font-size: 1.2rem; font-weight: 500; letter-spacing: -0.03em; }
+/* Provenance stays available but quiet: one line, full text on hover/focus. */
+html[data-mode="calm"] .source-ref { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; opacity: 0.75; cursor: help; }
+html[data-mode="calm"] .source-ref:hover, html[data-mode="calm"] .source-ref:focus { -webkit-line-clamp: unset; opacity: 1; }
+/* Tables: hairlines, mono column labels */
+html[data-mode="calm"] table thead th { font-family: var(--font-mono), monospace; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* ── Calm background photo ─────────────────────────────────────────── */
+.calm-backdrop { display: none; }
+html[data-calm-bg="hills"] .calm-backdrop {
+  display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(244 244 240 / 0.30) 0%, rgb(244 244 240 / 0.12) 34%, rgb(240 241 236 / 0.40) 62%, rgb(236 238 232 / 0.62) 100%),
+    url("/backgrounds/misty-hills.jpg") center 62% / cover no-repeat;
+}
+@media (min-width: 640px) {
+  html[data-calm-bg="hills"] .calm-backdrop { inset: 10px; border-radius: 20px; }
+}
+html.dark[data-calm-bg="hills"] .calm-backdrop {
+  background:
+    linear-gradient(180deg, rgb(13 13 13 / 0.55) 0%, rgb(13 13 13 / 0.45) 40%, rgb(13 13 13 / 0.72) 100%),
+    url("/backgrounds/misty-hills.jpg") center 62% / cover no-repeat;
+}
+/* The canvas becomes transparent so the photo shows; the header fades by blur, not by a grey band. */
+html[data-calm-bg="hills"] .bg-canvas.app-canvas { background: transparent; }
+html[data-calm-bg="hills"] .app-header {
+  background: linear-gradient(180deg, rgb(244 244 240 / 0.55), transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+html.dark[data-calm-bg="hills"] .app-header { background: linear-gradient(180deg, rgb(13 13 13 / 0.6), transparent); }
+/* Bare text that sits directly on the photo gets a whisper of contrast. */
+html[data-calm-bg="hills"]:not(.dark) main > div > header .display-title,
+html[data-calm-bg="hills"]:not(.dark) main .mono-label { text-shadow: 0 1px 12px rgb(244 244 240 / 0.7); }
