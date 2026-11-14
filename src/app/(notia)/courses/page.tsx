@@ -79,6 +79,7 @@ export default async function CoursesPage() {
           intro: active.length
             ? `${active.length === 1 ? "One course" : `${active.length} courses`} this term${hidden ? ` (showing 4; ${hidden} more on Learning Progress)` : ""}. Coverage is what you've studied; mastery is what you've shown on your own.`
             : "No courses yet. Add one, or import Fall 2026 from the Dashboard.",
+          switch: { left: "Active", right: "Archived", note: `(${archived.length})`, label: "Show archived courses" },
           active: shown,
           archived: archivedTiers,
           news: `${active.length} active · ${archived.length} archived · ${topics.length} topics tracked across your courses.`,

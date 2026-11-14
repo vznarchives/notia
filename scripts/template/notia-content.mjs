@@ -267,7 +267,7 @@ function literalsIn(src, from, to, exprs, label) {
     if (i < 0) throw new Error(`unknown project card ${hrefM?.[1]}`);
     const aEnd = s.indexOf("</a>", a) + 4;
     let card = s.slice(a, aEnd);
-    card = literalsIn(card, 0, card.length, [`c.deadlines[${i}].title`, `c.deadlines[${i}].due`, '"Due"', `c.deadlines[${i}].left`, '"Time left"', `c.deadlines[${i}].kind`, '"Type"', `c.deadlines[${i}].status`, '"Status"'], `deadline card ${i}`);
+    card = literalsIn(card, 0, card.length, [`c.deadlines[${i}].title`, `c.deadlines[${i}].due`, "c.labels[0]", `c.deadlines[${i}].left`, "c.labels[1]", `c.deadlines[${i}].kind`, "c.labels[2]", `c.deadlines[${i}].status`, "c.labels[3]"], `deadline card ${i}`);
     card = card.replace(/href="\.\/project\/[^"]+"/, `href={c.deadlines[${i}].href}`);
     card = card.replace(/<img [^>]*\/>/, `<span className="notia-ticker-text notia-ink-dark">{c.deadlines[${i}].course}</span>`);
     card = card.replace("<a className=", "<Link className=").replace(/<\/a>$/, "</Link>");
@@ -281,7 +281,7 @@ function literalsIn(src, from, to, exprs, label) {
   }
   if (cards !== 14) throw new Error(`deadline cards: expected 14, found ${cards}`);
   // Capabilities → My Courses
-  s = swap(s, '{"CAPABILITIES"}', '{"MY COURSES"}', { count: 1 });
+  s = swap(s, '{"CAPABILITIES"}', '{c.courses.eyebrow ?? "MY COURSES"}', { count: 1 });
   s = swap(s, '{"We bridge the gap between abstract machine learning and practical business utility through bespoke engineering."}', "{c.courses.intro}", { count: 1 });
   s = swap(s, '{"Tailored Intelligence for Modern Enterprises."}', "{c.courses.title}", { count: 1 });
   s = swap(s, '{"Start Build"}', "{c.courses.cta}", { count: 1 });
@@ -332,7 +332,7 @@ function literalsIn(src, from, to, exprs, label) {
 {
   let s = derive("pricing.tsx", "NotiaPricing", "PricingContent", ['import Link from "next/link";'], true);
   s = s.replace("export function NotiaPricing({ c }: { c: PricingContent }) {", `export function NotiaPricing({ c }: { c: PricingContent }) {
-  const [archived, setArchived] = useState(false);
+  const [archived, setArchived] = useState(c.switch.startRight ?? false);
   const tiers = archived ? c.archived : c.active;`);
   s = s.replace('import Link from "next/link";', 'import Link from "next/link";\nimport { useState } from "react";');
   s = swap(s, '{"Pricing"}', "{c.heading}");
@@ -365,10 +365,10 @@ function literalsIn(src, from, to, exprs, label) {
     s = s.slice(0, start) + `{tiers[${k}] && (\n` + s.slice(start, end) + `\n)}` + s.slice(end);
   }
   // The billing switch → Active / Archived, a real switch.
-  s = swap(s, '{"Monthly"}', '{"Active"}', { all: true });
-  s = swap(s, '{"Annually"}', '{"Archived"}', { all: true });
-  s = swap(s, '{"(Save 20%)"}', "{`(${c.archived.length})`}", { all: true });
-  s = s.split('<div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex="0"').join('<div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex={0} role="switch" aria-checked={archived} aria-label="Show archived courses" onClick={() => setArchived((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setArchived((v) => !v); } }}');
+  s = swap(s, '{"Monthly"}', "{c.switch.left}", { all: true });
+  s = swap(s, '{"Annually"}', "{c.switch.right}", { all: true });
+  s = swap(s, '{"(Save 20%)"}', "{c.switch.note}", { all: true });
+  s = s.split('<div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex="0"').join('<div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex={0} role="switch" aria-checked={archived} aria-label={c.switch.label} onClick={() => setArchived((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setArchived((v) => !v); } }}');
   // knob: the template's other variants move it to left:0 — left = Active, right = Archived
   s = s.split('<div className="framer-jg6i2l" style={{').join('<div className="framer-jg6i2l" style={{ ...(archived ? {} : { left: 0, right: "unset" }), transition: "left 200ms ease, right 200ms ease", ');
   s = swap(s, '{"//SPARTAN"}', '{"//NOTIA"}');

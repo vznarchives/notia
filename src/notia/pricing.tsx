@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { PricingContent } from "./types";
 
 export function NotiaPricing({ c }: { c: PricingContent }) {
-  const [archived, setArchived] = useState(false);
+  const [archived, setArchived] = useState(c.switch.startRight ?? false);
   const tiers = archived ? c.archived : c.active;
   return (
     <section className="framer-xvtoea" id="pricing">
@@ -427,10 +427,10 @@ export function NotiaPricing({ c }: { c: PricingContent }) {
                 <div className="framer-1vhbjqe">
                   <div className="framer-e2mg6z" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                     <p className="framer-text framer-styles-preset-17n3pxf" data-styles-preset="bPjyljBzb" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26)))"}}>
-                      {"Active"}
+                      {c.switch.left}
                     </p>
                   </div>
-                  <div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex={0} role="switch" aria-checked={archived} aria-label="Show archived courses" onClick={() => setArchived((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setArchived((v) => !v); } }} style={{"--border-bottom-width":"1px","--border-color":"var(--token-9087304d-dc78-44e9-8bf8-71fff2eb7ef1, rgba(31, 31, 31, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
+                  <div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex={0} role="switch" aria-checked={archived} aria-label={c.switch.label} onClick={() => setArchived((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setArchived((v) => !v); } }} style={{"--border-bottom-width":"1px","--border-color":"var(--token-9087304d-dc78-44e9-8bf8-71fff2eb7ef1, rgba(31, 31, 31, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
                     <div className="framer-jg6i2l" style={{ ...(archived ? {} : { left: 0, right: "unset" }), transition: "left 200ms ease, right 200ms ease", "backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                       <div className="framer-7wkctt-container">
                         <div style={{"display":"contents"}}>
@@ -446,12 +446,12 @@ export function NotiaPricing({ c }: { c: PricingContent }) {
                   <div className="framer-13i7pcy">
                     <div className="framer-2729bq" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                       <p className="framer-text framer-styles-preset-17n3pxf" data-styles-preset="bPjyljBzb" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26)))"}}>
-                        {"Archived"}
+                        {c.switch.right}
                       </p>
                     </div>
                     <div className="framer-f6gcmp" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-8bd3e8bd-c381-4ace-be55-ac65455a2545, rgba(26, 26, 26, 0.6))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                       <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-8bd3e8bd-c381-4ace-be55-ac65455a2545, rgba(26, 26, 26, 0.6)))"}}>
-                        {`(${c.archived.length})`}
+                        {c.switch.note}
                       </p>
                     </div>
                   </div>
@@ -839,10 +839,10 @@ export function NotiaPricing({ c }: { c: PricingContent }) {
                 <div className="framer-1vhbjqe">
                   <div className="framer-e2mg6z" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                     <p className="framer-text framer-styles-preset-17n3pxf" data-styles-preset="bPjyljBzb" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26)))"}}>
-                      {"Active"}
+                      {c.switch.left}
                     </p>
                   </div>
-                  <div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex={0} role="switch" aria-checked={archived} aria-label="Show archived courses" onClick={() => setArchived((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setArchived((v) => !v); } }} style={{"--border-bottom-width":"1px","--border-color":"var(--token-9087304d-dc78-44e9-8bf8-71fff2eb7ef1, rgba(31, 31, 31, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
+                  <div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex={0} role="switch" aria-checked={archived} aria-label={c.switch.label} onClick={() => setArchived((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setArchived((v) => !v); } }} style={{"--border-bottom-width":"1px","--border-color":"var(--token-9087304d-dc78-44e9-8bf8-71fff2eb7ef1, rgba(31, 31, 31, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
                     <div className="framer-jg6i2l" style={{ ...(archived ? {} : { left: 0, right: "unset" }), transition: "left 200ms ease, right 200ms ease", "backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                       <div className="framer-7wkctt-container">
                         <div style={{"display":"contents"}}>
@@ -858,12 +858,12 @@ export function NotiaPricing({ c }: { c: PricingContent }) {
                   <div className="framer-13i7pcy">
                     <div className="framer-2729bq" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                       <p className="framer-text framer-styles-preset-17n3pxf" data-styles-preset="bPjyljBzb" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26)))"}}>
-                        {"Archived"}
+                        {c.switch.right}
                       </p>
                     </div>
                     <div className="framer-f6gcmp" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-8bd3e8bd-c381-4ace-be55-ac65455a2545, rgba(26, 26, 26, 0.6))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                       <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-8bd3e8bd-c381-4ace-be55-ac65455a2545, rgba(26, 26, 26, 0.6)))"}}>
-                        {`(${c.archived.length})`}
+                        {c.switch.note}
                       </p>
                     </div>
                   </div>
@@ -1251,10 +1251,10 @@ export function NotiaPricing({ c }: { c: PricingContent }) {
                 <div className="framer-1vhbjqe">
                   <div className="framer-e2mg6z" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                     <p className="framer-text framer-styles-preset-17n3pxf" data-styles-preset="bPjyljBzb" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26)))"}}>
-                      {"Active"}
+                      {c.switch.left}
                     </p>
                   </div>
-                  <div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex={0} role="switch" aria-checked={archived} aria-label="Show archived courses" onClick={() => setArchived((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setArchived((v) => !v); } }} style={{"--border-bottom-width":"1px","--border-color":"var(--token-9087304d-dc78-44e9-8bf8-71fff2eb7ef1, rgba(31, 31, 31, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
+                  <div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex={0} role="switch" aria-checked={archived} aria-label={c.switch.label} onClick={() => setArchived((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setArchived((v) => !v); } }} style={{"--border-bottom-width":"1px","--border-color":"var(--token-9087304d-dc78-44e9-8bf8-71fff2eb7ef1, rgba(31, 31, 31, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
                     <div className="framer-jg6i2l" style={{ ...(archived ? {} : { left: 0, right: "unset" }), transition: "left 200ms ease, right 200ms ease", "backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                       <div className="framer-7wkctt-container">
                         <div style={{"display":"contents"}}>
@@ -1270,12 +1270,12 @@ export function NotiaPricing({ c }: { c: PricingContent }) {
                   <div className="framer-13i7pcy">
                     <div className="framer-2729bq" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                       <p className="framer-text framer-styles-preset-17n3pxf" data-styles-preset="bPjyljBzb" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26)))"}}>
-                        {"Archived"}
+                        {c.switch.right}
                       </p>
                     </div>
                     <div className="framer-f6gcmp" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-8bd3e8bd-c381-4ace-be55-ac65455a2545, rgba(26, 26, 26, 0.6))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                       <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-8bd3e8bd-c381-4ace-be55-ac65455a2545, rgba(26, 26, 26, 0.6)))"}}>
-                        {`(${c.archived.length})`}
+                        {c.switch.note}
                       </p>
                     </div>
                   </div>

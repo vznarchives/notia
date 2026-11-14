@@ -118,6 +118,7 @@ export default async function Dashboard() {
       <NotiaWorks
         c={{
           heading: "Deadlines",
+          labels: ["Due", "Time left", "Type", "Status"],
           deadlines: stats.deadlines.slice(0, 5).map((x) => ({
             title: x.title,
             course: x.course,

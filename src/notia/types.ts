@@ -50,9 +50,11 @@ export interface ExperiencesContent {
 
 export interface WorksContent {
   heading: string;
+  /** the four figure labels on every card (template: Funds raised, Social growth, ATH ROI, Partnerships) */
+  labels: [string, string, string, string];
   /** up to five cards; a missing entry hides that card */
   deadlines: ({ title: string; course: string; due: string; left: string; kind: string; status: string; href: string } | undefined)[];
-  courses: { intro: string; title: string; cta: string; href: string; items: { label: string; summary: string; href: string }[] };
+  courses: { eyebrow?: string; intro: string; title: string; cta: string; href: string; items: { label: string; summary: string; href: string }[] };
   vision: { name: string; role: string; note: string; statement: string; plant: React.ReactNode };
   tools: { intro: string; title: string; href: string; items: [string, string, string, string]; ticker: string[] };
 }
@@ -71,7 +73,9 @@ export interface PricingTier {
 export interface PricingContent {
   heading: string;
   intro: string;
-  /** up to four cards for each state of the Active / Archived switch */
+  /** the template's two-state switch: left state shows `active`, right state shows `archived` */
+  switch: { left: string; right: string; note: string; label: string; startRight?: boolean };
+  /** up to four cards for each state of the switch */
   active: (PricingTier | undefined)[];
   archived: (PricingTier | undefined)[];
   news: string;

@@ -75,7 +75,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -87,7 +87,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -99,7 +99,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -111,7 +111,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -158,7 +158,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -170,7 +170,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -182,7 +182,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -194,7 +194,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -241,7 +241,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -253,7 +253,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -265,7 +265,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -277,7 +277,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -324,7 +324,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -336,7 +336,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -348,7 +348,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -360,7 +360,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -407,7 +407,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -419,7 +419,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -431,7 +431,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -443,7 +443,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -490,7 +490,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -502,7 +502,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -514,7 +514,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -526,7 +526,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -574,7 +574,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Due"}
+                            {c.labels[0]}
                           </p>
                         </div>
                       </div>
@@ -586,7 +586,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Time left"}
+                            {c.labels[1]}
                           </p>
                         </div>
                       </div>
@@ -598,7 +598,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Type"}
+                            {c.labels[2]}
                           </p>
                         </div>
                       </div>
@@ -610,7 +610,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Status"}
+                            {c.labels[3]}
                           </p>
                         </div>
                       </div>
@@ -655,7 +655,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Due"}
+                            {c.labels[0]}
                           </p>
                         </div>
                       </div>
@@ -667,7 +667,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Time left"}
+                            {c.labels[1]}
                           </p>
                         </div>
                       </div>
@@ -679,7 +679,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Type"}
+                            {c.labels[2]}
                           </p>
                         </div>
                       </div>
@@ -691,7 +691,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Status"}
+                            {c.labels[3]}
                           </p>
                         </div>
                       </div>
@@ -741,7 +741,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -753,7 +753,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -765,7 +765,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -777,7 +777,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -824,7 +824,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -836,7 +836,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -848,7 +848,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -860,7 +860,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -907,7 +907,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -919,7 +919,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -931,7 +931,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -943,7 +943,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -990,7 +990,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Due"}
+                              {c.labels[0]}
                             </p>
                           </div>
                         </div>
@@ -1002,7 +1002,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Time left"}
+                              {c.labels[1]}
                             </p>
                           </div>
                         </div>
@@ -1014,7 +1014,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Type"}
+                              {c.labels[2]}
                             </p>
                           </div>
                         </div>
@@ -1026,7 +1026,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                           </div>
                           <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                             <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                              {"Status"}
+                              {c.labels[3]}
                             </p>
                           </div>
                         </div>
@@ -1074,7 +1074,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Due"}
+                            {c.labels[0]}
                           </p>
                         </div>
                       </div>
@@ -1086,7 +1086,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Time left"}
+                            {c.labels[1]}
                           </p>
                         </div>
                       </div>
@@ -1098,7 +1098,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Type"}
+                            {c.labels[2]}
                           </p>
                         </div>
                       </div>
@@ -1110,7 +1110,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Status"}
+                            {c.labels[3]}
                           </p>
                         </div>
                       </div>
@@ -1155,7 +1155,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-voj5g0" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Due"}
+                            {c.labels[0]}
                           </p>
                         </div>
                       </div>
@@ -1167,7 +1167,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-ws6ykr" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Time left"}
+                            {c.labels[1]}
                           </p>
                         </div>
                       </div>
@@ -1179,7 +1179,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-16lmsye" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Type"}
+                            {c.labels[2]}
                           </p>
                         </div>
                       </div>
@@ -1191,7 +1191,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                         </div>
                         <div className="framer-1utjvru" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                           <p className="framer-text framer-styles-preset-16efy98" data-styles-preset="aTR4zXYMS" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-12bdb585-eb60-40ed-9a8e-f96b7019ea83, rgba(26, 26, 26, 0.7)))"}}>
-                            {"Status"}
+                            {c.labels[3]}
                           </p>
                         </div>
                       </div>
@@ -1213,7 +1213,7 @@ export function NotiaWorks({ c }: { c: WorksContent }) {
                 <div className="framer-14by9xm" />
                 <div className="framer-1p00btv" data-framer-component-type="RichTextContainer" style={{"transform":"none"}}>
                   <p className="framer-text framer-styles-preset-1kttsz8" data-styles-preset="H87wd16JZ" dir="auto" style={{"--framer-text-color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))"}}>
-                    {"MY COURSES"}
+                    {c.courses.eyebrow ?? "MY COURSES"}
                   </p>
                 </div>
               </div>
