@@ -27,7 +27,8 @@ export interface Mission {
   plant: { id: string; name: string; art: Art; stage: number; stageName: string } | null;
 }
 
-export function MissionCard({ m, today, index, compact = false, feature = false }: { m: Mission; today: string; index?: number; compact?: boolean; feature?: boolean }) {
+/** `hideTitle`: inside a template accordion row, which already shows the task title. */
+export function MissionCard({ m, today, index, compact = false, feature = false, hideTitle = false }: { m: Mission; today: string; index?: number; compact?: boolean; feature?: boolean; hideTitle?: boolean }) {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(addDays(today, 1));
   const [pending, start] = useTransition();
@@ -72,7 +73,7 @@ export function MissionCard({ m, today, index, compact = false, feature = false 
         )}
       </div>
 
-      <h3 className={cn("mt-4 text-xl font-medium leading-snug tracking-[-0.03em]", done && "line-through decoration-1")}>{m.title}</h3>
+      <h3 hidden={hideTitle} className={cn("mt-4 text-xl font-medium leading-snug tracking-[-0.03em]", done && "line-through decoration-1")}>{m.title}</h3>
       {m.reason && <p className={cn("mt-2 text-sm font-light leading-relaxed", feature ? "text-white/70 dark:text-black/65" : "text-muted-foreground")}>{m.reason}</p>}
       {m.rescheduledCount > 0 && !done && <p className={cn("mt-1 text-xs", feature ? "text-white/50" : "text-muted-foreground")}>Carried over gently, no penalty.</p>}
 

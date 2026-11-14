@@ -1,9 +1,9 @@
-import { and, asc, eq, inArray, isNull, lt, ne } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, ne } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
 import { addDays, daysBetween, isoDayInTz } from "@/domain/dates";
 import type { CoverageState, MasteryBand } from "@/domain/mastery";
-import { buildRoadmap, generateDailyPlan, type PlannerExam, type PlannerTopic } from "@/domain/planner";
+import { buildRoadmap, generateDailyPlan, type PlannerExam, type PlannerTopic, fitToDay } from "@/domain/planner";
 
 export function teachingWeek(term: { startsOn: string | null; readingWeekStart: string | null } | null, today: string): number | null {
   if (!term?.startsOn) return null;
@@ -106,11 +106,35 @@ export async function buildTodayPlan(db: Db, userId: string, now = new Date()) {
     await db.update(t.studyTasks).set({ plannedFor: today, rescheduledCount: m.rescheduledCount + 1 }).where(eq(t.studyTasks.id, m.id));
   }
 
+  // 1b. Keep today within the daily study time: overflow from carried-over planner tasks moves to tomorrow.
+  const planned = await db
+    .select()
+    .from(t.studyTasks)
+    .where(and(eq(t.studyTasks.userId, userId), eq(t.studyTasks.status, "planned"), eq(t.studyTasks.plannedFor, today)));
+  const { move } = fitToDay(planned, dailyMinutes);
+  const tomorrow = addDays(today, 1);
+  for (const m of move) {
+    await db.update(t.studyTasks).set({ plannedFor: tomorrow, rescheduledCount: m.rescheduledCount + 1 }).where(eq(t.studyTasks.id, m.id));
+  }
+
   // 2. Generate once per day
   const todays = await db.select().from(t.studyTasks).where(and(eq(t.studyTasks.userId, userId), eq(t.studyTasks.plannedFor, today)));
   const generatedToday = todays.some((x) => x.source === "planner" && x.originalDate === today);
   if (!generatedToday) {
     await generateInto(db, userId, today, dailyMinutes, todays);
+  }
+
+  // 3. Safeguard: one planned task per deadline. Later planner-made copies go; pinned and own tasks always stay.
+  const deadlines = await db
+    .select()
+    .from(t.studyTasks)
+    .where(and(eq(t.studyTasks.userId, userId), eq(t.studyTasks.status, "planned"), eq(t.studyTasks.kind, "deadline"), gte(t.studyTasks.plannedFor, today)))
+    .orderBy(asc(t.studyTasks.plannedFor), asc(t.studyTasks.createdAt));
+  const seen = new Set<string>();
+  for (const d of deadlines) {
+    if (!d.assessmentId) continue;
+    if (!seen.has(d.assessmentId)) seen.add(d.assessmentId);
+    else if (!d.pinned && d.source === "planner") await db.delete(t.studyTasks).where(eq(t.studyTasks.id, d.id));
   }
 
   return listTasksFor(db, userId, today);
@@ -119,6 +143,12 @@ export async function buildTodayPlan(db: Db, userId: string, now = new Date()) {
 async function generateInto(db: Db, userId: string, today: string, dailyMinutes: number, existing: (typeof t.studyTasks.$inferSelect)[]) {
   const ctx = await loadPlannerContext(db, userId, today);
   const open = existing.filter((x) => x.status !== "skipped");
+  // Anything still planned from today onward counts as planned (tasks moved to later days included),
+  // so the same topic or deadline is never planned twice.
+  const ahead = await db
+    .select({ topicId: t.studyTasks.topicId, assessmentId: t.studyTasks.assessmentId, kind: t.studyTasks.kind })
+    .from(t.studyTasks)
+    .where(and(eq(t.studyTasks.userId, userId), eq(t.studyTasks.status, "planned"), gte(t.studyTasks.plannedFor, today)));
   const plan = generateDailyPlan({
     today,
     dailyMinutes,
@@ -126,8 +156,8 @@ async function generateInto(db: Db, userId: string, today: string, dailyMinutes:
     topics: ctx.plannerTopics,
     exams: ctx.exams,
     deadlines: ctx.deadlines,
-    alreadyPlannedTopicIds: open.map((x) => x.topicId).filter((x): x is string => !!x),
-    alreadyPlannedAssessmentIds: open.filter((x) => x.kind === "deadline").map((x) => x.assessmentId).filter((x): x is string => !!x),
+    alreadyPlannedTopicIds: [...open, ...ahead].map((x) => x.topicId).filter((x): x is string => !!x),
+    alreadyPlannedAssessmentIds: [...open, ...ahead].filter((x) => x.kind === "deadline").map((x) => x.assessmentId).filter((x): x is string => !!x),
     alreadyPlannedMinutes: open.filter((x) => x.status === "planned").reduce((a, x) => a + x.durationMin, 0),
   });
   if (!plan.length) {

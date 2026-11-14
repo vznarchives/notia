@@ -203,16 +203,43 @@ export function generateDailyPlan(input: PlannerInput): PlannedTask[] {
     });
   }
 
-  // 3. Fit to the daily budget (always allow at least 3 tasks so the dashboard has missions).
+  // 3. Fit to the daily budget. Never plan past it: a task that doesn't fit is shortened to the time
+  //    that's left (at least MIN_TASK_MINUTES), otherwise it waits for another day.
   const sorted = out.sort((a, b) => b.priority - a.priority);
   const fitted: PlannedTask[] = [];
   for (const t of sorted) {
-    if (fitted.length >= 3 && minutes + t.durationMin > input.dailyMinutes) continue;
-    fitted.push(t);
-    minutes += t.durationMin;
+    const left = input.dailyMinutes - minutes;
+    if (left < MIN_TASK_MINUTES) break;
+    const durationMin = Math.min(t.durationMin, left);
+    fitted.push(durationMin === t.durationMin ? t : { ...t, durationMin });
+    minutes += durationMin;
     if (fitted.length >= 8) break;
   }
   return fitted;
+}
+
+/** The shortest task worth planning; anything shorter waits for another day. */
+export const MIN_TASK_MINUTES = 15;
+
+/**
+ * Keep today within the daily study time. Tasks Nadia pinned or added herself always stay; the planner's
+ * own tasks are kept by priority (deadlines first) while they fit, and the rest move to tomorrow, with no penalty.
+ */
+export function fitToDay<T extends { id: string; durationMin: number; pinned: boolean; source: string; kind: string; priority: number }>(tasks: T[], dailyMinutes: number) {
+  const fixed = tasks.filter((t) => t.pinned || t.source === "user");
+  const flexible = tasks
+    .filter((t) => !(t.pinned || t.source === "user"))
+    .sort((a, b) => Number(b.kind === "deadline") - Number(a.kind === "deadline") || b.priority - a.priority);
+  let used = fixed.reduce((a, t) => a + t.durationMin, 0);
+  const keep: T[] = [...fixed];
+  const move: T[] = [];
+  for (const t of flexible) {
+    if (used + t.durationMin <= dailyMinutes) {
+      keep.push(t);
+      used += t.durationMin;
+    } else move.push(t);
+  }
+  return { keep, move, minutes: used };
 }
 
 /** Roll missed tasks forward. No penalty — just a gentle note. */

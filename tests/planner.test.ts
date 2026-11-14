@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRoadmap, generateDailyPlan, nextReview, orderByPrerequisites, rollForward, type PlannerInput, type PlannerTopic } from "@/domain/planner";
+import { buildRoadmap, fitToDay, generateDailyPlan, MIN_TASK_MINUTES, nextReview, orderByPrerequisites, rollForward, type PlannerInput, type PlannerTopic } from "@/domain/planner";
 
 const topic = (id: string, over: Partial<PlannerTopic> = {}): PlannerTopic => ({
   id,
@@ -32,10 +32,32 @@ const baseInput = (topics: PlannerTopic[], over: Partial<PlannerInput> = {}): Pl
 });
 
 describe("daily planner", () => {
-  it("always proposes at least 3 missions when topics exist, each with a reason", () => {
+  it("fills the daily study time with reasoned missions and never plans past it", () => {
     const plan = generateDailyPlan(baseInput([topic("t1"), topic("t2"), topic("t3"), topic("t4")]));
     expect(plan.length).toBeGreaterThanOrEqual(3);
     for (const t of plan) expect(t.reasons.length).toBeGreaterThan(0);
+    expect(plan.reduce((a, t) => a + t.durationMin, 0)).toBeLessThanOrEqual(120);
+  });
+
+  it("shortens the last task to fit, and plans nothing new when the day is already full", () => {
+    const plan = generateDailyPlan(baseInput([topic("t1"), topic("t2"), topic("t3"), topic("t4")], { dailyMinutes: 60 }));
+    expect(plan.reduce((a, t) => a + t.durationMin, 0)).toBeLessThanOrEqual(60);
+    expect(plan.every((t) => t.durationMin >= MIN_TASK_MINUTES)).toBe(true);
+    expect(generateDailyPlan(baseInput([topic("t1"), topic("t2")], { alreadyPlannedMinutes: 110 }))).toHaveLength(0);
+  });
+
+  it("moves overflow to tomorrow but never moves pinned or self-added tasks", () => {
+    const task = (id: string, durationMin: number, extra: Partial<{ pinned: boolean; source: string; kind: string; priority: number }> = {}) => ({ id, durationMin, pinned: false, source: "planner", kind: "learn", priority: 1, ...extra });
+    const { keep, move, minutes } = fitToDay(
+      [task("a", 45, { kind: "deadline", priority: 5 }), task("b", 45, { priority: 3 }), task("c", 45, { priority: 2 }), task("mine", 60, { source: "user" }), task("pin", 30, { pinned: true })],
+      120,
+    );
+    expect(keep.map((t) => t.id).sort()).toEqual(["mine", "pin"].sort());
+    expect(move.map((t) => t.id)).toEqual(["a", "b", "c"]);
+    expect(minutes).toBe(90);
+    const roomy = fitToDay([task("a", 45, { kind: "deadline" }), task("b", 45, { priority: 9 }), task("c", 45, { priority: 1 })], 120);
+    expect(roomy.keep.map((t) => t.id)).toEqual(["a", "b"]);
+    expect(roomy.move.map((t) => t.id)).toEqual(["c"]);
   });
 
   it("puts imminent deadlines first", () => {
