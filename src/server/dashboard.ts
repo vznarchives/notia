@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
 import { isoDayInTz } from "@/domain/dates";
@@ -55,7 +55,7 @@ export async function plantsByCourse(db: Db, userId: string) {
 export async function dashboardData(db: Db, userId: string, now = new Date()) {
   const [profile] = await db.select().from(t.profiles).where(eq(t.profiles.id, userId));
   const tz = profile.timezone;
-  const courses = await db.select().from(t.courses).where(eq(t.courses.userId, userId)).orderBy(asc(t.courses.code));
+  const courses = await db.select().from(t.courses).where(and(eq(t.courses.userId, userId), isNull(t.courses.archivedAt))).orderBy(asc(t.courses.code));
   if (!courses.length) return { profile, courses, empty: true as const };
 
   const tasks = await buildTodayPlan(db, userId, now);

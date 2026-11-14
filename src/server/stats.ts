@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
 import { addDays, daysBetween, isoDayInTz, startOfWeekIso } from "@/domain/dates";
@@ -41,7 +41,7 @@ export async function studyStats(db: Db, userId: string, now = new Date()): Prom
   const firstWeek = addDays(thisWeek, -7 * (WEEKS - 1));
   const since = new Date(`${firstWeek}T00:00:00Z`);
 
-  const courses = await db.select().from(t.courses).where(eq(t.courses.userId, userId)).orderBy(asc(t.courses.code));
+  const courses = await db.select().from(t.courses).where(and(eq(t.courses.userId, userId), isNull(t.courses.archivedAt))).orderBy(asc(t.courses.code));
   const cIndex = new Map(courses.map((c, i) => [c.id, i]));
   const [sessions, attempts, topics] = await Promise.all([
     db

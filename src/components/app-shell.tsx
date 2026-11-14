@@ -75,14 +75,15 @@ export function AppShell({ name, children }: { name: string; children: React.Rea
   const extra = wide ? [] : NAV.slice(5);
   const activeIdx = dock.findIndex((n) => active(path, n.href));
   const quiet = prefs.reducedMotion || prefs.focusOverride;
-  // Canvas text can't read CSS variables, so resolve the page's real (next/font) family names.
-  const [fonts, setFonts] = useState({ sans: "Inter, Helvetica Neue, Arial, sans-serif", mono: "ui-monospace, Menlo, monospace" });
-  useEffect(() => {
+  // Canvas text can't read CSS variables, so resolve the page's real (next/font) family names once on the client.
+  const [fonts] = useState(() => {
+    const fallback = { sans: "Inter, Helvetica Neue, Arial, sans-serif", mono: "ui-monospace, Menlo, monospace" };
+    if (typeof window === "undefined") return fallback;
     const cs = getComputedStyle(document.documentElement);
     const sans = cs.getPropertyValue("--font-sans").trim();
     const mono = cs.getPropertyValue("--font-mono").trim();
-    if (sans) setFonts({ sans: `${sans}, Helvetica Neue, Arial, sans-serif`, mono: `${mono || "ui-monospace"}, Menlo, monospace` });
-  }, []);
+    return sans ? { sans: `${sans}, Helvetica Neue, Arial, sans-serif`, mono: `${mono || "ui-monospace"}, Menlo, monospace` } : fallback;
+  });
 
   const nav = (
     <LiquidNavbar
@@ -155,7 +156,7 @@ export function AppShell({ name, children }: { name: string; children: React.Rea
               grain={0.25}
               interactive={!quiet}
               fontFamily={fonts.sans}
-              monoFamily={fonts.mono}
+              monoFamily="var(--font-mono), ui-monospace, Menlo, monospace"
               palette={dark || immersive ? { background: "#161616", ink: "#ededed", warm: "#a9c3a3" } : { background: "#f0f0f0", ink: "#1a1a1a", warm: "#3f5a45" }}
               columns={[
                 { title: "Study", links: [{ label: "Dashboard", href: "/" }, { label: "Study Plan", href: "/plan" }, { label: "Focus session", href: "/focus" }] },

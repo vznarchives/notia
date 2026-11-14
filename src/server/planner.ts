@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, lt, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, ne } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
 import { addDays, daysBetween, isoDayInTz } from "@/domain/dates";
@@ -17,7 +17,7 @@ export function teachingWeek(term: { startsOn: string | null; readingWeekStart: 
 /** Everything the planner needs, loaded once. */
 export async function loadPlannerContext(db: Db, userId: string, today: string) {
   const [courses, terms, topics, coverage, mastery, reviews, prereqs, assessments, results, aTopics, components, schemeRows] = await Promise.all([
-    db.select().from(t.courses).where(eq(t.courses.userId, userId)),
+    db.select().from(t.courses).where(and(eq(t.courses.userId, userId), isNull(t.courses.archivedAt))),
     db.select().from(t.academicTerms).where(eq(t.academicTerms.userId, userId)),
     db.select().from(t.syllabusTopics).where(and(eq(t.syllabusTopics.userId, userId), eq(t.syllabusTopics.level, "topic"))).orderBy(asc(t.syllabusTopics.position)),
     db.select().from(t.topicCoverage).where(eq(t.topicCoverage.userId, userId)),

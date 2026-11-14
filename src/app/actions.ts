@@ -116,8 +116,11 @@ export async function abandonSessionAction(sessionId: string) {
 export async function createCourseAction(input: { code: string; title: string; section?: string; instructor?: string; color?: string }) {
   return run(({ db, userId }) => syl.createCourse(db, userId, input).then((c) => ({ id: c.id })));
 }
-export async function updateCourseAction(courseId: string, patch: { title?: string; section?: string | null; instructor?: string | null; color?: string; notes?: string | null }) {
+export async function updateCourseAction(courseId: string, patch: { title?: string; section?: string | null; instructor?: string | null; color?: string; notes?: string | null; semester?: string | null }) {
   return run(({ db, userId }) => syl.updateCourse(db, userId, courseId, patch));
+}
+export async function archiveCourseAction(courseId: string, archived: boolean) {
+  return run(({ db, userId }) => syl.setCourseArchived(db, userId, courseId, archived));
 }
 export async function deleteCourseAction(courseId: string) {
   return run(({ db, userId }) => syl.deleteCourse(db, userId, courseId));
@@ -353,4 +356,13 @@ export async function updatePracticeExamAction(id: string, f: FormData) {
 }
 export async function deletePracticeExamAction(id: string) {
   return run(({ db, userId }) => journal.deletePracticeExam(db, userId, id), ["/practice", "/progress"]);
+}
+
+/* ─────────────── Conservatory discoveries (no currency) ─────────────── */
+
+export async function plantDiscoveryAction(slug: string, zoneId: string) {
+  return run(async ({ db, userId }) => {
+    const { plantDiscovery } = await import("@/server/discoveries");
+    await plantDiscovery(db, userId, slug, zoneId);
+  }, ["/greenhouse", "/"]);
 }

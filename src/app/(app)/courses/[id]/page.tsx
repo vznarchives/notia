@@ -129,7 +129,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
         </section>
       )}
 
-      <CourseSettings course={{ id: course.id, title: course.title, section: course.section, instructor: course.instructor, color: course.color }} />
+      <CourseSettings course={{ id: course.id, title: course.title, section: course.section, instructor: course.instructor, color: course.color, semester: course.semester, archived: !!course.archivedAt }} />
     </div>
   );
 }

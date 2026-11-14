@@ -6,13 +6,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { deleteCourseAction, updateCourseAction } from "@/app/actions";
+import { archiveCourseAction, deleteCourseAction, updateCourseAction } from "@/app/actions";
 
-export function CourseSettings({ course }: { course: { id: string; title: string; section: string | null; instructor: string | null; color: string } }) {
+export function CourseSettings({ course }: { course: { id: string; title: string; section: string | null; instructor: string | null; color: string; semester: string | null; archived: boolean } }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   return (
-    <details className="rounded-[24px] bg-card p-6">
+    <details className="rounded-[20px] bg-card p-6">
       <summary className="cursor-pointer text-sm font-medium">Course details</summary>
       <form
         className="mt-4 grid gap-3 sm:grid-cols-2"
@@ -25,6 +25,7 @@ export function CourseSettings({ course }: { course: { id: string; title: string
               section: String(f.get("section")) || null,
               instructor: String(f.get("instructor")) || null,
               color: String(f.get("color")),
+              semester: String(f.get("semester")) || null,
             });
             if (r.ok) toast.success("Saved");
             else toast.error(r.error);
@@ -38,6 +39,10 @@ export function CourseSettings({ course }: { course: { id: string; title: string
         <div className="space-y-1">
           <Label htmlFor="c-section">Section</Label>
           <Input id="c-section" name="section" defaultValue={course.section ?? ""} />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="c-sem">Semester</Label>
+          <Input id="c-sem" name="semester" placeholder="e.g. Fall 2026" defaultValue={course.semester ?? ""} />
         </div>
         <div className="space-y-1">
           <Label htmlFor="c-inst">Instructor</Label>
@@ -54,6 +59,22 @@ export function CourseSettings({ course }: { course: { id: string; title: string
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           <Button type="submit" disabled={pending}>
             Save
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await archiveCourseAction(course.id, !course.archived);
+                if (r.ok) {
+                  toast.success(course.archived ? "Restored to your courses" : "Archived. Everything is kept, and you can restore it any time.");
+                  router.push("/courses");
+                } else toast.error(r.error);
+              })
+            }
+          >
+            {course.archived ? "Restore course" : "Archive course"}
           </Button>
           <Button
             type="button"

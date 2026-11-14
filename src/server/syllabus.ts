@@ -50,9 +50,15 @@ export async function createCourse(
   return c;
 }
 
-export async function updateCourse(db: Db, userId: string, courseId: string, patch: { title?: string; section?: string | null; instructor?: string | null; color?: string; notes?: string | null }) {
+export async function updateCourse(db: Db, userId: string, courseId: string, patch: { title?: string; section?: string | null; instructor?: string | null; color?: string; notes?: string | null; semester?: string | null }) {
   await ownCourse(db, userId, courseId);
   await db.update(t.courses).set(patch).where(eq(t.courses.id, courseId));
+}
+
+/** Archive keeps every record (syllabus, grades, plants) but removes the course from planning and dashboards. */
+export async function setCourseArchived(db: Db, userId: string, courseId: string, archived: boolean) {
+  await ownCourse(db, userId, courseId);
+  await db.update(t.courses).set({ archivedAt: archived ? new Date() : null }).where(eq(t.courses.id, courseId));
 }
 
 export async function deleteCourse(db: Db, userId: string, courseId: string) {
