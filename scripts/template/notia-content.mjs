@@ -7,6 +7,8 @@ import path from "node:path";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const read = (f) => fs.readFileSync(path.join(root, "src/template", f), "utf8");
 const write = (f, s) => {
+  // The template's links pointed at other sites and opened new tabs; every Notia link is internal.
+  s = s.replace(/ target="_blank"/g, "").replace(/ rel="noopener(?: noreferrer)?"/g, "");
   fs.mkdirSync(path.join(root, "src/notia"), { recursive: true });
   fs.writeFileSync(path.join(root, "src/notia", f), s);
 };
@@ -192,8 +194,9 @@ function derive(file, name, propsType, imports = [], client = false) {
 }
 /** Replace the text literals inside [from, to) in order with the given expressions (asserting the count). */
 function literalsIn(src, from, to, exprs, label) {
+  if (from > 0) from = src.lastIndexOf("\n", from - 1); // start at a line boundary so the first text node counts
   const part = src.slice(from, to);
-  const lits = [...part.matchAll(/\{"(?:[^"\\]|\\.)+"\}/g)];
+  const lits = [...part.matchAll(/(?<=\n\s*)\{"(?:[^"\\]|\\.)+"\}/g)]; // text nodes only: each starts its own line
   if (lits.length !== exprs.length) throw new Error(`${label}: expected ${exprs.length} texts, found ${lits.length}: ${lits.map((m) => m[0]).join(" ")}`);
   let out = "", last = 0;
   lits.forEach((m, i) => { out += part.slice(last, m.index) + `{${exprs[i]}}`; last = m.index + m[0].length; });
@@ -325,4 +328,107 @@ function literalsIn(src, from, to, exprs, label) {
   write("works.tsx", s);
 }
 
-console.log("src/notia: shell, hero, statement, experiences, works");
+/* ───────────── Pricing → My Courses (tiers = courses, switch = Active / Archived) ───────────── */
+{
+  let s = derive("pricing.tsx", "NotiaPricing", "PricingContent", ['import Link from "next/link";'], true);
+  s = s.replace("export function NotiaPricing({ c }: { c: PricingContent }) {", `export function NotiaPricing({ c }: { c: PricingContent }) {
+  const [archived, setArchived] = useState(false);
+  const tiers = archived ? c.archived : c.active;`);
+  s = s.replace('import Link from "next/link";', 'import Link from "next/link";\nimport { useState } from "react";');
+  s = swap(s, '{"Pricing"}', "{c.heading}");
+  s = swap(s, '{"Flexible intelligence tiers designed to scale alongside your business. No hidden costs, just high-performance results."}', "{c.intro}");
+  // Tier cards: positional (each tier has its own classes). Missing tiers are not rendered.
+  const names = ["Core", "Growth", "Pro", "Scale"];
+  let tiers = 0;
+  for (let from = 0; ; ) {
+    let at = -1, k = -1;
+    names.forEach((n, i) => { const j = s.indexOf(`{"${n}"}`, from); if (j >= 0 && (at < 0 || j < at)) { at = j; k = i; } });
+    if (at < 0) break;
+    const lit = (n) => s.indexOf(`{"${n}"}`, at + 1);
+    const nextAt = Math.min(...names.map(lit).filter((x) => x > 0), s.indexOf('{"Monthly"}', at) > 0 ? s.indexOf('{"Monthly"}', at) : Infinity);
+    const t = `tiers[${k}]`;
+    s = literalsIn(s, at, nextAt, [`${t}?.name`, `${t}?.figure`, `${t}?.unit`, `${t}?.caption`, `${t}?.summary`, `${t}?.cta`, `${t}?.points[0]`, `${t}?.points[1]`, `${t}?.points[2]`, `${t}?.points[3]`], `tier ${names[k]}`);
+    const seg = s.slice(at, nextAt);
+    if (!/href="https:\/\/contra\.com[^"]*"/.test(seg)) throw new Error(`tier ${names[k]}: link not found`);
+    s = s.slice(0, at) + seg.replace(/href="https:\/\/contra\.com[^"]*"/, `href={${t}?.href ?? "/courses"}`) + s.slice(nextAt);
+    tiers++;
+    from = at + 1;
+  }
+  if (tiers !== 12) throw new Error(`tiers: expected 12 (4 per breakpoint × 3), found ${tiers}`);
+  // Wrap each tier's grid slot (its -container div) so unused tiers leave no empty card. Work from the end
+  // so earlier positions stay valid.
+  const nameAt = [...s.matchAll(/\{tiers\[(\d)\]\?\.name\}/g)].map((m) => [m.index, m[1]]).reverse();
+  for (const [at, k] of nameAt) {
+    const cont = s.lastIndexOf('-container"', at);
+    const start = s.lastIndexOf("<div", cont);
+    const end = closeOf(s, start);
+    s = s.slice(0, start) + `{tiers[${k}] && (\n` + s.slice(start, end) + `\n)}` + s.slice(end);
+  }
+  // The billing switch → Active / Archived, a real switch.
+  s = swap(s, '{"Monthly"}', '{"Active"}', { all: true });
+  s = swap(s, '{"Annually"}', '{"Archived"}', { all: true });
+  s = swap(s, '{"(Save 20%)"}', "{`(${c.archived.length})`}", { all: true });
+  s = s.split('<div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex="0"').join('<div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex={0} role="switch" aria-checked={archived} aria-label="Show archived courses" onClick={() => setArchived((v) => !v)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setArchived((v) => !v); } }}');
+  // knob: the template's other variants move it to left:0 — left = Active, right = Archived
+  s = s.split('<div className="framer-jg6i2l" style={{').join('<div className="framer-jg6i2l" style={{ ...(archived ? {} : { left: 0, right: "unset" }), transition: "left 200ms ease, right 200ms ease", ');
+  s = swap(s, '{"//SPARTAN"}', '{"//NOTIA"}');
+  s = swap(s, '{"We are officially expanding our neural compute clusters to three new global regions, providing sub-50ms inference speeds for our enterprise partners across EMEA, APAC, and North America."}', "{c.news}");
+  write("pricing.tsx", s);
+}
+
+/* ───────────── FAQ + Insights → course help + where to go next ───────────── */
+{
+  let s = derive("faq.tsx", "NotiaFaq", "FaqContent", ['import Link from "next/link";', 'import { useState } from "react";'], true);
+  s = s.replace("export function NotiaFaq({ c }: { c: FaqContent }) {", `export function NotiaFaq({ c }: { c: FaqContent }) {
+  const [open, setOpen] = useState(0);
+  const toggle = (k: number) => setOpen((o) => (o === k ? -1 : k));
+  const keys = (k: number) => (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(k); } };`);
+  s = swap(s, '{"COMMON QUERIES"}', "{c.eyebrow}");
+  s = swap(s, '{"Find answers to technical specifications, deployment timelines, and our data security protocols."}', "{c.intro}");
+  s = swap(s, '{"Everything you need to know about our AI."}', "{c.title}");
+  s = swap(s, '{"Contact Support"}', "{c.cta.label}");
+  s = swap(s, 'href="./contact"', "href={c.cta.href}");
+  // Accordion rows: each row is the template's Open or Close variant, chosen by state.
+  const OPEN = 'data-framer-name="Open"', CLOSE = 'data-framer-name="Close"';
+  const compStart = (i) => s.lastIndexOf('<div className="framer-hYikM', i);
+  const firstOpen = compStart(s.indexOf(OPEN)), firstClose = compStart(s.indexOf(CLOSE));
+  let openTpl = s.slice(firstOpen, closeOf(s, firstOpen)), closeTpl = s.slice(firstClose, closeOf(s, firstClose));
+  const rowify = (tpl, isOpen) => {
+    let t = literalsIn(tpl, 0, tpl.length, isOpen ? ["c.faq[k]?.q", "c.faq[k]?.a"] : ["c.faq[k]?.q"], isOpen ? "open row" : "closed row");
+    t = t.replace('tabIndex="0"', 'tabIndex={0} role="button" aria-expanded={' + (isOpen ? "true" : "false") + '} onClick={() => toggle(k)} onKeyDown={keys(k)}');
+    return t;
+  };
+  openTpl = rowify(openTpl, true);
+  closeTpl = rowify(closeTpl, false);
+  let rows = 0;
+  for (;;) {
+    const a = s.indexOf('<div className="framer-hYikM');
+    if (a < 0) break;
+    const b = closeOf(s, a);
+    s = s.slice(0, a) + `@@FAQ_ROW_${rows % 7}@@` + s.slice(b); // placeholders first: the row templates contain the same class
+    rows++;
+  }
+  s = s.replace(/@@FAQ_ROW_(\d)@@/g, (_, k) => `{((k) => (open === k ? (\n${openTpl}\n) : (\n${closeTpl}\n)))(${k})}`);
+  if (rows !== 7) throw new Error(`faq rows: expected 7, found ${rows}`);
+  // Insights → three onward links
+  s = swap(s, '{"Insights"}', "{c.more.heading}");
+  s = swap(s, '{"A curated repository of technical frameworks, model benchmarks, and strategic guides for leaders navigating the integration of custom neural architectures."}', "{c.more.intro}");
+  s = swap(s, '{"All articles"}', "{c.more.cta.label}");
+  s = swap(s, 'href="./articles"', "href={c.more.cta.href}");
+  const arts = [
+    ["the-sovereign-cloud-why-on-premise-ai-is-the-future-of-data-privacy", "Transformation", "The Sovereign Cloud: Why On-Premise AI is the Future of Data Privacy", "Explore how federated learning and private hosting are allowing firms to innovate without risking security.", "Frank Joel"],
+    ["the-architecture-of-autonomy-scaling-ai-within-legacy-frameworks", "Architecture", "The Architecture of Autonomy: Scaling AI Within Legacy Frameworks", "A comprehensive guide on integrating custom machine learning models into complex enterprise environments.", "Damilola Manuel"],
+    ["human-centric-automation-designing-ai-that-empowers-your-workforce", "Privacy", "Human-Centric Automation: Designing AI That Empowers Your Workforce", "Why the most successful AI implementations focus on augmenting human talent rather than simply replacing it.", "Deborah Reachie"],
+  ];
+  arts.forEach(([slug, tag, title, desc, by], i) => {
+    s = swap(s, `href="./articles/${slug}"`, `href={c.more.items[${i}].href}`, { all: true });
+    s = swap(s, `{${JSON.stringify(tag)}}`, `{c.more.items[${i}].tag}`, { all: true });
+    s = swap(s, `{${JSON.stringify(title)}}`, `{c.more.items[${i}].title}`, { all: true });
+    s = swap(s, `{${JSON.stringify(desc)}}`, `{c.more.items[${i}].text}`, { all: true });
+    s = swap(s, `{${JSON.stringify(by)}}`, `{c.more.items[${i}].where}`, { all: true });
+  });
+  s = swap(s, '{"Written by"}', '{"Find it in"}', { all: true });
+  write("faq.tsx", s);
+}
+
+console.log("src/notia: shell, hero, statement, experiences, works, pricing, faq");

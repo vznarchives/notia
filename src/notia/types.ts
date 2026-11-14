@@ -56,3 +56,38 @@ export interface WorksContent {
   vision: { name: string; role: string; note: string; statement: string; plant: React.ReactNode };
   tools: { intro: string; title: string; href: string; items: [string, string, string, string]; ticker: string[] };
 }
+
+export interface PricingTier {
+  name: string;
+  figure: string;
+  unit: string;
+  caption: string;
+  summary: string;
+  cta: string;
+  href: string;
+  points: [string, string, string, string];
+}
+
+export interface PricingContent {
+  heading: string;
+  intro: string;
+  /** up to four cards for each state of the Active / Archived switch */
+  active: (PricingTier | undefined)[];
+  archived: (PricingTier | undefined)[];
+  news: string;
+}
+
+export interface FaqContent {
+  eyebrow: string;
+  intro: string;
+  title: string;
+  cta: { label: string; href: string };
+  /** seven questions; the first starts open */
+  faq: { q: string; a: string }[];
+  more: {
+    heading: string;
+    intro: string;
+    cta: { label: string; href: string };
+    items: { href: string; tag: string; title: string; text: string; where: string }[];
+  };
+}
