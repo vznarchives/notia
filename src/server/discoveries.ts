@@ -81,9 +81,14 @@ export async function plantDiscovery(db: Db, userId: string, slug: string, zoneI
       .select()
       .from(t.ownedPlants)
       .where(and(eq(t.ownedPlants.userId, userId), eq(t.ownedPlants.zoneId, zoneId), eq(t.ownedPlants.speciesId, sp.id)));
-    if (existing) throw new Error("That plant is already growing for this course.");
-    // The new plant becomes the one that grows; the previous plant keeps all its growth forever.
+    if (existing?.isActive) throw new Error("That plant is already growing for this course.");
+    // The chosen plant becomes the one that grows; the previous plant keeps all its growth forever.
     await tx.update(t.ownedPlants).set({ isActive: false }).where(and(eq(t.ownedPlants.zoneId, zoneId), eq(t.ownedPlants.userId, userId)));
+    if (existing) {
+      // Planted here before: bring that same plant back, with every point and stage it already had.
+      const [p] = await tx.update(t.ownedPlants).set({ isActive: true }).where(eq(t.ownedPlants.id, existing.id)).returning();
+      return p;
+    }
     const [p] = await tx.insert(t.ownedPlants).values({ userId, speciesId: sp.id, zoneId, acquiredVia: "discovery", isActive: true }).returning();
     return p;
   });
