@@ -11,7 +11,8 @@ import { useEffect, useRef, useState } from "react";
 const DARK = "var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))";
 const FAINT = "var(--token-4a25c684-3670-4b2a-bae7-5c23bcc7c2d3, rgba(31, 31, 31, 0.1))";
 
-export function RevealText({ text, pStyle }: { text: string; pStyle: React.CSSProperties }) {
+/** `lit` / `faint` default to the template's statement tokens; dark sections pass their own (read from the template markup). */
+export function RevealText({ text, pStyle, lit: LIT = DARK, faint: DIM = FAINT }: { text: string; pStyle: React.CSSProperties; lit?: string; faint?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const total = text.replace(/\s/g, "").length;
   const [lit, setLit] = useState(total);
@@ -53,7 +54,7 @@ export function RevealText({ text, pStyle }: { text: string; pStyle: React.CSSPr
           {[...w].map((ch, ci) => {
             const on = i++ < lit;
             return (
-              <span key={ci} style={{ color: on ? DARK : FAINT }}>
+              <span key={ci} style={{ color: on ? LIT : DIM }}>
                 {ch}
               </span>
             );

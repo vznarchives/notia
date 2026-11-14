@@ -1,3 +1,5 @@
+import type React from "react";
+
 /** Content slots for Notia's pages built on the Spartan template. */
 export interface NotiaNavItem {
   label: string;
@@ -36,4 +38,21 @@ export interface StatementContent {
   quote: { text: string; by: string; badge: string };
   /** running line after //NOTIA */
   news: string;
+}
+
+export interface ExperiencesContent {
+  heading: string;
+  intro: string;
+  /** cards in the template's testimonial carousel */
+  items: { quote: string; name: string; role: string; href: string; avatar: React.ReactNode; badge: string }[];
+  news: string;
+}
+
+export interface WorksContent {
+  heading: string;
+  /** up to five cards; a missing entry hides that card */
+  deadlines: ({ title: string; course: string; due: string; left: string; kind: string; status: string; href: string } | undefined)[];
+  courses: { intro: string; title: string; cta: string; href: string; items: { label: string; summary: string; href: string }[] };
+  vision: { name: string; role: string; note: string; statement: string; plant: React.ReactNode };
+  tools: { intro: string; title: string; href: string; items: [string, string, string, string]; ticker: string[] };
 }

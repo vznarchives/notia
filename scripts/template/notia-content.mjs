@@ -34,6 +34,32 @@ function closeOf(src, at) {
   throw new Error("unclosed div");
 }
 
+
+/**
+ * Replace every template scroll-reveal paragraph (a <p> of word spans of character spans) with RevealText,
+ * keeping the paragraph's style and reading its two colours (lit first, faint later) from the character spans.
+ */
+function revealize(src, textExpr, expected) {
+  let n = 0;
+  for (let from = 0; ; ) {
+    const at = src.indexOf('<p style={{"fontFamily":"\\"Inter Display\\", \\"Inter Display Placeholder\\", sans-serif","fontWeight":"500"', from);
+    if (at < 0) break;
+    const styleStart = at + "<p style={".length;
+    const styleEnd = src.indexOf("}}>", styleStart) + 1;
+    const end = src.indexOf("</p>", at) + 4;
+    const body = src.slice(styleEnd, end);
+    const colors = [...body.matchAll(/<span style=\{\{"color":("[^"]*")\}\}>/g)].map((m) => m[1]);
+    if (colors.length < 10) { from = end; continue; } // not a character-split paragraph
+    const lit = colors[0];
+    const faint = colors.find((c) => c !== lit) ?? lit;
+    src = src.slice(0, at) + `<RevealText text={${textExpr}} pStyle={${src.slice(styleStart, styleEnd)}} lit={${lit}} faint={${faint}} />` + src.slice(end);
+    n++;
+    from = at + 1;
+  }
+  if (n !== expected) throw new Error(`reveal paragraphs: expected ${expected}, found ${n}`);
+  return src;
+}
+
 /* ───────────── Shell: nav labels/links, primary button, footer slot ───────────── */
 {
   let s = read("shell.tsx");
@@ -155,4 +181,148 @@ function closeOf(src, at) {
   write("statement.tsx", s);
 }
 
-console.log("src/notia: shell.tsx, hero.tsx, statement.tsx");
+/** Header + signature for a derived section component. */
+function derive(file, name, propsType, imports = [], client = false) {
+  let s = read(file);
+  s = s.replace(/^\/\* eslint-disable \*\/\n\/\/ @ts-nocheck[^\n]*\n\/\/ Ported verbatim[^\n]*\n/, header(name, file) + (client ? '"use client";\n' : ""));
+  const orig = name.replace(/^Notia/, "");
+  if (!s.includes(`export function ${orig}() {`)) throw new Error(`${file}: export not found`);
+  s = s.replace(`export function ${orig}() {`, `${imports.join("\n")}\nimport type { ${propsType} } from "./types";\n\nexport function ${name}({ c }: { c: ${propsType} }) {`);
+  return s;
+}
+/** Replace the text literals inside [from, to) in order with the given expressions (asserting the count). */
+function literalsIn(src, from, to, exprs, label) {
+  const part = src.slice(from, to);
+  const lits = [...part.matchAll(/\{"(?:[^"\\]|\\.)+"\}/g)];
+  if (lits.length !== exprs.length) throw new Error(`${label}: expected ${exprs.length} texts, found ${lits.length}: ${lits.map((m) => m[0]).join(" ")}`);
+  let out = "", last = 0;
+  lits.forEach((m, i) => { out += part.slice(last, m.index) + `{${exprs[i]}}`; last = m.index + m[0].length; });
+  return src.slice(0, from) + out + part.slice(last) + src.slice(to);
+}
+
+/* ───────────── Experiences carousel → Today's study plan ───────────── */
+{
+  let s = derive("experiences.tsx", "NotiaExperiences", "ExperiencesContent", ['import Link from "next/link";'], true);
+  // Framer's slideshow arrows move the card row with translateX; same here (instant under reduced motion).
+  s = s.replace("export function NotiaExperiences({ c }: { c: ExperiencesContent }) {", `export function NotiaExperiences({ c }: { c: ExperiencesContent }) {
+  const slide = (dir: number) => (e: React.MouseEvent<HTMLButtonElement>) => {
+    const ul = e.currentTarget.closest("section")?.querySelector("ul") as HTMLUListElement | null;
+    if (!ul) return;
+    const card = ul.querySelector("a");
+    const step = (card?.getBoundingClientRect().width ?? 300) + 16;
+    const next = Math.min(Math.max(0, ul.children.length - 1), Math.max(0, Number(ul.dataset.idx ?? 0) + dir));
+    ul.dataset.idx = String(next);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reducedMotion === "true";
+    ul.style.transition = still ? "none" : "transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+    ul.style.transform = \`translateX(\${-next * step}px)\`;
+  };`);
+  s = swap(s, '{"Experiences"}', "{c.heading}");
+  s = swap(s, '{"Empowering global enterprises through bespoke neural architectures and autonomous agentic workflows."}', "{c.intro}", { count: 1 });
+  let shows = 0;
+  for (let from = 0; ; ) {
+    const sec = s.indexOf('<section className="framer-slideshow', from);
+    if (sec < 0) break;
+    const ulOpen = s.indexOf("<ul ", sec);
+    const ulBody = s.indexOf(">", ulOpen) + 1;
+    const ulClose = s.indexOf("</ul>", ulBody);
+    const liStart = s.indexOf("<li ", ulBody);
+    const liEnd = s.indexOf("</li>", liStart) + 5;
+    let li = s.slice(liStart, liEnd);
+    li = literalsIn(li, 0, li.length, ["t.quote", "t.name", "t.role"], "experience card");
+    li = li.replace(/href="https:\/\/contra\.com[^"]*"/, "href={t.href}");
+    li = li.replace(/<img [^>]*\/>/, '<span className="notia-avatar">{t.avatar}</span>');
+    li = li.replace(/<img [^>]*\/>/, '<span className="notia-ticker-text notia-badge">{t.badge}</span>');
+    if (/<img /.test(li)) throw new Error("experience card: unexpected extra image");
+    li = li.replace("<a className=", "<Link className=").replace(/<\/a>(\s*<\/div>\s*<\/li>)$/, "</Link>$1");
+    li = li.replace("<li ", "<li key={i} ");
+    const indent = s.slice(s.lastIndexOf("\n", liStart) + 1, liStart);
+    s = s.slice(0, ulBody) + `\n${indent}{c.items.map((t, i) => (\n${indent}${li}\n${indent}))}\n` + s.slice(ulClose);
+    shows++;
+    from = sec + 1;
+  }
+  if (shows !== 2) throw new Error(`slideshows: expected 2, found ${shows}`);
+  s = s.split('disabled={true} aria-label="Previous" tabIndex="0"').join('aria-label="Previous card" tabIndex={0} onClick={slide(-1)}');
+  s = s.split('disabled={true} aria-label="Next" tabIndex="0"').join('aria-label="Next card" tabIndex={0} onClick={slide(1)}');
+  if (s.includes("disabled={true}")) throw new Error("a slideshow button is still inert");
+  s = swap(s, '{"//SPARTAN"}', '{"//NOTIA"}', { count: 1 });
+  s = swap(s, '{"We are officially expanding our neural compute clusters to three new global regions, providing sub-50ms inference speeds for our enterprise partners across EMEA, APAC, and North America."}', "{c.news}", { count: 1 });
+  write("experiences.tsx", s);
+}
+
+/* ───────────── Our Works → deadlines, courses, plant, study tools ───────────── */
+{
+  let s = derive("works.tsx", "NotiaWorks", "WorksContent", ['import Link from "next/link";', 'import { RevealText } from "./reveal-text";']);
+  s = swap(s, '{"Our Works"}', "{c.heading}");
+  // Deadline cards: five slots (template projects in this order), each in Desktop and Mobile versions.
+  const slots = ["cigna-smart-health-systems", "aetna-health-data-ecosystem", "anthem-neural-care-network", "cvs-smart-supply-chain-hub", "united-ai-security-protocol"];
+  let cards = 0;
+  for (;;) {
+    const a = s.indexOf('<a className="framer-cFRyW');
+    if (a < 0) break;
+    const hrefM = /href="\.\/project\/([^"]+)"/.exec(s.slice(a, s.indexOf(">", a)));
+    const i = slots.indexOf(hrefM?.[1]);
+    if (i < 0) throw new Error(`unknown project card ${hrefM?.[1]}`);
+    const aEnd = s.indexOf("</a>", a) + 4;
+    let card = s.slice(a, aEnd);
+    card = literalsIn(card, 0, card.length, [`c.deadlines[${i}].title`, `c.deadlines[${i}].due`, '"Due"', `c.deadlines[${i}].left`, '"Time left"', `c.deadlines[${i}].kind`, '"Type"', `c.deadlines[${i}].status`, '"Status"'], `deadline card ${i}`);
+    card = card.replace(/href="\.\/project\/[^"]+"/, `href={c.deadlines[${i}].href}`);
+    card = card.replace(/<img [^>]*\/>/, `<span className="notia-ticker-text notia-ink-dark">{c.deadlines[${i}].course}</span>`);
+    card = card.replace("<a className=", "<Link className=").replace(/<\/a>$/, "</Link>");
+    // Wrap the card's grid slot so missing deadlines leave no empty card behind.
+    const slot = s.lastIndexOf('-container"', a);
+    const slotStart = s.lastIndexOf("<div", slot);
+    const slotEnd = closeOf(s, slotStart);
+    const inner = s.slice(slotStart, a) + card + s.slice(aEnd, slotEnd);
+    s = s.slice(0, slotStart) + `{c.deadlines[${i}] && (\n${inner}\n)}` + s.slice(slotEnd);
+    cards++;
+  }
+  if (cards !== 14) throw new Error(`deadline cards: expected 14, found ${cards}`);
+  // Capabilities → My Courses
+  s = swap(s, '{"CAPABILITIES"}', '{"MY COURSES"}', { count: 1 });
+  s = swap(s, '{"We bridge the gap between abstract machine learning and practical business utility through bespoke engineering."}', "{c.courses.intro}", { count: 1 });
+  s = swap(s, '{"Tailored Intelligence for Modern Enterprises."}', "{c.courses.title}", { count: 1 });
+  s = swap(s, '{"Start Build"}', "{c.courses.cta}", { count: 1 });
+  s = swap(s, 'href="./contact"', "href={c.courses.href}", { count: 1 });
+  s = swap(s, '{"Autonomous Agent Architecture Labs"}', '{c.courses.items[0]?.label ?? ""}', { all: true });
+  s = swap(s, '{"Autonomous Agentic Workflows"}', '{c.courses.items[1]?.label ?? ""}', { all: true });
+  s = swap(s, '{"Data Pipelines & RAG Systems"}', '{c.courses.items[2]?.label ?? ""}', { all: true });
+  s = swap(s, '{"Architecting robust server environments and local LLM integrations to ensure data remains secure and local."}', '{c.courses.items[0]?.summary ?? ""}', { all: true });
+  // Each course card becomes a link to that course (same element classes, so the template CSS applies).
+  let courseCards = 0;
+  for (let from = 0; ; ) {
+    const at = s.indexOf('<div className="framer-s5Zje', from);
+    if (at < 0) break;
+    const end = closeOf(s, at);
+    const block = s.slice(at, end);
+    const k = ["001", "002", "003"].findIndex((n) => block.includes(`{"${n}"}`));
+    if (k < 0) throw new Error("course card without a number");
+    const linked = `<Link href={c.courses.items[${k}]?.href ?? "/courses"}` + block.slice(4, block.length - 6) + "</Link>";
+    s = s.slice(0, at) + linked + s.slice(end);
+    courseCards++;
+    from = at + linked.length;
+  }
+  if (courseCards !== 6) throw new Error(`course cards: expected 6, found ${courseCards}`);
+  // Our Vision → the plant growing for the focus course (secondary, at the end of the page)
+  s = swap(s, '{"OUR VISION"}', '{"CONSERVATORY"}', { count: 1 });
+  s = swap(s, '{"ALEXANDER VACCA"}', "{c.vision.name}", { count: 1 });
+  s = swap(s, '{"Founder & Lead Engineer"}', "{c.vision.role}", { count: 1 });
+  s = swap(s, '{"By merging technical rigor with intuitive design, we build systems that don\'t just solve problems—they create entirely new opportunities for growth."}', "{c.vision.note}", { count: 1 });
+  s = revealize(s, "c.vision.statement", 3);
+  const portrait = /<img [^>]*src="\/_ext\/framerusercontent\.com\/images\/jnIpVvHAXWiAGa8gLEmWtRuDwQ__[^"]+"[^>]*\/>/g;
+  if ((s.match(portrait) || []).length < 1) throw new Error("portrait not found");
+  s = s.replace(portrait, '<div className="notia-plant">{c.vision.plant}</div>');
+  // Digital Brain feature grid → study tools
+  s = swap(s, '{"ENGINEERING SYSTEMS THAT SCALE WITH YOUR AMBITION. WE LEVERAGE INDUSTRY-LEADING MODELS TO DEPLOY CUSTOM NEURAL SOLUTIONS TAILORED TO YOUR STACK."}', "{c.tools.intro}", { count: 1 });
+  s = swap(s, '{"Digital Brain v4.0.2"}', "{c.tools.title}", { all: true });
+  s = swap(s, 'href="./digital-brain"', "href={c.tools.href}", { all: true });
+  s = swap(s, '{"Semantic vector search for hyper-accurate retrieval"}', "{c.tools.items[0]}", { count: 1 });
+  s = swap(s, '{"Unified data lakes for expansive model context."}', "{c.tools.items[1]}", { count: 1 });
+  s = swap(s, '{"Token-optimized flows for high speed processing"}', "{c.tools.items[2]}", { count: 1 });
+  s = swap(s, '{"Global LLM deployment. Support for 95+ languages."}', "{c.tools.items[3]}", { count: 1 });
+  ["ZH", "HI", "ES", "FR", "AR", "BN", "PT", "RU", "EN", "DE"].forEach((code, i) => {
+    s = swap(s, `{"${code}"}`, `{c.tools.ticker[${i} % Math.max(1, c.tools.ticker.length)]}`, { all: true });
+  });
+  write("works.tsx", s);
+}
+
+console.log("src/notia: shell, hero, statement, experiences, works");

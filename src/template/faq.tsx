@@ -232,7 +232,7 @@ export function Faq() {
         <div className="framer-7g7zfn">
           <div className="framer-vk47v8">
             <div className="framer-1h1hczv" style={{"display":"flex","position":"relative"}}>
-              <ul style={{"display":"flex","position":"relative","listStyleType":"none","padding":"0","margin":"0","justifyContent":"flex-start","flexDirection":"row","gap":"60px","opacity":"0","alignItems":"center","width":"100%","height":"100%","maxHeight":"100%","maxWidth":"100%","transform":"translateX(-60px)"}}>
+              <ul style={{"display":"flex","position":"relative","listStyleType":"none","padding":"0","margin":"0","justifyContent":"flex-start","flexDirection":"row","gap":"60px","opacity":"1","alignItems":"center","width":"100%","height":"100%","maxHeight":"100%","maxWidth":"100%","transform":"translateX(-60px)"}}>
                 <li className="ticker-item" aria-hidden="false" aria-posinset="1" aria-setsize="2" style={{"flexGrow":"0","flexShrink":"0","position":"relative","height":"fit-content","width":"fit-content","transform":"none"}}>
                   <div className="framer-15dsys9" data-framer-component-type="RichTextContainer" style={{"transform":"none"}}>
                     <h2 className="framer-text framer-styles-preset-1e3vt5c" data-styles-preset="makBFYxe8" dir="auto" style={{"--framer-text-color":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))"}}>

@@ -56,6 +56,11 @@ function jsx(n, ind) {
       let o = styleObj(a.value);
       // Framer's appear effects start hidden and are animated by its runtime; Notia renders the settled end state.
       if (isAppear) { o.opacity = "1"; o.transform = "none"; delete o.willChange; appear++; }
+      // Framer's slideshow fades its arrow controls in after mounting and makes the buttons clickable.
+      else if (tag === "div" && o.opacity === "0" && n.parentNode?.tagName === "fieldset" && /framer--slideshow-controls/.test(cls(n.parentNode))) { o.opacity = "1"; inview++; }
+      else if (tag === "button" && n.parentNode?.parentNode?.tagName === "fieldset" && /framer--slideshow-controls/.test(cls(n.parentNode.parentNode))) { o.cursor = "pointer"; o.pointerEvents = "auto"; }
+      // Framer's Ticker keeps its list at opacity 0 until its script has measured the items.
+      else if (tag === "ul" && o.opacity === "0" && (n.childNodes || []).some((c) => c.tagName === "li" && /ticker-item/.test(cls(c)))) { o.opacity = "1"; inview++; }
       // Scroll-into-view animations (framer-motion whileInView) start at opacity 0 with will-change: transform.
       else if (o.opacity === "0" && /transform/.test(o.willChange || "") && (!o.transform || o.transform === "none")) { o.opacity = "1"; delete o.willChange; inview++; }
       attrs.push(`style={${JSON.stringify(o)}}`); continue;

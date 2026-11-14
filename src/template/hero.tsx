@@ -135,7 +135,7 @@ export function Hero() {
             </p>
           </div>
           <div className="framer-15vldg4" data-framer-appear-id="15vldg4" style={{"overflowX":"clip","display":"flex","position":"relative","opacity":"1","transform":"none"}}>
-            <ul style={{"display":"flex","position":"relative","listStyleType":"none","padding":"0","margin":"0","justifyContent":"flex-start","flexDirection":"row","gap":"10px","opacity":"0","alignItems":"center","width":"100%","height":"100%","maxHeight":"100%","maxWidth":"100%","transform":"translateX(-10px)"}}>
+            <ul style={{"display":"flex","position":"relative","listStyleType":"none","padding":"0","margin":"0","justifyContent":"flex-start","flexDirection":"row","gap":"10px","opacity":"1","alignItems":"center","width":"100%","height":"100%","maxHeight":"100%","maxWidth":"100%","transform":"translateX(-10px)"}}>
               <li className="ticker-item" aria-hidden="false" aria-posinset="1" aria-setsize="5" style={{"flexGrow":"0","flexShrink":"0","position":"relative","height":"fit-content","width":"fit-content","transform":"none"}}>
                 <div className="ssr-variant hidden-aak1h0">
                   <div className="framer-11nj948" data-framer-name="Frame 2121451347">

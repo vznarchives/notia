@@ -9,14 +9,14 @@ import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer";
  */
 export function NotiaFooter({ quiet = false }: { quiet?: boolean }) {
   return (
-    // The template's reveal spacer (framer-uug7ug) uncovers the bottom 86vh of this 100vh fixed container,
-    // so the footer sits in that part, as the template's own footer did.
-    <div style={{ width: "100%", height: "100%", paddingTop: "14vh", boxSizing: "border-box", background: "rgb(26, 26, 26)" }}>
+    // The template's reveal spacer (framer-uug7ug) uncovers at most the bottom 86vh of this 100vh fixed container;
+    // pages ending in a tall dark section uncover a little less, so the footer content starts 24vh down.
+    <div style={{ width: "100%", height: "100%", paddingTop: "24vh", boxSizing: "border-box", background: "rgb(26, 26, 26)" }}>
       <HalftoneWordmarkFooter
         wordmark="notia"
         label="Notia"
         meta="A calm study companion · Concordia Engineering"
-        height="86vh"
+        height="76vh"
         crop={0.2}
         grain={0.35}
         interactive={!quiet}
