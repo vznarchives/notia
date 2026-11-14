@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,20 +15,18 @@ export function AuthForm({ mode, supabase }: { mode: "login" | "signup"; supabas
         <div className="grid w-full max-w-5xl items-center gap-10 md:grid-cols-[1.1fr_1fr]">
           <div className="space-y-5">
             <span className="flex items-center gap-2">
-              <span className="grid h-8 w-12 place-items-center rounded-full border-[2.5px] border-foreground" aria-hidden>
-                <Leaf className="h-3.5 w-3.5" />
-              </span>
+              <span className="block h-[22px] w-[40px] rounded-full border-[3px] border-foreground" aria-hidden />
               <span className="text-[15px] font-medium tracking-tight">Notia</span>
             </span>
             <p className="mono-label text-muted-foreground">{"// a calm place to study"}</p>
             <h1 className="display-title">
-              <span className="lead">Study calmly.</span> Watch the greenhouse grow.
+              <span className="lead">Know what to study next.</span> See what you&apos;ve truly mastered.
             </h1>
             <p className="max-w-md text-[15px] font-light leading-relaxed text-foreground/80">
-              Your courses, grades and plan in one quiet place. Plants grow only from real learning, and never wilt.
+              Your courses, syllabus, grades and study plan in one calm place. Coverage and mastery are kept apart, grades are calculated honestly, and a small Anthurium collection grows only from real learning.
             </p>
           </div>
-          <form action={action} className="space-y-4 rounded-[24px] bg-card p-7">
+          <form action={action} className="space-y-4 rounded-[20px] bg-card p-7">
             <h2 className="text-2xl font-medium tracking-[-0.035em]">{mode === "login" ? "Welcome back" : "Create your account"}</h2>
             {mode === "signup" && (
               <div className="space-y-1.5">

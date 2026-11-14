@@ -58,6 +58,44 @@ All AI and database work happens on the server. No API keys reach the browser.
 - **Greenhouse:** plants never lose stages or points (DB trigger). The 10 DOPA species are blocked by a DB trigger and in code.
   Rarity tiers are fictional.
 
+## Spartan template conversion (2026-11-14)
+
+The Spartan template (spartanai.framer.website, remade locally with the Remake engine) is the visual source of truth.
+Its compiled Framer output can't carry app logic, so Notia keeps its own Next.js code and reuses the template's
+tokens and section compositions instead: white page, `#F0F0F0` framed canvas, `#1A1A1A` / `#1F1F1F` cards,
+20 / 14 / 10 px and pill radii, Inter Display at −0.04em, Geist Mono `//` labels. The building blocks live in
+`src/components/template.tsx`.
+
+| Template section | Notia feature |
+|---|---|
+| Top navigation pill + dark "Hire Team" button | Liquid-glass nav with labels (Dashboard, My Courses, Study Plan, Learning Progress, Grades, Conservatory, Settings) + "Start Study"; bottom icon dock under 1180 px |
+| Hero image card, outlined "Digital Brain" card, logo row | Dashboard greeting, Today's Focus card, upcoming course deadlines |
+| "Automate the manual…" statement + stats bento | Progress summary: topics covered, reviews due, mastered, study progress ring, next exam |
+| "Our Works" ticker + case cards with 2×2 figures | Deadlines on the Dashboard; course cards on My Courses |
+| FAQ accordion (dark rows) | Mistake journal |
+| Team portrait cards on colour fields | Conservatory: the plant growing for each course |
+| Big wordmark footer | Halftone "notia" footer (supplied `halftone-wordmark-footer`, sleeps when idle, static under reduced motion) |
+
+**New in this pass**
+- **Learning Progress** (`/progress`) with tabs for **Practice exams** (`/practice`) and the **Mistake journal** (`/archive`).
+  Coverage, self-rated confidence (1 Unfamiliar … 5 Confident with unfamiliar problems) and demonstrated mastery are separate columns;
+  mastery reads "Not assessed" without enough evidence.
+- **Practice exams** live in their own table and are never read by the grade calculator (tested).
+- **Mistake journal**: question, both answers, explanation, error category, 1/3/7/14/30-day reviews. Reviewing never resolves a mistake;
+  resolving requires a new independent correct answer, which is saved as a real attempt and grows a new leaf (tested).
+  The old "Set aside" button that marked mistakes resolved without evidence was removed.
+- **Conservatory without currency**: the shop and the water/light/nutrient tending UI are gone. Eight Anthuriums unlock at learning
+  milestones (`src/domain/discoveries.ts`), are saved permanently once reached, and can be planted for any course for free.
+  The token and care ledgers still exist in the database but are no longer shown.
+- **Courses** can be archived and restored (kept with every record, removed from planning) and have a semester field.
+- Migration `0003_journal_and_practice.sql`. 89 tests.
+
+**Still to do**
+- Hero photo: `public/backgrounds/misty-hills.jpg` is a 736 px placeholder from the reference folder. Drop a wide photo at
+  `public/backgrounds/hero.jpg` and the dashboard uses it automatically (image credits for generation were exhausted).
+- AI study assistant (still an honest "not connected" panel), PDF syllabus import, a full screen-reader pass.
+- Immersive mode has not been restyled for the template.
+
 ## Calm mode design (2026-11-13, second pass)
 
 Calm is now the default look, modelled on the Spartan reference (spartanai.framer.website): white page with a
