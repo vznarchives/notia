@@ -12,6 +12,19 @@
 
 export type AngleMode = "DEG" | "RAD";
 
+/**
+ * Named constants (exact CODATA 2018 / SI values). Identifiers are case-insensitive in the parser,
+ * so G (gravitational constant) is written "gc" to keep it apart from g (standard gravity).
+ */
+export const CONSTANTS: Record<string, { value: number; label: string; key: string }> = {
+  g: { value: 9.80665, label: "Standard gravity, m/s²", key: "g" },
+  gc: { value: 6.6743e-11, label: "Gravitational constant G, N·m²/kg²", key: "G" },
+  c: { value: 299792458, label: "Speed of light, m/s", key: "c" },
+  na: { value: 6.02214076e23, label: "Avogadro constant, 1/mol", key: "Nₐ" },
+  qe: { value: 1.602176634e-19, label: "Elementary charge, C", key: "qₑ" },
+  kb: { value: 1.380649e-23, label: "Boltzmann constant, J/K", key: "k_B" },
+};
+
 export class CalcError extends Error {}
 
 type Tok = { t: "num"; v: number } | { t: "id"; v: string } | { t: "op"; v: string };
@@ -113,6 +126,7 @@ export function evaluate(src: string, opts: { angle?: AngleMode; ans?: number } 
       p++;
       if (tk.v === "pi") return Math.PI;
       if (tk.v === "e") return Math.E;
+      if (tk.v in CONSTANTS) return CONSTANTS[tk.v].value;
       if (tk.v === "ans") {
         if (opts.ans == null) throw new CalcError("There's no previous answer yet");
         return opts.ans;

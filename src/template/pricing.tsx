@@ -419,7 +419,13 @@ export function Pricing() {
                   <div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex="0" style={{"--border-bottom-width":"1px","--border-color":"var(--token-9087304d-dc78-44e9-8bf8-71fff2eb7ef1, rgba(31, 31, 31, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
                     <div className="framer-jg6i2l" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                       <div className="framer-7wkctt-container">
-                        <div style={{"display":"contents"}} />
+                        <div style={{"display":"contents"}}>
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                            <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                              <path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z" />
+                            </g>
+                          </svg>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -817,7 +823,13 @@ export function Pricing() {
                   <div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex="0" style={{"--border-bottom-width":"1px","--border-color":"var(--token-9087304d-dc78-44e9-8bf8-71fff2eb7ef1, rgba(31, 31, 31, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
                     <div className="framer-jg6i2l" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                       <div className="framer-7wkctt-container">
-                        <div style={{"display":"contents"}} />
+                        <div style={{"display":"contents"}}>
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                            <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                              <path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z" />
+                            </g>
+                          </svg>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1215,7 +1227,13 @@ export function Pricing() {
                   <div className="framer-1sxmmr7" data-border="true" data-highlight="true" tabIndex="0" style={{"--border-bottom-width":"1px","--border-color":"var(--token-9087304d-dc78-44e9-8bf8-71fff2eb7ef1, rgba(31, 31, 31, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
                     <div className="framer-jg6i2l" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                       <div className="framer-7wkctt-container">
-                        <div style={{"display":"contents"}} />
+                        <div style={{"display":"contents"}}>
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                            <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                              <path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z" />
+                            </g>
+                          </svg>
+                        </div>
                       </div>
                     </div>
                   </div>

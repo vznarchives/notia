@@ -72,7 +72,13 @@ export function Faq() {
                               </h4>
                             </div>
                             <div className="framer-1fx0bz9-container" style={{"transform":"none"}}>
-                              <div style={{"display":"contents"}} />
+                              <div style={{"display":"contents"}}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                  <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="bold">
+                                    <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z" />
+                                  </g>
+                                </svg>
+                              </div>
                             </div>
                           </div>
                           <div className="framer-gvm7ja">
@@ -95,7 +101,13 @@ export function Faq() {
                               </h4>
                             </div>
                             <div className="framer-1fx0bz9-container" style={{"transform":"rotate(45deg)"}}>
-                              <div style={{"display":"contents"}} />
+                              <div style={{"display":"contents"}}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                  <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="bold">
+                                    <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z" />
+                                  </g>
+                                </svg>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -111,7 +123,13 @@ export function Faq() {
                               </h4>
                             </div>
                             <div className="framer-1fx0bz9-container" style={{"transform":"rotate(45deg)"}}>
-                              <div style={{"display":"contents"}} />
+                              <div style={{"display":"contents"}}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                  <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="bold">
+                                    <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z" />
+                                  </g>
+                                </svg>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -127,7 +145,13 @@ export function Faq() {
                               </h4>
                             </div>
                             <div className="framer-1fx0bz9-container" style={{"transform":"rotate(45deg)"}}>
-                              <div style={{"display":"contents"}} />
+                              <div style={{"display":"contents"}}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                  <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="bold">
+                                    <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z" />
+                                  </g>
+                                </svg>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -143,7 +167,13 @@ export function Faq() {
                               </h4>
                             </div>
                             <div className="framer-1fx0bz9-container" style={{"transform":"rotate(45deg)"}}>
-                              <div style={{"display":"contents"}} />
+                              <div style={{"display":"contents"}}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                  <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="bold">
+                                    <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z" />
+                                  </g>
+                                </svg>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -159,7 +189,13 @@ export function Faq() {
                               </h4>
                             </div>
                             <div className="framer-1fx0bz9-container" style={{"transform":"rotate(45deg)"}}>
-                              <div style={{"display":"contents"}} />
+                              <div style={{"display":"contents"}}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                  <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="bold">
+                                    <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z" />
+                                  </g>
+                                </svg>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -175,7 +211,13 @@ export function Faq() {
                               </h4>
                             </div>
                             <div className="framer-1fx0bz9-container" style={{"transform":"rotate(45deg)"}}>
-                              <div style={{"display":"contents"}} />
+                              <div style={{"display":"contents"}}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                  <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="bold">
+                                    <path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z" />
+                                  </g>
+                                </svg>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -296,7 +338,13 @@ export function Faq() {
                         </div>
                         <div className="framer-s9ieqn" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                           <div className="framer-6puvem-container" style={{"transform":"rotate(-45deg)"}}>
-                            <div style={{"display":"contents"}} />
+                            <div style={{"display":"contents"}}>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                                  <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+                                </g>
+                              </svg>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -349,7 +397,13 @@ export function Faq() {
                         </div>
                         <div className="framer-s9ieqn" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                           <div className="framer-6puvem-container" style={{"transform":"rotate(-45deg)"}}>
-                            <div style={{"display":"contents"}} />
+                            <div style={{"display":"contents"}}>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                                  <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+                                </g>
+                              </svg>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -404,7 +458,13 @@ export function Faq() {
                         </div>
                         <div className="framer-s9ieqn" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                           <div className="framer-6puvem-container" style={{"transform":"rotate(-45deg)"}}>
-                            <div style={{"display":"contents"}} />
+                            <div style={{"display":"contents"}}>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                                  <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+                                </g>
+                              </svg>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -457,7 +517,13 @@ export function Faq() {
                         </div>
                         <div className="framer-s9ieqn" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                           <div className="framer-6puvem-container" style={{"transform":"rotate(-45deg)"}}>
-                            <div style={{"display":"contents"}} />
+                            <div style={{"display":"contents"}}>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                                  <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+                                </g>
+                              </svg>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -510,7 +576,13 @@ export function Faq() {
                         </div>
                         <div className="framer-s9ieqn" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                           <div className="framer-6puvem-container" style={{"transform":"rotate(-45deg)"}}>
-                            <div style={{"display":"contents"}} />
+                            <div style={{"display":"contents"}}>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                                  <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+                                </g>
+                              </svg>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -565,7 +637,13 @@ export function Faq() {
                         </div>
                         <div className="framer-s9ieqn" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                           <div className="framer-6puvem-container" style={{"transform":"rotate(-45deg)"}}>
-                            <div style={{"display":"contents"}} />
+                            <div style={{"display":"contents"}}>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                                  <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+                                </g>
+                              </svg>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -618,7 +696,13 @@ export function Faq() {
                         </div>
                         <div className="framer-s9ieqn" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","borderBottomLeftRadius":"100%","borderBottomRightRadius":"100%","borderTopLeftRadius":"100%","borderTopRightRadius":"100%"}}>
                           <div className="framer-6puvem-container" style={{"transform":"rotate(-45deg)"}}>
-                            <div style={{"display":"contents"}} />
+                            <div style={{"display":"contents"}}>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                                <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                                  <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+                                </g>
+                              </svg>
+                            </div>
                           </div>
                         </div>
                       </div>

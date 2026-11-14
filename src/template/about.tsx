@@ -16,7 +16,13 @@ export function About() {
                 </div>
                 <div className="framer-1dv7404" data-border="true" style={{"--border-bottom-width":"1px","--border-color":"var(--token-8d5270b2-3ef8-45f9-aca7-edfb9ba84dc2, rgba(255, 255, 255, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","backgroundColor":"var(--token-f215d3fa-f230-4c8a-bca2-b70d1dd8eb16, rgba(255, 255, 255, 0.06))","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
                   <div className="framer-kcfqdx-container">
-                    <div style={{"display":"contents"}} />
+                    <div style={{"display":"contents"}}>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                        <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                          <path d="M128,40a96,96,0,1,0,96,96A96.11,96.11,0,0,0,128,40Zm0,176a80,80,0,1,1,80-80A80.09,80.09,0,0,1,128,216ZM173.66,90.34a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32-11.32l40-40A8,8,0,0,1,173.66,90.34ZM96,16a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,16Z" />
+                        </g>
+                      </svg>
+                    </div>
                   </div>
                   <div className="framer-1wc3kbv" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                     <p className="framer-text framer-styles-preset-g3iomj" data-styles-preset="rpFaT2gyu" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255)))"}}>
@@ -73,7 +79,13 @@ export function About() {
                 </div>
                 <div className="framer-1dv7404" data-border="true" style={{"--border-bottom-width":"1px","--border-color":"var(--token-8d5270b2-3ef8-45f9-aca7-edfb9ba84dc2, rgba(255, 255, 255, 0.2))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","backgroundColor":"var(--token-f215d3fa-f230-4c8a-bca2-b70d1dd8eb16, rgba(255, 255, 255, 0.06))","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
                   <div className="framer-kcfqdx-container">
-                    <div style={{"display":"contents"}} />
+                    <div style={{"display":"contents"}}>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" focusable="false" color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" style={{"userSelect":"none","width":"100%","height":"100%","display":"inline-block","fill":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","color":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","flexShrink":"0"}}>
+                        <g color="var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))" weight="regular">
+                          <path d="M128,40a96,96,0,1,0,96,96A96.11,96.11,0,0,0,128,40Zm0,176a80,80,0,1,1,80-80A80.09,80.09,0,0,1,128,216ZM173.66,90.34a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32-11.32l40-40A8,8,0,0,1,173.66,90.34ZM96,16a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,16Z" />
+                        </g>
+                      </svg>
+                    </div>
                   </div>
                   <div className="framer-1wc3kbv" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
                     <p className="framer-text framer-styles-preset-g3iomj" data-styles-preset="rpFaT2gyu" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255)))"}}>

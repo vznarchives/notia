@@ -413,3 +413,31 @@ html[data-calm-bg="hills"]:not(.dark) main .mono-label { text-shadow: 0 1px 12px
 
 /* Template navigation pill: labels sit on one line, as on the original's top bar */
 .nimbus-label { white-space: nowrap; }
+
+/* ── Liquid glass for the floating tools: translucent, frosted, with a specular top edge ── */
+.lg-glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.38));
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.65);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(0 0 0 / 0.04),
+    0 8px 24px -8px rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.06);
+  color: rgb(31 31 31);
+}
+.dark .lg-glass {
+  background: linear-gradient(180deg, rgb(40 40 40 / 0.6), rgb(20 20 20 / 0.45));
+  border-color: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  color: rgb(237 237 237);
+}
+.lg-fab-item { transition: opacity 180ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.lg-fab-item[data-open="false"] { opacity: 0; transform: translateY(8px) scale(0.92); pointer-events: none; }
+.lg-fab-icon { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+html[data-reduced-motion="true"] :is(.lg-fab-item, .lg-fab-icon) { transition: none; }
+@media (prefers-reduced-motion: reduce) { :is(.lg-fab-item, .lg-fab-icon) { transition: none; } }
+/* Open tool panels: the same glass, frosted enough that keys and text never compete with the page behind. */
+.lg-panel { background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(250 250 250 / 0.84)); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.dark .lg-panel { background: linear-gradient(180deg, rgb(32 32 32 / 0.92), rgb(22 22 22 / 0.88)); }

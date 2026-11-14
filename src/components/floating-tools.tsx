@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { Bot, Calculator, CloudRain, NotebookPen, Pause, Play, Plus, RotateCcw, Timer, Trash2, Wrench, X } from "lucide-react";
+import { Bot, Calculator, CloudRain, NotebookPen, Pause, Play, Plus, RotateCcw, Timer, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { deleteNoteAction, loadNotesAction, saveNoteAction } from "@/app/actions";
 import { usePrefs } from "@/components/prefs-provider";
-import { CalcError, evaluate, formatNumber, type AngleMode } from "@/domain/calc";
+import { CalcError, evaluate, formatNumber, type AngleMode, CONSTANTS } from "@/domain/calc";
 import { chime, startRain, stopRain } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,8 @@ type Tool = "calc" | "notes" | "timer" | "ai";
  * state — calculator expression, running timer, note drafts — survives page
  * navigation and Immersive/Calm switches.
  */
-export function FloatingTools() {
+/** Floating quick tools. `docked` leaves room for the phone navigation dock on the older app pages. */
+export function FloatingTools({ docked = true }: { docked?: boolean }) {
   const { prefs } = usePrefs();
   const [open, setOpen] = useState(false);
   const [tool, setTool] = useState<Tool | null>(null);
@@ -79,12 +80,12 @@ export function FloatingTools() {
   ];
 
   return (
-    <div className="pointer-events-none fixed bottom-[5.25rem] right-3 z-50 flex flex-col items-end gap-2 md:bottom-6 md:right-6">
+    <div className={cn("pointer-events-none fixed right-4 z-50 flex flex-col items-end gap-2.5 md:right-6", docked ? "bottom-[5.25rem] md:bottom-6" : "bottom-5 md:bottom-6")}>
       {tool && (
         <section
           role="dialog"
           aria-label={items.find((i) => i.key === tool)?.label}
-          className="glass pointer-events-auto flex max-h-[min(34rem,calc(100dvh-10rem))] w-[min(22.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-xl"
+          className="lg-glass lg-panel pointer-events-auto flex max-h-[min(34rem,calc(100dvh-8rem))] w-[min(22.5rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[20px] text-card-foreground"
         >
           <header className="flex items-center justify-between border-b border-border px-4 py-2.5">
             <h2 className="text-sm font-semibold">{items.find((i) => i.key === tool)?.label}</h2>
@@ -140,25 +141,38 @@ export function FloatingTools() {
         </section>
       )}
 
-      {open && !tool && (
-        <div className="pointer-events-auto flex flex-col items-end gap-2">
-          {prefs.mode === "immersive" && prefs.ambientSound && !prefs.focusOverride && (
-            <button
-              onClick={() => setRaining(!rainOn)}
-              aria-pressed={rainOn}
-              className="glass flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm shadow-lg"
-            >
-              <CloudRain className="h-4 w-4" /> {rainOn ? "Stop rain" : "Play rain"}
-            </button>
-          )}
-          {items.map((it) => (
-            <button key={it.key} onClick={() => setTool(it.key)} className="glass flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm shadow-lg hover:bg-muted">
-              <it.icon className="h-4 w-4" /> {it.label}
-              {it.key === "timer" && running && <span className="tabular text-xs text-muted-foreground">{mmss(remaining)}</span>}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Liquid-glass speed dial: always mounted so items can ease in; hidden from assistive tech while closed */}
+      <div className="pointer-events-none flex flex-col items-end gap-2.5" aria-hidden={!(open && !tool)}>
+        {prefs.mode === "immersive" && prefs.ambientSound && !prefs.focusOverride && (
+          <button
+            onClick={() => setRaining(!rainOn)}
+            aria-pressed={rainOn}
+            tabIndex={open && !tool ? 0 : -1}
+            data-open={open && !tool}
+            className="lg-fab-item lg-glass pointer-events-auto flex h-11 items-center gap-2 rounded-full px-4 text-[13px]"
+          >
+            <CloudRain className="h-4 w-4" /> {rainOn ? "Stop rain" : "Play rain"}
+          </button>
+        )}
+        {items.map((it, i) => (
+          <button
+            key={it.key}
+            onClick={() => setTool(it.key)}
+            tabIndex={open && !tool ? 0 : -1}
+            data-open={open && !tool}
+            style={{ transitionDelay: open && !tool ? `${(items.length - 1 - i) * 35}ms` : "0ms" }}
+            className="lg-fab-item group pointer-events-auto flex items-center gap-2.5"
+          >
+            <span className="lg-glass rounded-full px-3 py-1.5 text-[12.5px] font-medium tracking-[-0.01em]">
+              {it.label}
+              {it.key === "timer" && running && <span className="tabular ml-1.5 opacity-60">{mmss(remaining)}</span>}
+            </span>
+            <span className="lg-glass grid h-11 w-11 place-items-center rounded-full transition-transform group-hover:scale-105">
+              <it.icon className="h-[18px] w-[18px]" strokeWidth={1.7} />
+            </span>
+          </button>
+        ))}
+      </div>
 
       <button
         onClick={() => {
@@ -167,11 +181,11 @@ export function FloatingTools() {
         }}
         aria-expanded={open || !!tool}
         aria-label={open || tool ? "Close tools" : "Open tools: calculator, notes, timer, assistant"}
-        className="glass pointer-events-auto relative grid h-14 w-14 place-items-center rounded-full border border-border bg-card text-foreground shadow-xl hover:bg-muted"
+        className="lg-glass pointer-events-auto relative grid h-12 w-12 place-items-center rounded-full"
       >
-        {open || tool ? <X className="h-5 w-5" /> : <Wrench className="h-5 w-5" />}
+        <Plus className="lg-fab-icon h-5 w-5" strokeWidth={1.8} style={{ transform: open || tool ? "rotate(45deg)" : "none" }} />
         {running && !tool && (
-          <span className="tabular absolute -top-2 right-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">{mmss(remaining)}</span>
+          <span className="tabular absolute -top-2 right-0 rounded-full bg-[rgb(31,31,31)] px-1.5 py-0.5 text-[10px] font-semibold text-white">{mmss(remaining)}</span>
         )}
       </button>
     </div>
@@ -184,6 +198,7 @@ const KEYS: { label: string; ins?: string; act?: "eq" | "clear" | "back" | "mc" 
   { label: "sin", ins: "sin(", kind: "fn" }, { label: "cos", ins: "cos(", kind: "fn" }, { label: "tan", ins: "tan(", kind: "fn" }, { label: "ln", ins: "ln(", kind: "fn" }, { label: "log", ins: "log(", kind: "fn" },
   { label: "sin⁻¹", ins: "asin(", kind: "fn" }, { label: "cos⁻¹", ins: "acos(", kind: "fn" }, { label: "tan⁻¹", ins: "atan(", kind: "fn" }, { label: "eˣ", ins: "exp(", kind: "fn" }, { label: "√", ins: "sqrt(", kind: "fn" },
   { label: "xʸ", ins: "^", kind: "fn" }, { label: "x²", ins: "^2", kind: "fn" }, { label: "π", ins: "pi", kind: "fn" }, { label: "e", ins: "e", kind: "fn" }, { label: "×10ⁿ", ins: "e", kind: "fn" },
+  { label: "g", ins: "g", kind: "fn" }, { label: "c", ins: "c", kind: "fn" }, { label: "G", ins: "gc", kind: "fn" }, { label: "Nₐ", ins: "na", kind: "fn" }, { label: "qₑ", ins: "qe", kind: "fn" },
   { label: "MC", act: "mc", kind: "fn" }, { label: "MR", act: "mr", kind: "fn" }, { label: "M+", act: "m+", kind: "fn" }, { label: "M−", act: "m-", kind: "fn" }, { label: "n!", ins: "!", kind: "fn" },
   { label: "7", ins: "7" }, { label: "8", ins: "8" }, { label: "9", ins: "9" }, { label: "⌫", act: "back", kind: "op" }, { label: "C", act: "clear", kind: "op" },
   { label: "4", ins: "4" }, { label: "5", ins: "5" }, { label: "6", ins: "6" }, { label: "×", ins: "×", kind: "op" }, { label: "÷", ins: "÷", kind: "op" },
@@ -285,6 +300,7 @@ function CalculatorPanel({ active }: { active: boolean }) {
           <button
             key={i}
             onClick={() => press(k)}
+            title={k.ins && CONSTANTS[k.ins] ? `${CONSTANTS[k.ins].label}: ${CONSTANTS[k.ins].value}` : undefined}
             className={cn(
               "h-11 rounded-xl border border-border text-sm font-medium active:translate-y-px",
               k.kind === "fn" ? "bg-muted text-foreground/90 text-[13px]" : k.kind === "op" ? "bg-secondary text-secondary-foreground" : "bg-background/70 text-base",

@@ -67,3 +67,15 @@ describe("scientific calculator", () => {
     expect(formatNumber(42, true)).toBe("4.2×10^1");
   });
 });
+
+describe("engineering constants", () => {
+  it("knows g, G, c, Nₐ, qₑ and k_B, and multiplies them implicitly", () => {
+    expect(ev("g")).toBe(9.80665);
+    expect(ev("2g")).toBeCloseTo(19.6133, 10);
+    expect(ev("gc")).toBe(6.6743e-11);
+    expect(ev("c")).toBe(299792458);
+    expect(ev("na*qe")).toBeCloseTo(96485.33212, 3); // Faraday constant
+    expect(ev("kb")).toBe(1.380649e-23);
+    expect(ev("acos(0)")).toBe(90); // identifiers are read whole: "acos" is not a·c·os
+  });
+});
