@@ -21,8 +21,9 @@ export function applyPrefsToDocument(p: UiPrefs, theme: Theme) {
   const el = document.documentElement;
   for (const [k, v] of Object.entries(prefsToAttrs(p, theme))) el.setAttribute(k, v);
   for (const [k, v] of Object.entries(prefsToVars(p))) el.style.setProperty(k, v);
-  const dark = p.mode === "immersive" || theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  el.classList.toggle("dark", dark);
+  // Notia is light-only: every page is built on the light template, so a dark system theme must not
+  // switch component colours (that mix made text black-on-black).
+  el.classList.remove("dark");
   document.cookie = `${PREFS_COOKIE}=${encodeURIComponent(JSON.stringify(p))}; path=/; max-age=31536000; samesite=lax`;
   document.cookie = `notia_theme=${theme}; path=/; max-age=31536000; samesite=lax`;
 }

@@ -20,12 +20,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0d0d" },
   ],
 };
 
-// Applies the "system" theme before paint so there is no flash.
-const themeScript = `(function(){try{var d=document.documentElement;var p=d.getAttribute('data-theme-pref');if(p==='system'||!p){if(window.matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark');}}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const store = await cookies();
@@ -43,12 +40,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang="en"
       {...attrs}
       style={prefsToVars(prefs) as React.CSSProperties}
-      className={`${body.variable} ${mono.variable} ${display.variable} ${attrs["data-theme-pref"] === "dark" ? "dark" : ""} h-full antialiased`}
+      className={`${body.variable} ${mono.variable} ${display.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="min-h-full">
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster position="top-center" />

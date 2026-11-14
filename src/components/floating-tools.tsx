@@ -85,7 +85,7 @@ export function FloatingTools({ docked = true }: { docked?: boolean }) {
         <section
           role="dialog"
           aria-label={items.find((i) => i.key === tool)?.label}
-          className="lg-glass lg-panel pointer-events-auto flex max-h-[min(34rem,calc(100dvh-8rem))] w-[min(22.5rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[20px] text-card-foreground"
+          className="lg-glass lg-panel pointer-events-auto flex max-h-[calc(100dvh-6.75rem)] w-[min(21rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[20px] text-card-foreground"
         >
           <header className="flex items-center justify-between border-b border-border px-4 py-2.5">
             <h2 className="text-sm font-semibold">{items.find((i) => i.key === tool)?.label}</h2>
@@ -94,10 +94,10 @@ export function FloatingTools({ docked = true }: { docked?: boolean }) {
             </button>
           </header>
           {/* Panels stay mounted so their state is preserved while minimised. */}
-          <div className={cn("overflow-y-auto", tool !== "calc" && "hidden")}>
+          <div className={cn("min-h-0 overflow-y-auto overscroll-contain", tool !== "calc" && "hidden")}>
             <CalculatorPanel active={tool === "calc"} />
           </div>
-          <div className={cn("overflow-y-auto", tool !== "notes" && "hidden")}>
+          <div className={cn("min-h-0 overflow-y-auto overscroll-contain", tool !== "notes" && "hidden")}>
             <NotesPanel active={tool === "notes"} />
           </div>
           {tool === "timer" && (
@@ -105,12 +105,33 @@ export function FloatingTools({ docked = true }: { docked?: boolean }) {
               <p className="tabular font-[family-name:var(--font-sans)] text-5xl" aria-live="off">
                 {mmss(remaining)}
               </p>
-              <div className="flex flex-wrap justify-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
                 {[5, 15, 25, 45].map((m) => (
-                  <button key={m} onClick={() => timerReset(m * 60)} aria-pressed={timerLen === m * 60} className={cn("rounded-full border px-3 py-1.5 text-sm", timerLen === m * 60 ? "border-primary bg-secondary" : "border-border hover:bg-muted")}>
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => timerReset(m * 60)}
+                    aria-pressed={timerLen === m * 60}
+                    className={cn("rounded-full border px-3 py-1.5 text-sm", timerLen === m * 60 ? "border-[#1a1a1a] bg-[#1a1a1a] text-white" : "border-[rgba(26,26,26,0.16)] text-[#1a1a1a] hover:bg-[rgba(26,26,26,0.05)]")}
+                  >
                     {m} min
                   </button>
                 ))}
+                <label className="flex items-center gap-1.5 text-sm text-[rgba(26,26,26,0.65)]">
+                  <input
+                    type="number"
+                    min={1}
+                    max={240}
+                    value={Math.round(timerLen / 60)}
+                    onChange={(e) => {
+                      const m = Math.min(240, Math.max(1, Math.round(Number(e.target.value) || 1)));
+                      timerReset(m * 60);
+                    }}
+                    aria-label="Custom minutes"
+                    className="h-8 w-16 rounded-full border border-[rgba(26,26,26,0.16)] bg-white px-2 text-center text-sm text-[#1a1a1a]"
+                  />
+                  min
+                </label>
               </div>
               <div className="flex justify-center gap-2">
                 <button onClick={() => (running ? setRunning(false) : timerStart())} disabled={remaining === 0} className="flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground disabled:opacity-50">
@@ -121,9 +142,9 @@ export function FloatingTools({ docked = true }: { docked?: boolean }) {
                 </button>
               </div>
               <p className="text-xs text-muted-foreground">
-                A simple timer that keeps running as you move around. To log problems and grow a plant, start a mission from{" "}
-                <Link href="/" className="underline" onClick={() => setTool(null)}>
-                  Today
+                Keeps running while you move between pages. To log problems as evidence, use a{" "}
+                <Link href="/focus" className="underline" onClick={() => setTool(null)}>
+                  focus session
                 </Link>
                 .
               </p>
@@ -142,7 +163,7 @@ export function FloatingTools({ docked = true }: { docked?: boolean }) {
       )}
 
       {/* Liquid-glass speed dial: always mounted so items can ease in; hidden from assistive tech while closed */}
-      <div className="pointer-events-none flex flex-col items-end gap-2.5" aria-hidden={!(open && !tool)}>
+      <div className={cn("pointer-events-none flex flex-col items-end gap-2.5", tool && "hidden")} aria-hidden={!(open && !tool)}>
         {prefs.mode === "immersive" && prefs.ambientSound && !prefs.focusOverride && (
           <button
             onClick={() => setRaining(!rainOn)}
@@ -194,16 +215,23 @@ export function FloatingTools({ docked = true }: { docked?: boolean }) {
 
 /* ─────────────────────────── Calculator ─────────────────────────── */
 
-const KEYS: { label: string; ins?: string; act?: "eq" | "clear" | "back" | "mc" | "mr" | "m+" | "m-"; wide?: boolean; kind?: "fn" | "op" | "num" | "eq" }[] = [
+type CalcKey = { label: string; ins?: string; act?: "eq" | "clear" | "back" | "mc" | "mr" | "m+" | "m-"; kind?: "fn" | "op" | "num"; aria?: string };
+/** Always visible: the functions used most in first-year engineering. */
+const FN_KEYS: CalcKey[] = [
   { label: "sin", ins: "sin(", kind: "fn" }, { label: "cos", ins: "cos(", kind: "fn" }, { label: "tan", ins: "tan(", kind: "fn" }, { label: "ln", ins: "ln(", kind: "fn" }, { label: "log", ins: "log(", kind: "fn" },
-  { label: "sin⁻¹", ins: "asin(", kind: "fn" }, { label: "cos⁻¹", ins: "acos(", kind: "fn" }, { label: "tan⁻¹", ins: "atan(", kind: "fn" }, { label: "eˣ", ins: "exp(", kind: "fn" }, { label: "√", ins: "sqrt(", kind: "fn" },
-  { label: "xʸ", ins: "^", kind: "fn" }, { label: "x²", ins: "^2", kind: "fn" }, { label: "π", ins: "pi", kind: "fn" }, { label: "e", ins: "e", kind: "fn" }, { label: "×10ⁿ", ins: "e", kind: "fn" },
-  { label: "g", ins: "g", kind: "fn" }, { label: "c", ins: "c", kind: "fn" }, { label: "G", ins: "gc", kind: "fn" }, { label: "Nₐ", ins: "na", kind: "fn" }, { label: "qₑ", ins: "qe", kind: "fn" },
-  { label: "MC", act: "mc", kind: "fn" }, { label: "MR", act: "mr", kind: "fn" }, { label: "M+", act: "m+", kind: "fn" }, { label: "M−", act: "m-", kind: "fn" }, { label: "n!", ins: "!", kind: "fn" },
-  { label: "7", ins: "7" }, { label: "8", ins: "8" }, { label: "9", ins: "9" }, { label: "⌫", act: "back", kind: "op" }, { label: "C", act: "clear", kind: "op" },
-  { label: "4", ins: "4" }, { label: "5", ins: "5" }, { label: "6", ins: "6" }, { label: "×", ins: "×", kind: "op" }, { label: "÷", ins: "÷", kind: "op" },
-  { label: "1", ins: "1" }, { label: "2", ins: "2" }, { label: "3", ins: "3" }, { label: "+", ins: "+", kind: "op" }, { label: "−", ins: "−", kind: "op" },
-  { label: "0", ins: "0" }, { label: ".", ins: "." }, { label: "(", ins: "(", kind: "op" }, { label: ")", ins: ")", kind: "op" }, { label: "Ans", ins: "Ans", kind: "op" },
+  { label: "sin⁻¹", ins: "asin(", kind: "fn", aria: "inverse sine" }, { label: "cos⁻¹", ins: "acos(", kind: "fn", aria: "inverse cosine" }, { label: "tan⁻¹", ins: "atan(", kind: "fn", aria: "inverse tangent" }, { label: "√", ins: "sqrt(", kind: "fn", aria: "square root" }, { label: "xʸ", ins: "^", kind: "fn", aria: "power" },
+];
+/** Behind "More": less frequent functions, constants and memory. */
+const MORE_KEYS: CalcKey[] = [
+  { label: "x²", ins: "^2", kind: "fn", aria: "squared" }, { label: "eˣ", ins: "exp(", kind: "fn", aria: "e to the power" }, { label: "π", ins: "pi", kind: "fn", aria: "pi" }, { label: "e", ins: "e", kind: "fn" }, { label: "n!", ins: "!", kind: "fn", aria: "factorial" },
+  { label: "×10ⁿ", ins: "e", kind: "fn", aria: "times ten to the power" }, { label: "g", ins: "g", kind: "fn" }, { label: "c", ins: "c", kind: "fn" }, { label: "G", ins: "gc", kind: "fn" }, { label: "Nₐ", ins: "na", kind: "fn" },
+  { label: "qₑ", ins: "qe", kind: "fn" }, { label: "MC", act: "mc", kind: "fn", aria: "memory clear" }, { label: "MR", act: "mr", kind: "fn", aria: "memory recall" }, { label: "M+", act: "m+", kind: "fn", aria: "memory add" }, { label: "M−", act: "m-", kind: "fn", aria: "memory subtract" },
+];
+const PAD_KEYS: CalcKey[] = [
+  { label: "7", ins: "7" }, { label: "8", ins: "8" }, { label: "9", ins: "9" }, { label: "⌫", act: "back", kind: "op", aria: "backspace" }, { label: "C", act: "clear", kind: "op", aria: "clear" },
+  { label: "4", ins: "4" }, { label: "5", ins: "5" }, { label: "6", ins: "6" }, { label: "×", ins: "×", kind: "op", aria: "times" }, { label: "÷", ins: "÷", kind: "op", aria: "divide" },
+  { label: "1", ins: "1" }, { label: "2", ins: "2" }, { label: "3", ins: "3" }, { label: "+", ins: "+", kind: "op", aria: "plus" }, { label: "−", ins: "−", kind: "op", aria: "minus" },
+  { label: "0", ins: "0" }, { label: ".", ins: "." }, { label: "(", ins: "(", kind: "op" }, { label: ")", ins: ")", kind: "op" }, { label: "Ans", ins: "Ans", kind: "op", aria: "previous answer" },
 ];
 
 function CalculatorPanel({ active }: { active: boolean }) {
@@ -215,6 +243,8 @@ function CalculatorPanel({ active }: { active: boolean }) {
   const [ans, setAns] = useState<number | undefined>();
   const [memory, setMemory] = useState(0);
   const [history, setHistory] = useState<{ expr: string; value: number }[]>([]);
+  const [more, setMore] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -239,7 +269,7 @@ function CalculatorPanel({ active }: { active: boolean }) {
     [expr, angle, ans, sci],
   );
 
-  const press = (k: (typeof KEYS)[number]) => {
+  const press = (k: CalcKey) => {
     setError(null);
     if (k.ins != null) setExpr((e) => e + k.ins);
     else if (k.act === "clear") {
@@ -255,9 +285,33 @@ function CalculatorPanel({ active }: { active: boolean }) {
     input.current?.focus();
   };
 
+  const key = (k: CalcKey, i: number) => (
+    <button
+      key={i}
+      type="button"
+      onClick={() => press(k)}
+      aria-label={k.aria}
+      title={k.ins && CONSTANTS[k.ins] ? `${CONSTANTS[k.ins].label}: ${CONSTANTS[k.ins].value}` : k.aria}
+      className={cn(
+        "h-9 rounded-[10px] text-[14px] active:translate-y-px",
+        k.kind === "fn" ? "bg-[rgba(26,26,26,0.05)] text-[13px] text-[#1a1a1a] hover:bg-[rgba(26,26,26,0.09)]" : k.kind === "op" ? "bg-[rgba(26,26,26,0.1)] text-[#1a1a1a] hover:bg-[rgba(26,26,26,0.14)]" : "bg-white text-[15px] text-[#1a1a1a] shadow-[inset_0_0_0_1px_rgba(26,26,26,0.08)] hover:bg-[rgb(250,250,250)]",
+      )}
+    >
+      {k.label}
+    </button>
+  );
+  const chip = (on: boolean) => cn("h-7 rounded-full px-2.5 text-[12px]", on ? "bg-[#1a1a1a] text-white" : "text-[rgba(26,26,26,0.65)] hover:bg-[rgba(26,26,26,0.06)]");
+
   return (
-    <div className="space-y-3 p-3">
-      <div className="rounded-2xl border border-border bg-background/60 p-3">
+    <div className="space-y-2.5 p-3">
+      <div className="rounded-[14px] bg-white p-3 shadow-[inset_0_0_0_1px_rgba(26,26,26,0.08)]">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[11px] font-medium tracking-wide text-[rgba(26,26,26,0.55)]" aria-live="polite">
+            {angle}
+            {sci ? " · SCI" : ""}
+            {memory !== 0 ? ` · M = ${formatNumber(memory)}` : ""}
+          </span>
+        </div>
         <input
           ref={input}
           value={expr}
@@ -266,7 +320,7 @@ function CalculatorPanel({ active }: { active: boolean }) {
             setError(null);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === "Enter" || e.key === "=") {
               e.preventDefault();
               compute();
             }
@@ -276,58 +330,54 @@ function CalculatorPanel({ active }: { active: boolean }) {
           inputMode="text"
           autoComplete="off"
           spellCheck={false}
-          className="tabular w-full bg-transparent text-lg outline-none placeholder:text-muted-foreground/60"
+          className="tabular mt-1 w-full bg-transparent text-[17px] text-[#1a1a1a] outline-none placeholder:text-[rgba(26,26,26,0.35)]"
         />
-        <div className="mt-1 min-h-7 text-right" aria-live="polite">
-          {error ? <span className="text-sm text-destructive">{error}</span> : result != null ? <span className="tabular text-2xl font-semibold">= {result}</span> : <span className="text-sm text-muted-foreground">Enter to calculate</span>}
+        <div className="min-h-7 text-right" aria-live="polite">
+          {error ? <span className="text-[13px] text-[#b42318]">{error}</span> : result != null ? <span className="tabular text-[22px] font-semibold text-[#1a1a1a]">= {result}</span> : <span className="text-[12px] text-[rgba(26,26,26,0.45)]">Enter or = to calculate</span>}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <div className="flex gap-1" role="group" aria-label="Angle unit">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex rounded-full bg-[rgba(26,26,26,0.05)] p-0.5" role="group" aria-label="Angle unit">
           {(["DEG", "RAD"] as const).map((a) => (
-            <button key={a} onClick={() => setAngle(a)} aria-pressed={angle === a} className={cn("rounded-full border px-2.5 py-1", angle === a ? "border-primary bg-secondary font-semibold" : "border-border")}>
+            <button key={a} type="button" onClick={() => setAngle(a)} aria-pressed={angle === a} className={chip(angle === a)}>
               {a}
             </button>
           ))}
-          <button onClick={() => setSci((s) => !s)} aria-pressed={sci} className={cn("rounded-full border px-2.5 py-1", sci ? "border-primary bg-secondary font-semibold" : "border-border")} title="Show answers in scientific notation">
+        </div>
+        <div className="flex gap-0.5">
+          <button type="button" onClick={() => setSci((v) => !v)} aria-pressed={sci} className={chip(sci)} title="Show answers in scientific notation">
             SCI
           </button>
+          <button type="button" onClick={() => setMore((v) => !v)} aria-pressed={more} aria-expanded={more} className={chip(more)}>
+            More
+          </button>
+          <button type="button" onClick={() => setShowHistory((v) => !v)} aria-pressed={showHistory} disabled={!history.length} className={cn(chip(showHistory), "disabled:opacity-40")}>
+            History{history.length ? ` · ${history.length}` : ""}
+          </button>
         </div>
-        <span className="tabular text-muted-foreground">{memory !== 0 ? `M = ${formatNumber(memory)}` : "Memory empty"}</span>
+      </div>
+      {showHistory && history.length > 0 && (
+        <ul className="max-h-32 space-y-0.5 overflow-y-auto rounded-[12px] bg-[rgba(26,26,26,0.04)] p-1 text-[13px]">
+          {history.map((h, i) => (
+            <li key={i}>
+              <button type="button" onClick={() => setExpr(h.expr)} className="tabular flex w-full justify-between gap-3 rounded-lg px-2 py-1 text-left hover:bg-white" title="Reuse this expression">
+                <span className="truncate text-[rgba(26,26,26,0.6)]">{h.expr}</span>
+                <span className="text-[#1a1a1a]">{formatNumber(h.value, sci)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="grid grid-cols-5 gap-1.5">
+        {FN_KEYS.map(key)}
+        {more && MORE_KEYS.map((k, i) => key(k, i + 100))}
       </div>
       <div className="grid grid-cols-5 gap-1.5">
-        {KEYS.map((k, i) => (
-          <button
-            key={i}
-            onClick={() => press(k)}
-            title={k.ins && CONSTANTS[k.ins] ? `${CONSTANTS[k.ins].label}: ${CONSTANTS[k.ins].value}` : undefined}
-            className={cn(
-              "h-11 rounded-xl border border-border text-sm font-medium active:translate-y-px",
-              k.kind === "fn" ? "bg-muted text-foreground/90 text-[13px]" : k.kind === "op" ? "bg-secondary text-secondary-foreground" : "bg-background/70 text-base",
-            )}
-          >
-            {k.label}
-          </button>
-        ))}
-        <button onClick={() => compute()} className="col-span-5 h-12 rounded-xl bg-primary text-base font-semibold text-primary-foreground active:translate-y-px">
+        {PAD_KEYS.map((k, i) => key(k, i + 200))}
+        <button type="button" onClick={() => compute()} className="col-span-5 h-10 rounded-[10px] bg-[#1a1a1a] text-[16px] font-semibold text-white active:translate-y-px">
           =
         </button>
       </div>
-      {history.length > 0 && (
-        <details className="text-sm">
-          <summary className="cursor-pointer text-xs text-muted-foreground">Answer history ({history.length})</summary>
-          <ul className="mt-1 space-y-1">
-            {history.map((h, i) => (
-              <li key={i}>
-                <button onClick={() => setExpr(h.expr)} className="tabular flex w-full justify-between gap-3 rounded-lg px-2 py-1 text-left hover:bg-muted" title="Reuse this expression">
-                  <span className="truncate text-muted-foreground">{h.expr}</span>
-                  <span>{formatNumber(h.value, sci)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </div>
   );
 }

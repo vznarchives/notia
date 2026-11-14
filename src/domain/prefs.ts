@@ -90,7 +90,7 @@ export function prefsToAttrs(p: UiPrefs, theme: "system" | "light" | "dark" = "s
   const immersive = p.mode === "immersive";
   return {
     "data-mode": p.mode,
-    "data-theme-pref": immersive ? "dark" : theme,
+    "data-theme-pref": "light", // light-only (see applyPrefsToDocument)
     "data-fx": String(immersive && p.envAnimations && !quiet && !p.reducedMotion),
     "data-move": String(immersive && p.backgroundMovement && !quiet && !p.reducedMotion),
     "data-transitions": String(p.pageTransitions && !quiet && !p.reducedMotion),
