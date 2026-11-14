@@ -8,29 +8,17 @@ import { addTaskAction, rescheduleTaskAction, updateTaskAction } from "@/app/act
 import { addDays, formatDay } from "@/domain/dates";
 import { cn } from "@/lib/utils";
 
-export interface PlanTask {
-  id: string;
-  title: string;
-  /** title without a leading "CODE: " when the course tag already shows it */
-  label: string;
-  reason: string | null;
-  kind: string;
-  durationMin: number;
-  status: string;
-  pinned: boolean;
-  carried: boolean;
-  course: string | null;
-  topic: string | null;
-  mastery: string | null;
-  mine: boolean;
-}
+import type { PlanTask } from "@/server/plan-view";
+
+export type { PlanTask };
 
 const KIND: Record<string, string> = { learn: "Learn", practice: "Practice", review: "Review", deadline: "Deadline", exam_prep: "Exam prep", custom: "Your task" };
 const field = "h-10 rounded-[10px] border border-[var(--input)] bg-white px-3 text-[14px] text-[#1a1a1a]";
 const small = "inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[var(--border)] bg-white px-3 text-[13px] text-[#1a1a1a] hover:bg-[rgb(246,246,246)] disabled:opacity-50";
 
 /** Today's tasks as one ordered list. Each row: start, mark done, or open it to move, pin or edit. */
-export function TodayList({ tasks, today, courses }: { tasks: PlanTask[]; today: string; courses: { id: string; code: string }[] }) {
+/** `group`: show tasks under their course (Dashboard); numbers still give the overall priority order. `hideAdd`: no inline add row. */
+export function TodayList({ tasks, today, courses, group = false, hideAdd = false }: { tasks: PlanTask[]; today: string; courses: { id: string; code: string }[]; group?: boolean; hideAdd?: boolean }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const open = tasks.filter((t) => t.status === "planned");
@@ -54,7 +42,13 @@ export function TodayList({ tasks, today, courses }: { tasks: PlanTask[]; today:
   return (
     <div className="nx-card overflow-hidden">
       <ol aria-label="Today's tasks, in order">
-        {open.map((t, i) => {
+        {rowsOf(open, group).map(({ t, i, header }) => {
+          if (header)
+            return (
+              <li key={`h-${header}`} className="border-b border-[var(--border)] bg-[rgb(250,250,250)] px-5 py-2 md:px-6">
+                <span className="nx-mono text-[rgba(26,26,26,0.6)]">{header}</span>
+              </li>
+            );
           const expanded = openId === t.id;
           return (
             <li key={t.id} className="border-b border-[var(--border)] last:border-b-0">
@@ -66,7 +60,7 @@ export function TodayList({ tasks, today, courses }: { tasks: PlanTask[]; today:
                     {t.pinned && <Pin className="ml-1.5 inline h-3.5 w-3.5 align-[-1px] text-[rgba(26,26,26,0.5)]" aria-label="Pinned" />}
                   </p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[rgba(26,26,26,0.6)]">
-                    {t.course && <span className="tag-pill">{t.course}</span>}
+                    {t.course && !group && <span className="tag-pill">{t.course}</span>}
                     <span>{KIND[t.kind] ?? t.kind}</span>
                     {t.topic && !t.label.includes(t.topic) && <span>· {t.topic}</span>}
                     <span>· {t.durationMin} min</span>
@@ -96,7 +90,7 @@ export function TodayList({ tasks, today, courses }: { tasks: PlanTask[]; today:
           </li>
         )}
       </ol>
-      <AddTask today={today} courses={courses} />
+      {!hideAdd && <AddTask today={today} courses={courses} />}
       {closed.length > 0 && (
         <div className="border-t border-[var(--border)]">
           <button type="button" onClick={() => setShowClosed((s) => !s)} aria-expanded={showClosed} className="flex w-full items-center justify-between px-6 py-3.5 text-[14px] text-[rgba(26,26,26,0.65)] hover:bg-[rgb(250,250,250)]">
@@ -122,6 +116,15 @@ export function TodayList({ tasks, today, courses }: { tasks: PlanTask[]; today:
       )}
     </div>
   );
+}
+
+/** Rows in priority order; grouped mode puts each course's tasks together (in order of each course's first task). */
+function rowsOf(open: PlanTask[], group: boolean): { t: PlanTask; i: number; header?: undefined }[] | ({ t: PlanTask; i: number; header?: undefined } | { t: PlanTask; i: number; header: string })[] {
+  const numbered = open.map((t, i) => ({ t, i }));
+  if (!group) return numbered;
+  const order: string[] = [];
+  for (const x of numbered) if (!order.includes(x.t.course ?? "Other")) order.push(x.t.course ?? "Other");
+  return order.flatMap((c) => [{ ...numbered.find((x) => (x.t.course ?? "Other") === c)!, header: c }, ...numbered.filter((x) => (x.t.course ?? "Other") === c)]);
 }
 
 function TaskDetails({

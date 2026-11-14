@@ -40,12 +40,57 @@ export function NxGhost({ href, children, className, ...rest }: { href?: string;
 }
 
 /**
+ * The template's giant heading that runs off the left edge, followed by its pixel asterisk
+ * (same classes as the template's "Pricing" heading, so it scales with the template's breakpoints).
+ */
+export function BigTitle({ word, as: Tag = "h1" }: { word: string; as?: "h1" | "h2" }) {
+  return (
+    <div className="framer-fbqnj5" style={{ alignItems: "flex-start" }}>
+      <div className="framer-1kcu8ck" style={{ display: "flex", position: "relative" }}>
+        <ul style={{ display: "flex", position: "relative", listStyleType: "none", padding: 0, margin: 0, justifyContent: "flex-start", flexDirection: "row", gap: "60px", alignItems: "center", width: "100%", transform: "translateX(-60px)" }}>
+          <li style={{ flexShrink: 0, position: "relative" }}>
+            <div className="framer-fnd05a" data-framer-component-type="RichTextContainer">
+              <Tag className="framer-text framer-styles-preset-1e3vt5c" dir="auto" style={{ ["--framer-text-color" as string]: "rgb(26, 26, 26)" }}>
+                {word}
+              </Tag>
+            </div>
+          </li>
+          <li style={{ flexShrink: 0, position: "relative" }} aria-hidden>
+            <div className="framer-1arqki7">
+              <div className="framer-svo312" style={{ imageRendering: "pixelated", flexShrink: 0 }}>
+                <svg style={{ width: "100%", height: "100%", overflow: "visible" }}>
+                  <use href="#svg872347806_1307" />
+                </svg>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Page header for task pages: eyebrow, title, one line of context, and the page's main action.
  * Sits on the template's grey panel, below the fixed navigation.
  */
-export function PageHeader({ eyebrow, title, context, actions, children }: { eyebrow: string; title: string; context?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode }) {
+export function PageHeader({ eyebrow, title, big, context, actions, children }: { eyebrow: string; title: string; big?: string; context?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode }) {
+  if (big)
+    return (
+      <header className="pb-10">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 pt-6 md:pt-8">
+          <div className="min-w-0 max-w-2xl">
+            <p className="nx-mono text-[rgba(26,26,26,0.55)]">{eyebrow}</p>
+            <p className="sr-only">{title}</p>
+            {context && <div className="mt-2 text-[17px] leading-relaxed text-[rgba(26,26,26,0.7)]">{context}</div>}
+          </div>
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        </div>
+        {children}
+      </header>
+    );
   return (
-    <header className="pb-8 pt-32 md:pt-36">
+    <header className="pb-10 pt-32 md:pt-36">
       <p className="nx-mono text-[rgba(26,26,26,0.55)]">{eyebrow}</p>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div className="min-w-0 max-w-3xl">
@@ -56,5 +101,24 @@ export function PageHeader({ eyebrow, title, context, actions, children }: { eye
       </div>
       {children}
     </header>
+  );
+}
+
+/** Page frame (pass the same `big` word to PageHeader): header on white (as the template's headings are), content on the template's grey panel. */
+export function NxPage({ big, header, children }: { big?: string; header: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="nx">
+      {big && (
+        <div className="pt-28 md:pt-32">
+          <BigTitle word={big} />
+        </div>
+      )}
+      <div className="nx-wrap">{header}</div>
+      <div className="nx-panel">
+        <div className="nx-wrap">
+          <div className="py-8 md:py-10">{children}</div>
+        </div>
+      </div>
+    </div>
   );
 }

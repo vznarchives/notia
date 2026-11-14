@@ -26,6 +26,10 @@ export interface UiPrefs {
   highContrast: boolean;
   /** temporarily suppress all non-essential visuals and audio, in either mode */
   focusOverride: boolean;
+  /** Minimal Dashboard: only today's first task, today's plan and the next exam */
+  dashMinimal: boolean;
+  /** dashboard sections Nadia has collapsed (section keys) */
+  dashCollapsed: string[];
 }
 
 export const DEFAULT_PREFS: UiPrefs = {
@@ -47,6 +51,8 @@ export const DEFAULT_PREFS: UiPrefs = {
   reducedMotion: false,
   highContrast: false,
   focusOverride: false,
+  dashMinimal: false,
+  dashCollapsed: [],
 };
 
 const clamp = (n: unknown, lo: number, hi: number, d: number) => (typeof n === "number" && Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d);
@@ -77,6 +83,8 @@ export function normalizePrefs(raw: unknown): UiPrefs {
     reducedMotion: bool(r.reducedMotion, d.reducedMotion),
     highContrast: bool(r.highContrast, d.highContrast),
     focusOverride: bool(r.focusOverride, d.focusOverride),
+    dashMinimal: bool(r.dashMinimal, d.dashMinimal),
+    dashCollapsed: Array.isArray(r.dashCollapsed) ? r.dashCollapsed.filter((x): x is string => typeof x === "string" && x.length < 40).slice(0, 20) : d.dashCollapsed,
   };
 }
 

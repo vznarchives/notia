@@ -102,10 +102,10 @@ html:has(#main.spartan) .lg-panel { background: linear-gradient(180deg, rgb(255 
   color: var(--foreground); color-scheme: light;
   font-family: var(--font-sans), "Inter", sans-serif;
   /* Covers the template's reveal footer, like the template's own sections do. */
-  position: relative; z-index: 2; width: 100%; align-self: stretch; background: rgb(255, 255, 255);
+  position: relative; z-index: 2; width: 100%; align-self: stretch; background: rgb(255, 255, 255); overflow-x: clip;
   padding: 12px 0; border-radius: 0 0 20px 20px;
 }
-.nx-panel { margin: 0 12px; border-radius: 20px; background: rgb(240, 240, 240); }
+.nx-panel { margin: 0 12px; border-radius: 20px; background: rgb(240, 240, 240); overflow-x: clip; }
 .nx-wrap { margin: 0 auto; width: 100%; max-width: 1336px; padding: 0 20px; }
 @media (min-width: 810px) { .nx-wrap { padding: 0 40px; } }
 .nx-display { font-family: "Inter Display", "Inter", sans-serif; font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; }
