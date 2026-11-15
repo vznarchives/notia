@@ -7,147 +7,171 @@ import { studyStats } from "@/server/stats";
 import { isoDayInTz } from "@/domain/dates";
 import { BAND_LABEL, CONFIDENCE_LABEL, COVERAGE_LABEL, type CoverageState, type MasteryBand } from "@/domain/mastery";
 import { StudyBento } from "@/components/stats/study-bento";
-import { NotiaAccordion } from "@/notia/accordion";
-import { NotiaStatement } from "@/notia/statement";
+import { cn } from "@/lib/utils";
+import { ProgressFrame } from "./frame";
 
 export const metadata = { title: "Learning Progress" };
 
 const fmt = (d: Date | null) => (d ? d.toLocaleDateString("en-CA", { month: "short", day: "numeric" }) : "—");
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const SHOWS = ["attention", "unassessed", "all"] as const;
 
 /**
- * Learning Progress overview, built from the template's Statement (the three records at a glance) and
- * FAQ accordion (one row per course with its topic table; study statistics in the last row).
+ * Learning Progress, Topics tab: one row per topic with coverage, confidence and demonstrated mastery kept
+ * apart. Filters answer "what needs attention?" first. Each row can start a focus session on that topic.
  */
-export default async function ProgressPage() {
+export default async function ProgressPage({ searchParams }: { searchParams: Promise<{ show?: string; course?: string }> }) {
+  const sp = await searchParams;
   const user = await requireUser();
   const db = await getDb();
   const today = isoDayInTz(new Date(), user.timezone ?? "America/Montreal");
-  const [courses, topics, coverage, mastery, ratings, reviews] = await Promise.all([
+  const [courses, topics, coverage, mastery, ratings, reviews, mistakes, stats] = await Promise.all([
     db.select().from(t.courses).where(and(eq(t.courses.userId, user.id), isNull(t.courses.archivedAt))).orderBy(asc(t.courses.code)),
     db.select().from(t.syllabusTopics).where(and(eq(t.syllabusTopics.userId, user.id), eq(t.syllabusTopics.level, "topic"))).orderBy(asc(t.syllabusTopics.position)),
     db.select().from(t.topicCoverage).where(eq(t.topicCoverage.userId, user.id)),
     db.select().from(t.topicMastery).where(eq(t.topicMastery.userId, user.id)),
     db.select().from(t.confidenceRatings).where(eq(t.confidenceRatings.userId, user.id)).orderBy(desc(t.confidenceRatings.createdAt)),
     db.select().from(t.reviewSchedules).where(eq(t.reviewSchedules.userId, user.id)),
+    db.select({ topicId: t.mistakeRecords.topicId, resolved: t.mistakeRecords.resolved }).from(t.mistakeRecords).where(eq(t.mistakeRecords.userId, user.id)),
+    studyStats(db, user.id),
   ]);
   const covBy = new Map(coverage.map((c) => [c.topicId, c.state as CoverageState]));
   const mBy = new Map(mastery.map((m) => [m.topicId, m]));
   const confBy = new Map<string, number>();
-  for (const r of ratings) if (!confBy.has(r.topicId)) confBy.set(r.topicId, r.rating); // newest first
+  for (const r of ratings) if (!confBy.has(r.topicId)) confBy.set(r.topicId, r.rating);
   const revBy = new Map(reviews.map((r) => [r.topicId, r.dueOn]));
-  const stats = await studyStats(db, user.id);
+  const openMistakes = new Map<string, number>();
+  for (const m of mistakes) if (!m.resolved) openMistakes.set(m.topicId, (openMistakes.get(m.topicId) ?? 0) + 1);
+  const courseOf = new Map(courses.map((c) => [c.id, c]));
 
-  const rows = courses.map((c) => {
-    const ts = topics.filter((x) => x.courseId === c.id);
-    const covered = ts.filter((x) => ["independently_tested", "completed"].includes(covBy.get(x.id) ?? "")).length;
-    const started = ts.filter((x) => (covBy.get(x.id) ?? "not_started") !== "not_started").length;
-    const rated = ts.map((x) => confBy.get(x.id)).filter((v): v is number => v != null);
-    const assessed = ts.filter((x) => (mBy.get(x.id)?.band ?? "not_enough_evidence") !== "not_enough_evidence").length;
-    const mastered = ts.filter((x) => mBy.get(x.id)?.band === "secure").length;
-    const due = ts.filter((x) => revBy.get(x.id) && revBy.get(x.id)! <= today).length;
-    return { c, ts, covered, started, rated, assessed, mastered, due };
-  });
-  const sum = (k: "covered" | "started" | "assessed" | "mastered" | "due") => rows.reduce((s, r) => s + r[k], 0);
-  const allTopics = rows.reduce((s, r) => s + r.ts.length, 0);
-  const allRated = rows.flatMap((r) => r.rated);
-  const avgConf = allRated.length ? (allRated.reduce((s, v) => s + v, 0) / allRated.length).toFixed(1) : null;
-  const thinnest = [...rows].filter((r) => r.ts.length).sort((a, b) => (b.ts.length - b.assessed) / b.ts.length - (a.ts.length - a.assessed) / a.ts.length)[0];
+  const rows = topics
+    .filter((x) => courseOf.has(x.courseId))
+    .sort((a, b) => courseOf.get(a.courseId)!.code.localeCompare(courseOf.get(b.courseId)!.code) || a.position - b.position)
+    .map((x) => {
+      const m = mBy.get(x.id);
+      const band = (m?.band ?? "not_enough_evidence") as MasteryBand;
+      const due = revBy.get(x.id);
+      const attention: string[] = [];
+      if (due && due <= today) attention.push("review due");
+      if (band === "emerging" || band === "developing") attention.push(`mastery ${BAND_LABEL[band].toLowerCase()}`);
+      if (openMistakes.get(x.id)) attention.push(`${openMistakes.get(x.id)} open mistake${openMistakes.get(x.id) === 1 ? "" : "s"}`);
+      return { x, course: courseOf.get(x.courseId)!, m, band, conf: confBy.get(x.id), due, cov: covBy.get(x.id) ?? "not_started", attention };
+    });
+  const counts = { attention: rows.filter((r) => r.attention.length).length, unassessed: rows.filter((r) => r.band === "not_enough_evidence").length, all: rows.length };
+  const show = (SHOWS as readonly string[]).includes(sp.show ?? "") ? (sp.show as (typeof SHOWS)[number]) : counts.attention ? "attention" : "all";
+  const course = courses.find((c) => c.code === sp.course) ?? null;
+  const visible = rows.filter((r) => (!course || r.course.id === course.id) && (show === "all" || (show === "attention" ? r.attention.length > 0 : r.band === "not_enough_evidence")));
+  const q = (o: { show?: string; course?: string | null }) => {
+    const p = new URLSearchParams();
+    const s = o.show ?? show;
+    const c = o.course === undefined ? course?.code : o.course;
+    if (s !== "all" || sp.show) p.set("show", s);
+    if (c) p.set("course", c);
+    const str = p.toString();
+    return str ? `/progress?${str}` : "/progress";
+  };
+  const chip = (on: boolean) => cn("rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap", on ? "bg-[#1a1a1a] text-white" : "bg-white text-[rgba(26,26,26,0.7)] hover:text-[#1a1a1a]");
+  const tested = rows.filter((r) => ["independently_tested", "completed"].includes(r.cov)).length;
+  const mastered = rows.filter((r) => r.band === "proficient" || r.band === "secure").length;
 
   return (
-    <>
-      <NotiaStatement
-        c={{
-          statement: `${sum("covered")} of ${allTopics} topics covered and ${sum("mastered")} mastered. Confidence is how you feel; mastery is what the evidence shows.`,
-          intro: "Three separate records for every topic. Studying a topic never marks it mastered: only independent, correct answers over time do.",
-          big: { value: `${sum("covered")}/${allTopics}`, label: "Topics covered across your courses." },
-          people: { value: String(sum("due")), label: sum("due") === 1 ? "review due today" : "reviews due today" },
-          small: { value: String(sum("mastered")), label: "Topics mastered, with spaced evidence." },
-          dial: { title: "Confidence", label: avgConf ? `Average ${avgConf}/5 over ${plural(allRated.length, "rated topic")}, self-reported.` : "No topics rated yet. Rate them on each course's syllabus." },
-          quote: {
-            text: thinnest ? `${thinnest.c.code} has the least evidence so far: ${thinnest.ts.length - thinnest.assessed} of ${thinnest.ts.length} topics not assessed yet.` : "No topics yet.",
-            by: "Where evidence is thinnest",
-            badge: thinnest?.c.code ?? "",
-          },
-          news: `${sum("started")} topics started · ${sum("assessed")} assessed · ${allTopics - sum("assessed")} not assessed yet. Mastery needs at least three logged attempts.`,
-        }}
-      />
-      <NotiaAccordion
-        c={{
-          eyebrow: "LEARNING PROGRESS",
-          intro: "Rate confidence and change coverage on each course's syllabus. Mastery reads “Not assessed” until there's enough evidence.",
-          title: "Every topic, three records.",
-          cta: { label: "Practice", href: "/practice" },
-          initialOpen: -1,
-          rows: [
-            ...rows.map((r) => ({
-              q: `${r.c.code} · ${r.covered}/${r.ts.length} covered · ${r.mastered} mastered${r.due ? ` · ${plural(r.due, "review")} due` : ""}`,
-              body: (
-                <div className="notia-ui-dark overflow-x-auto">
-                  <table className="w-full min-w-[720px] text-left text-[13px]">
-                    <caption className="sr-only">{r.c.code} topics</caption>
-                    <thead className="mono-label text-white/55">
-                      <tr className="border-b border-white/15">
-                        <th className="py-2 pr-3 font-normal">Topic</th>
-                        <th className="px-2 py-2 font-normal">Coverage</th>
-                        <th className="px-2 py-2 font-normal">Confidence</th>
-                        <th className="px-2 py-2 font-normal">Demonstrated mastery</th>
-                        <th className="px-2 py-2 font-normal">Last assessed</th>
-                        <th className="py-2 pl-2 font-normal">Next review</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {r.ts.map((x) => {
-                        const m = mBy.get(x.id);
-                        const band = (m?.band ?? "not_enough_evidence") as MasteryBand;
-                        const conf = confBy.get(x.id);
-                        const due = revBy.get(x.id);
-                        return (
-                          <tr key={x.id} className="border-b border-white/10 last:border-0">
-                            <td className="py-2 pr-3">
-                              {x.code && <span className="mr-1.5 font-mono text-white/55">{x.code}</span>}
-                              {x.title}
-                            </td>
-                            <td className="px-2 py-2">{COVERAGE_LABEL[covBy.get(x.id) ?? "not_started"]}</td>
-                            <td className="px-2 py-2">{conf ? `${conf} · ${CONFIDENCE_LABEL[conf]}` : <span className="text-white/50">Not rated</span>}</td>
-                            <td className="px-2 py-2">
-                              {BAND_LABEL[band]}
-                              {m?.score != null && band !== "not_enough_evidence" && <span className="ml-1 font-mono text-white/55">({Math.round(m.score * 100)}%, {m.attemptCount} attempts)</span>}
-                            </td>
-                            <td className="px-2 py-2 font-mono">{fmt(m?.lastEvidenceAt ?? null)}</td>
-                            <td className="py-2 pl-2 font-mono">{due ? (due <= today ? "Due now" : due) : "—"}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                  <Link href={`/courses/${r.c.id}`} className="mt-3 inline-block text-white/70 underline-offset-2 hover:text-white hover:underline">
-                    Edit coverage and confidence on the {r.c.code} syllabus
+    <ProgressFrame
+      active="topics"
+      context={`${tested} of ${rows.length} topics tested on your own, ${mastered} mastered. ${counts.attention ? `${counts.attention} need attention.` : "Nothing needs attention right now."} Confidence is how you feel; mastery is what the evidence shows.`}
+    >
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex gap-1.5 overflow-x-auto" role="group" aria-label="Show">
+          <Link href={q({ show: "attention" })} aria-current={show === "attention" ? "true" : undefined} className={chip(show === "attention")}>
+            Needs attention · {counts.attention}
+          </Link>
+          <Link href={q({ show: "unassessed" })} aria-current={show === "unassessed" ? "true" : undefined} className={chip(show === "unassessed")}>
+            Not assessed · {counts.unassessed}
+          </Link>
+          <Link href={q({ show: "all" })} aria-current={show === "all" ? "true" : undefined} className={chip(show === "all")}>
+            All · {counts.all}
+          </Link>
+        </div>
+        <div className="flex gap-1.5 overflow-x-auto" role="group" aria-label="Course">
+          <Link href={q({ course: null })} aria-current={!course ? "true" : undefined} className={chip(!course)}>
+            All courses
+          </Link>
+          {courses.map((c) => (
+            <Link key={c.id} href={q({ course: c.code })} aria-current={course?.id === c.id ? "true" : undefined} className={chip(course?.id === c.id)}>
+              {c.code}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <div className="nx-card overflow-hidden">
+        <div className="hidden grid-cols-[2fr_1fr_1fr_1.1fr_0.8fr_0.8fr_auto] gap-3 border-b border-[var(--border)] px-6 py-2.5 lg:grid">
+          {["Topic", "Coverage", "Confidence", "Demonstrated mastery", "Last assessed", "Next review", ""].map((h) => (
+            <span key={h} className="nx-mono text-[11px] text-[rgba(26,26,26,0.5)]">
+              {h}
+            </span>
+          ))}
+        </div>
+        <ul>
+          {visible.map(({ x, course: c, m, band, conf, due, cov, attention }) => (
+            <li key={x.id} className="grid grid-cols-2 gap-x-3 gap-y-1.5 border-b border-[var(--border)] px-5 py-3 last:border-b-0 md:px-6 lg:grid-cols-[2fr_1fr_1fr_1.1fr_0.8fr_0.8fr_auto] lg:items-center">
+              <div className="col-span-2 min-w-0 lg:col-span-1">
+                <p className="text-[15px]">
+                  <span className="mr-1.5 font-mono text-[12px] text-[rgba(26,26,26,0.5)]">{c.code}</span>
+                  {x.code && <span className="mr-1 text-[rgba(26,26,26,0.55)]">{x.code}</span>}
+                  {x.title}
+                </p>
+                {attention.length > 0 && <p className="text-[12px] text-[rgba(26,26,26,0.6)]">{attention.join(" · ")}</p>}
+              </div>
+              <Cell label="Coverage">{COVERAGE_LABEL[cov]}</Cell>
+              <Cell label="Confidence">{conf ? `${conf} · ${CONFIDENCE_LABEL[conf]}` : <span className="text-[rgba(26,26,26,0.5)]">Not rated</span>}</Cell>
+              <Cell label="Mastery">
+                {BAND_LABEL[band]}
+                {m?.score != null && band !== "not_enough_evidence" && <span className="ml-1 text-[12px] text-[rgba(26,26,26,0.5)]">{Math.round(m.score * 100)}% · {m.attemptCount} attempts</span>}
+              </Cell>
+              <Cell label="Last assessed">{fmt(m?.lastEvidenceAt ?? null)}</Cell>
+              <Cell label="Next review">{due ? (due <= today ? "Due now" : due) : "—"}</Cell>
+              <div className="col-span-2 flex gap-2 lg:col-span-1">
+                <Link href={`/focus?topic=${x.id}`} className="inline-flex h-8 items-center rounded-[9px] bg-[#1a1a1a] px-3 text-[13px] text-white hover:opacity-90">
+                  Start
+                </Link>
+                <Link href={`/courses/${c.id}`} className="inline-flex h-8 items-center rounded-[9px] border border-[var(--border)] bg-white px-3 text-[13px] hover:bg-[rgb(246,246,246)]" title="Change coverage or rate confidence on the syllabus">
+                  Edit
+                </Link>
+              </div>
+            </li>
+          ))}
+          {!visible.length && (
+            <li className="px-6 py-6 text-[15px] text-[rgba(26,26,26,0.7)]">
+              {show === "attention" ? (
+                <>
+                  Nothing needs attention{course ? ` in ${course.code}` : ""}: no reviews due, no weak mastery, no open mistakes.{" "}
+                  <Link href={q({ show: "all" })} className="underline underline-offset-2">
+                    Show all topics
                   </Link>
-                </div>
-              ),
-            })),
-            {
-              q: "Study statistics · focus time, attempts and mastery over time",
-              body: (
-                <div className="notia-ui-dark">
-                  <StudyBento data={stats} title="Your study" subtitle="From logged work only" />
-                </div>
-              ),
-            },
-          ],
-          more: {
-            heading: "Keep going",
-            intro: "Evidence comes from practice. These are the places it's logged.",
-            cta: { label: "Courses", href: "/courses" },
-            items: [
-              { href: "/practice", tag: "Practice", title: "Practice exams, kept apart from your grades", text: "Log past papers and mock exams to see your trend without touching official grades.", where: "Practice exams" },
-              { href: "/archive", tag: "Review", title: "The mistake journal", text: "Mistakes come back on a spaced schedule until you solve a new one on your own.", where: "Mistake journal" },
-              { href: "/focus", tag: "Focus", title: "A focus session logs real evidence", text: "Each problem you solve on your own, with no hints, counts toward mastery.", where: "Focus session" },
-            ],
-          },
-        }}
-      />
-    </>
+                </>
+              ) : (
+                "No topics here."
+              )}
+            </li>
+          )}
+        </ul>
+      </div>
+      <p className="mt-3 px-1 text-[13px] text-[rgba(26,26,26,0.55)]">Studying a topic never marks it mastered: mastery needs at least three logged attempts, and Secure needs correct answers spaced over time. Rate confidence and change coverage on each course&apos;s syllabus.</p>
+
+      <details className="nx-card mt-6">
+        <summary className="cursor-pointer list-none px-5 py-4 text-[16px] font-medium hover:bg-[rgb(250,250,250)] md:px-6 [&::-webkit-details-marker]:hidden">Study statistics · focus time, attempts and mastery over time</summary>
+        <div className="border-t border-[var(--border)] p-4 md:p-6">
+          <StudyBento data={stats} title="Your study" subtitle="From logged work only" />
+        </div>
+      </details>
+    </ProgressFrame>
+  );
+}
+
+function Cell({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <p className="text-[14px]">
+      <span className="block text-[11px] text-[rgba(26,26,26,0.5)] lg:hidden">{label}</span>
+      {children}
+    </p>
   );
 }

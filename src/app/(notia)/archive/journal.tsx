@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import { toast } from "sonner";
 import { addMistakeAction, deleteMistakeAction, reopenMistakeAction, resolveMistakeAction, reviewMistakeAction, updateMistakeAction } from "@/app/actions";
 import { categoryLabel, ERROR_CATEGORIES, isDue, REVIEW_LADDER } from "@/domain/review";
-import { cn } from "@/lib/utils";
 
 export interface JournalItem {
   id: string;
@@ -95,173 +94,7 @@ export function MistakeForm({ topics, initial, onDone, submitLabel, action }: { 
   );
 }
 
-export function Journal({ items, topics, today }: { items: JournalItem[]; topics: { id: string; label: string }[]; today: string }) {
-  const [show, setShow] = useState<"due" | "open" | "resolved">("due");
-  const [adding, setAdding] = useState(false);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [resolving, setResolving] = useState<string | null>(null);
-  const [pending, start] = useTransition();
 
-  const due = items.filter((i) => !i.resolved && isDue(i.nextReviewOn, today));
-  const open = items.filter((i) => !i.resolved);
-  const resolved = items.filter((i) => i.resolved);
-  const list = show === "due" ? due : show === "open" ? open : resolved;
-
-  const act = (fn: () => Promise<{ ok: boolean; error?: string }>, msg: string) =>
-    start(async () => {
-      const r = await fn();
-      if (r.ok) toast.success(msg);
-      else toast.error(r.error ?? "Something went wrong");
-    });
-
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2 text-sm" role="group" aria-label="Filter mistakes">
-          {(
-            [
-              ["due", `Due for review (${due.length})`],
-              ["open", `Still open (${open.length})`],
-              ["resolved", `Resolved (${resolved.length})`],
-            ] as const
-          ).map(([k, label]) => (
-            <button key={k} onClick={() => setShow(k)} aria-pressed={show === k} className={cn("rounded-full border px-3.5 py-1.5", show === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground")}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {!adding && (
-          <button onClick={() => setAdding(true)} disabled={!topics.length} className="inline-flex h-11 items-center gap-2.5 rounded-[12px] bg-primary py-1 pl-1 pr-4 text-sm text-primary-foreground disabled:opacity-50">
-            <span className="grid h-9 w-9 place-items-center rounded-[9px] bg-primary-foreground text-primary">
-              <Plus className="h-4 w-4" />
-            </span>
-            Record a mistake
-          </button>
-        )}
-      </div>
-
-      {adding && <MistakeForm topics={topics} submitLabel="Save to journal" onDone={() => setAdding(false)} action={(f) => addMistakeAction(f)} />}
-
-      {/* The template's FAQ accordion: one dark row per mistake */}
-      <ul className="space-y-2">
-        {list.map((i) => (
-          <li key={i.id}>
-            {editing === i.id ? (
-              <MistakeForm topics={topics} initial={i} submitLabel="Save changes" onDone={() => setEditing(null)} action={(f) => updateMistakeAction(i.id, f)} />
-            ) : (
-              <details className="group rounded-[14px] bg-[#1a1a1a] text-white open:bg-[#1f1f1f] dark:bg-[#1f1f1f]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0">
-                    <span className="mono-label mr-2 text-white/50">{i.course}</span>
-                    <span className="text-[15px]">{i.question}</span>
-                    <span className="mt-1 block text-[12px] text-white/50">
-                      {i.topic} · {categoryLabel(i.category)} · {i.resolved ? `resolved ${i.resolvedAt ?? ""}` : i.nextReviewOn ? (isDue(i.nextReviewOn, today) ? "review due" : `next review ${i.nextReviewOn}`) : "no review set"}
-                    </span>
-                  </span>
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[#1a1a1a] transition-transform group-open:rotate-45" aria-hidden>
-                    <Plus className="h-3.5 w-3.5" />
-                  </span>
-                </summary>
-                <div className="space-y-4 border-t border-white/10 px-5 pb-5 pt-4 text-sm">
-                  <dl className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-[10px] bg-white/5 p-3">
-                      <dt className="mono-label text-white/50">My answer</dt>
-                      <dd className="mt-1 whitespace-pre-wrap">{i.studentAnswer || "Not recorded"}</dd>
-                    </div>
-                    <div className="rounded-[10px] bg-white/5 p-3">
-                      <dt className="mono-label text-white/50">Correct answer</dt>
-                      <dd className="mt-1 whitespace-pre-wrap">{i.correctAnswer || "Not recorded"}</dd>
-                    </div>
-                    <div className="rounded-[10px] bg-white/5 p-3 sm:col-span-2">
-                      <dt className="mono-label text-white/50">Explanation</dt>
-                      <dd className="mt-1 whitespace-pre-wrap">{i.explanation || "Add one in your own words when you're ready."}</dd>
-                    </div>
-                  </dl>
-
-                  {!i.resolved ? (
-                    <>
-                      <p className="text-[12px] text-white/55">
-                        Review step {i.reviewStep + 1} of {REVIEW_LADDER.length}. &ldquo;Understood it&rdquo; pushes the next review out ({REVIEW_LADDER.join(" → ")} days). It doesn&apos;t resolve the mistake.
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        <button disabled={pending} onClick={() => act(() => reviewMistakeAction(i.id, "clear"), "Reviewed: next one is further out")} className="rounded-[10px] bg-white px-3.5 py-2 text-[13px] text-[#1a1a1a]">
-                          Reviewed: understood it
-                        </button>
-                        <button disabled={pending} onClick={() => act(() => reviewMistakeAction(i.id, "unsure"), "Okay: it'll come back tomorrow")} className="rounded-[10px] border border-white/25 px-3.5 py-2 text-[13px]">
-                          Reviewed: still unsure
-                        </button>
-                        <Link href={`/focus?topic=${i.topicId}`} className="rounded-[10px] border border-white/25 px-3.5 py-2 text-[13px]">
-                          Practise this topic
-                        </Link>
-                        <button onClick={() => setResolving(resolving === i.id ? null : i.id)} className="rounded-[10px] border border-white/25 px-3.5 py-2 text-[13px]">
-                          I solved a new one on my own
-                        </button>
-                      </div>
-                      {resolving === i.id && (
-                        <div className="space-y-2 rounded-[10px] bg-white/5 p-3">
-                          <p className="text-[13px]">
-                            Only confirm this if you answered a <strong>different</strong> question on the same skill, correctly, without hints or the solution. It&apos;s saved as an independent attempt and counts as mastery evidence. How hard was it?
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {([1, 2, 3] as const).map((d) => (
-                              <button
-                                key={d}
-                                disabled={pending}
-                                onClick={() => act(async () => {
-                                  const r = await resolveMistakeAction(i.id, d);
-                                  setResolving(null);
-                                  return r;
-                                }, "Resolved, and a new leaf grew")}
-                                className="rounded-[10px] bg-white px-3 py-1.5 text-[13px] text-[#1a1a1a]"
-                              >
-                                {["", "Easy", "Medium", "Hard"][d]}
-                              </button>
-                            ))}
-                            <button onClick={() => setResolving(null)} className="inline-flex items-center gap-1 px-2 text-[13px] text-white/60">
-                              <X className="h-3.5 w-3.5" /> Not yet
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <button disabled={pending} onClick={() => act(() => reopenMistakeAction(i.id), "Back on the list")} className="rounded-[10px] border border-white/25 px-3.5 py-2 text-[13px]">
-                      Reopen
-                    </button>
-                  )}
-                  <div className="flex gap-3 text-[12px] text-white/50">
-                    <span>
-                      Recorded {i.at}
-                      {i.fromSession ? " in a focus session" : ""}
-                    </span>
-                    <button onClick={() => setEditing(i.id)} className="underline-offset-2 hover:text-white hover:underline">
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => {
-                        if (window.confirm("Delete this mistake from the journal? This can't be undone.")) act(() => deleteMistakeAction(i.id), "Deleted");
-                      }}
-                      className="underline-offset-2 hover:text-white hover:underline"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              </details>
-            )}
-          </li>
-        ))}
-        {!list.length && (
-          <li className="rounded-[20px] border border-dashed border-foreground/15 p-6 text-sm text-muted-foreground">
-            {show === "due" ? "Nothing to review today." : show === "open" ? "No open mistakes." : "Nothing resolved yet. That happens when you solve a new question on the same skill on your own."}
-          </li>
-        )}
-      </ul>
-    </div>
-  );
-}
-
-/** A blank "record a mistake" form that resets after saving (inside a template accordion row). */
 export function AddMistake({ topics }: { topics: { id: string; label: string }[] }) {
   const [key, setKey] = useState(0);
   if (!topics.length) return <p>Add topics to a course first; each mistake belongs to a topic.</p>;

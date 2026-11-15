@@ -4,8 +4,9 @@ import * as t from "@/db/schema";
 import { requireUser } from "@/server/auth";
 import { isoDayInTz } from "@/domain/dates";
 import { categoryLabel, isDue } from "@/domain/review";
-import { NotiaAccordion } from "@/notia/accordion";
-import { NotiaStatement } from "@/notia/statement";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { ProgressFrame } from "../progress/frame";
 import { AddMistake, MistakeDetail, type JournalItem } from "./journal";
 
 export const metadata = { title: "Mistake journal" };
@@ -13,10 +14,11 @@ export const metadata = { title: "Mistake journal" };
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * Mistake journal, built from the template's Statement (due, open, resolved) and FAQ accordion
- * (one row per mistake, due ones first, each holding its review and resolve actions; plus "Record a mistake").
+ * Mistake journal (a Learning Progress tab): due reviews first. Each mistake opens in place to review,
+ * resolve, edit or delete it. Recording a new one is one click away at the top.
  */
-export default async function ArchivePage() {
+export default async function ArchivePage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+  const sp = await searchParams;
   const user = await requireUser();
   const db = await getDb();
   const [rows, topics] = await Promise.all([
@@ -62,57 +64,70 @@ export default async function ArchivePage() {
   const topCategory = [...byCategory.entries()].sort((a, b) => b[1] - a[1])[0];
   const status = (i: JournalItem) => (i.resolved ? "resolved" : isDue(i.nextReviewOn, today) ? "review due" : `next review ${i.nextReviewOn ?? "not set"}`);
 
+  const show = sp.show === "later" ? "later" : sp.show === "resolved" ? "resolved" : "due";
+  const list = show === "due" ? due : show === "later" ? later : resolved;
+  const chip = (on: boolean) => cn("rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap", on ? "bg-[#1a1a1a] text-white" : "bg-white text-[rgba(26,26,26,0.7)] hover:text-[#1a1a1a]");
+
   return (
-    <>
-      <NotiaStatement
-        c={{
-          statement: items.length
-            ? `${plural(due.length, "mistake")} to review today, ${later.length} waiting for later, ${resolved.length} resolved. Nothing here counts against you.`
-            : "No mistakes recorded yet. When a problem doesn't work out, write it down here; it comes back when it's worth revisiting.",
-          intro: "Reviewing a mistake moves it further out. It's only resolved when you solve a new question on the same skill on your own, never by reading the solution.",
-          big: { value: String(due.length), label: "Reviews due today." },
-          people: { value: String(later.length), label: later.length === 1 ? "mistake waiting for a later review" : "mistakes waiting for a later review" },
-          small: { value: String(resolved.length), label: "Resolved with a new, independent answer." },
-          dial: { title: "Spaced review", label: "Each review that goes well pushes the next one out: 1, 3, 7, 14, then 30 days." },
-          quote: {
-            text: topCategory ? `Most open mistakes are “${categoryLabel(topCategory[0]).toLowerCase()}” (${topCategory[1]}). That pattern is worth a focused session.` : "No open mistakes, so there's no pattern to watch right now.",
-            by: "Recurring pattern",
-            badge: due[0]?.course ?? later[0]?.course ?? "",
-          },
-          news: "A mistake is resolved by a new correct answer on the same skill, without hints. That answer also counts as mastery evidence and grows a new leaf.",
-        }}
-      />
-      <NotiaAccordion
-        c={{
-          eyebrow: "MISTAKE JOURNAL",
-          intro: "Due reviews first, then the rest, then what you've resolved. Open one to review, resolve, edit or delete it.",
-          title: items.length ? "Every mistake, kept kindly." : "Record your first mistake.",
-          cta: { label: "Practice", href: "/practice" },
-          initialOpen: items.length ? -1 : 0,
-          rows: [
-            { q: "Record a mistake", body: <div className="notia-ui-dark"><AddMistake topics={topicOptions} /></div> },
-            ...[...due, ...later, ...resolved].map((i) => ({
-              q: `${i.course} · ${i.question.length > 80 ? `${i.question.slice(0, 80)}…` : i.question} · ${status(i)}`,
-              body: (
-                <div className="notia-ui-dark">
-                  <p className="mb-3 text-[15px]">{i.question}</p>
-                  <MistakeDetail i={i} topics={topicOptions} today={today} />
-                </div>
-              ),
-            })),
-          ],
-          more: {
-            heading: "Keep going",
-            intro: "Mistakes are evidence. These are the places that evidence gets used.",
-            cta: { label: "Progress", href: "/progress" },
-            items: [
-              { href: "/focus", tag: "Focus", title: "Solve a new one on your own", text: "A focus session on the same topic is the way to resolve a mistake for real.", where: "Focus session" },
-              { href: "/practice", tag: "Practice", title: "Log the practice exam it came from", text: "Practice exams track your trend, apart from official grades.", where: "Practice exams" },
-              { href: "/greenhouse", tag: "Growth", title: "Corrected mistakes grow new leaves", text: "Every resolved mistake adds growth to that course's plant. Plants never shrink.", where: "Conservatory" },
-            ],
-          },
-        }}
-      />
-    </>
+    <ProgressFrame
+      active="journal"
+      context={
+        items.length
+          ? `${plural(due.length, "mistake")} to review today, ${later.length} waiting for later, ${resolved.length} resolved.${topCategory ? ` Most open ones are “${categoryLabel(topCategory[0]).toLowerCase()}”.` : ""} Nothing here counts against you.`
+          : "No mistakes recorded yet. When a problem doesn't work out, write it down here; it comes back when it's worth revisiting."
+      }
+    >
+      <div className="space-y-4">
+        <details className="nx-card" open={!items.length}>
+          <summary className="cursor-pointer list-none px-5 py-4 text-[16px] font-medium hover:bg-[rgb(250,250,250)] md:px-6 [&::-webkit-details-marker]:hidden">+ Record a mistake</summary>
+          <div className="border-t border-[var(--border)] px-5 py-4 md:px-6">
+            <AddMistake topics={topicOptions} />
+          </div>
+        </details>
+
+        <div className="flex gap-1.5 overflow-x-auto" role="group" aria-label="Show">
+          <Link href="/archive" aria-current={show === "due" ? "true" : undefined} className={chip(show === "due")}>
+            Due today · {due.length}
+          </Link>
+          <Link href="/archive?show=later" aria-current={show === "later" ? "true" : undefined} className={chip(show === "later")}>
+            Later · {later.length}
+          </Link>
+          <Link href="/archive?show=resolved" aria-current={show === "resolved" ? "true" : undefined} className={chip(show === "resolved")}>
+            Resolved · {resolved.length}
+          </Link>
+        </div>
+
+        <div className="nx-card overflow-hidden">
+          {list.map((i) => (
+            <details key={i.id} className="group border-b border-[var(--border)] last:border-b-0">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-4 hover:bg-[rgb(250,250,250)] md:px-6 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0">
+                  <span className="block text-[15px]">
+                    <span className="mr-2 font-mono text-[12px] text-[rgba(26,26,26,0.5)]">{i.course}</span>
+                    {i.question.length > 120 ? `${i.question.slice(0, 120)}…` : i.question}
+                  </span>
+                  <span className="text-[12px] text-[rgba(26,26,26,0.55)]">
+                    {i.topic} · {categoryLabel(i.category)} · {status(i)}
+                  </span>
+                </span>
+                <span aria-hidden className="pt-0.5 text-[rgba(26,26,26,0.5)] transition-transform group-open:rotate-180">
+                  ⌄
+                </span>
+              </summary>
+              <div className="border-t border-[var(--border)] bg-[rgb(252,252,252)] px-5 py-4 md:px-6">
+                <p className="mb-3 whitespace-pre-wrap text-[15px]">{i.question}</p>
+                <MistakeDetail i={i} topics={topicOptions} today={today} />
+              </div>
+            </details>
+          ))}
+          {!list.length && (
+            <p className="px-6 py-6 text-[15px] text-[rgba(26,26,26,0.7)]">
+              {show === "due" ? "Nothing to review today." : show === "later" ? "Nothing waiting for later." : "Nothing resolved yet. A mistake is resolved by a new, independent correct answer on the same skill."}
+            </p>
+          )}
+        </div>
+        <p className="px-1 text-[13px] text-[rgba(26,26,26,0.55)]">Each review that goes well pushes the next one out: 1, 3, 7, 14, then 30 days. A mistake is only resolved by solving a new question on the same skill on your own, never by reading the solution.</p>
+      </div>
+    </ProgressFrame>
   );
 }
