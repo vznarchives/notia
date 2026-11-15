@@ -1,24 +1,21 @@
-import Link from "next/link";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as t from "@/db/schema";
 import { requireUser } from "@/server/auth";
 import { plantsByCourse } from "@/server/dashboard";
-import { buildTodayPlan } from "@/server/planner";
-import { BAND_LABEL, COVERAGE_LABEL, type CoverageState, type MasteryBand } from "@/domain/mastery";
-import { NotiaAccordion } from "@/notia/accordion";
-import { NotiaStatement } from "@/notia/statement";
-import { FocusMode } from "./focus-mode";
+import { todayTasks } from "@/server/plan-view";
+import { isoDayInTz } from "@/domain/dates";
+import { BAND_LABEL, type MasteryBand } from "@/domain/mastery";
+import { NxPage, PageHeader } from "@/notia/page-header";
+import { TodayList } from "../plan/today-list";
+import { FocusMode, ResumeBanner } from "./focus-mode";
 import { TopicStart } from "./topic-start";
 
 export const metadata = { title: "Focus" };
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 /**
- * Focus session, built from the template's Statement (what this session is for) and FAQ accordion
- * (the session itself, stage by stage). With no task or topic chosen, the accordion lists today's tasks
- * and a topic picker instead.
+ * Focus session. With a task or topic: one calm column (set up, clock, attempts, wrap up). Without one:
+ * today's tasks to start from, any topic, and a way back to a session left in progress.
  */
 export default async function FocusPage({ searchParams }: { searchParams: Promise<{ task?: string; topic?: string }> }) {
   const user = await requireUser();
@@ -32,53 +29,40 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
   if (topicId) [topic] = await db.select().from(t.syllabusTopics).where(and(eq(t.syllabusTopics.id, topicId), eq(t.syllabusTopics.userId, user.id)));
   const courseId = task?.courseId ?? topic?.courseId ?? null;
 
-  if (!task && !topic) return <ChooseFocus userId={user.id} />;
+  if (!task && !topic) return <ChooseFocus userId={user.id} tz={user.timezone} />;
 
   const [course] = courseId ? await db.select().from(t.courses).where(eq(t.courses.id, courseId)) : [];
-  const [topics, questions, plants, mastery, coverage] = await Promise.all([
+  const [topics, questions, plants, mastery] = await Promise.all([
     courseId
-      ? db
-          .select({ id: t.syllabusTopics.id, title: t.syllabusTopics.title, code: t.syllabusTopics.code })
-          .from(t.syllabusTopics)
-          .where(and(eq(t.syllabusTopics.courseId, courseId), eq(t.syllabusTopics.level, "topic")))
-          .orderBy(asc(t.syllabusTopics.position))
+      ? db.select({ id: t.syllabusTopics.id, title: t.syllabusTopics.title, code: t.syllabusTopics.code }).from(t.syllabusTopics).where(and(eq(t.syllabusTopics.courseId, courseId), eq(t.syllabusTopics.level, "topic"))).orderBy(asc(t.syllabusTopics.position))
       : Promise.resolve([]),
     courseId
-      ? db
-          .select({ id: t.practiceQuestions.id, topicId: t.practiceQuestions.topicId, prompt: t.practiceQuestions.prompt, difficulty: t.practiceQuestions.difficulty })
-          .from(t.practiceQuestions)
-          .where(and(eq(t.practiceQuestions.courseId, courseId), eq(t.practiceQuestions.userId, user.id)))
+      ? db.select({ id: t.practiceQuestions.id, topicId: t.practiceQuestions.topicId, prompt: t.practiceQuestions.prompt, difficulty: t.practiceQuestions.difficulty }).from(t.practiceQuestions).where(and(eq(t.practiceQuestions.courseId, courseId), eq(t.practiceQuestions.userId, user.id)))
       : Promise.resolve([]),
     plantsByCourse(db, user.id),
     topic ? db.select().from(t.topicMastery).where(and(eq(t.topicMastery.topicId, topic.id), eq(t.topicMastery.userId, user.id))) : Promise.resolve([]),
-    topic ? db.select().from(t.topicCoverage).where(and(eq(t.topicCoverage.topicId, topic.id), eq(t.topicCoverage.userId, user.id))) : Promise.resolve([]),
   ]);
   const plant = plants.find((p) => p.courseId === courseId && p.isActive) ?? null;
-  const m = mastery[0];
-  const band = (m?.band ?? "not_enough_evidence") as MasteryBand;
-  const cov = (coverage[0]?.state ?? "not_started") as CoverageState;
   const topicLabel = topic ? `${topic.code ? `${topic.code} ` : ""}${topic.title}` : null;
-  const forTopic = topic ? questions.filter((q) => q.topicId === topic.id).length : 0;
-  const title = task?.title ?? topicLabel ?? "Focus session";
+  const raw = task?.title ?? topicLabel ?? "Focus session";
+  const title = course && raw.startsWith(`${course.code}: `) ? raw.slice(course.code.length + 2).replace(/^./, (ch) => ch.toUpperCase()) : raw;
+  const band = (mastery[0]?.band ?? "not_enough_evidence") as MasteryBand;
 
   return (
-    <>
-      <NotiaStatement
-        c={{
-          statement: `${title}. One thing at a time; every problem you try is evidence, and stopping early costs nothing.`,
-          intro: task?.reason ?? (topicLabel ? `A focus session on ${topicLabel}${course ? ` for ${course.code}` : ""}.` : "A focus session."),
-          big: { value: task ? String(task.durationMin) : "25", label: task ? "Minutes planned for this task. Change it below." : "Minutes by default. Change it below." },
-          people: { value: String(forTopic), label: forTopic === 1 ? "practice question saved for this topic" : "practice questions saved for this topic" },
-          small: { value: plant ? `${plant.stage + 1}/5` : "—", label: plant ? `${plant.nickname ?? plant.name}, ${plant.stageName}.` : "No plant for this course yet." },
-          dial: { title: BAND_LABEL[band], label: topicLabel ? `Demonstrated mastery so far · coverage: ${COVERAGE_LABEL[cov]}.` : "Pick a topic below to count this session as evidence." },
-          quote: {
-            text: plant ? `${plant.nickname ?? plant.name} grows from what you solve here on your own, not from the minutes on the clock.` : "Plants grow from evidence, not from time spent.",
-            by: "Conservatory",
-            badge: course?.code ?? "",
-          },
-          news: "Got it on my own counts most · a hint or the solution still counts as practice · a miss can go to the mistake journal.",
-        }}
-      />
+    <NxPage
+      header={
+        <PageHeader
+          eyebrow={["Focus", course?.code, topicLabel && task ? topicLabel : null].filter(Boolean).join(" · ")}
+          title={title}
+          context={
+            <>
+              {task?.reason ? `${task.reason.split(" · ")[0]}. ` : ""}
+              {topicLabel ? `Demonstrated mastery so far: ${BAND_LABEL[band]}.` : ""}
+            </>
+          }
+        />
+      }
+    >
       <FocusMode
         task={task ? { id: task.id, title: task.title, reason: task.reason, durationMin: task.durationMin, kind: task.kind } : null}
         course={course ? { id: course.id, code: course.code } : null}
@@ -87,75 +71,38 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
         questions={questions}
         plant={plant ? { name: plant.name, art: plant.art, stage: plant.stage, stageName: plant.stageName } : null}
         fallbackTitle={topicLabel ?? "Focus session"}
+        url={task ? `/focus?task=${task.id}` : `/focus?topic=${topic!.id}`}
       />
-    </>
+    </NxPage>
   );
 }
 
 /** No task or topic yet: today's open tasks to start from, plus any topic. */
-async function ChooseFocus({ userId }: { userId: string }) {
+async function ChooseFocus({ userId, tz }: { userId: string; tz: string }) {
   const db = await getDb();
-  const [tasks, courses, topics] = await Promise.all([
-    buildTodayPlan(db, userId, new Date()),
-    db.select().from(t.courses).where(and(eq(t.courses.userId, userId), isNull(t.courses.archivedAt))).orderBy(asc(t.courses.code)),
-    db
-      .select({ id: t.syllabusTopics.id, courseId: t.syllabusTopics.courseId, title: t.syllabusTopics.title, code: t.syllabusTopics.code })
-      .from(t.syllabusTopics)
-      .where(and(eq(t.syllabusTopics.userId, userId), eq(t.syllabusTopics.level, "topic")))
-      .orderBy(asc(t.syllabusTopics.position)),
+  const [{ items, courses }, topics] = await Promise.all([
+    todayTasks(db, userId),
+    db.select({ id: t.syllabusTopics.id, courseId: t.syllabusTopics.courseId, title: t.syllabusTopics.title, code: t.syllabusTopics.code }).from(t.syllabusTopics).where(and(eq(t.syllabusTopics.userId, userId), eq(t.syllabusTopics.level, "topic"))).orderBy(asc(t.syllabusTopics.position)),
   ]);
-  const open = tasks.filter((x) => x.status === "planned");
-  const codeOf = (id: string | null) => courses.find((c) => c.id === id)?.code ?? "";
-  const topicOptions = courses.flatMap((c) => topics.filter((x) => x.courseId === c.id).map((x) => ({ id: x.id, label: `${c.code} · ${x.code ? `${x.code} ` : ""}${x.title}` })));
-  const minutes = open.reduce((s, x) => s + x.durationMin, 0);
+  const active = await db.select({ id: t.courses.id, code: t.courses.code }).from(t.courses).where(and(eq(t.courses.userId, userId), isNull(t.courses.archivedAt))).orderBy(asc(t.courses.code));
+  const topicOptions = active.flatMap((c) => topics.filter((x) => x.courseId === c.id).map((x) => ({ id: x.id, label: `${c.code} · ${x.code ? `${x.code} ` : ""}${x.title}` })));
+  const open = items.filter((x) => x.status === "planned");
+  const today = isoDayInTz(new Date(), tz);
 
   return (
-    <>
-      <NotiaStatement
-        c={{
-          statement: open.length ? `${plural(open.length, "task")} open today, ${minutes} minutes in all. Pick one and give it your full attention.` : "Nothing open today. You can still focus on any topic you like.",
-          intro: "A focus session logs real evidence: each problem you try, and whether you got it on your own. That's what moves mastery, never time spent.",
-          big: { value: String(open.length), label: open.length === 1 ? "Task open today." : "Tasks open today." },
-          people: { value: String(minutes), label: "minutes planned today" },
-          small: { value: String(topicOptions.length), label: "Topics you can focus on." },
-          dial: { title: "One thing at a time", label: "15, 25 or 45 minutes, a custom length, or untimed." },
-          quote: { text: open[0] ? `Start with “${open[0].title}”. Everything else can wait.` : "Rest is part of studying too.", by: "Suggested first", badge: codeOf(open[0]?.courseId ?? null) },
-          news: "Stopping early costs nothing · a missed problem can go to the mistake journal · plants never wilt.",
-        }}
-      />
-      <NotiaAccordion
-        c={{
-          eyebrow: "FOCUS",
-          intro: "Open a task to start it, or pick any topic at the end.",
-          title: open.length ? "What to focus on." : "Pick a topic.",
-          cta: { label: "Study Plan", href: "/plan" },
-          initialOpen: 0,
-          rows: [
-            ...open.map((x, i) => ({
-              q: `${String(i + 1).padStart(2, "0")} · ${x.title}${x.courseId ? ` · ${codeOf(x.courseId)}` : ""} · ${x.durationMin} min`,
-              body: (
-                <div className="notia-ui-dark space-y-3 text-[14px]">
-                  {x.reason && <p className="text-white/70">{x.reason}</p>}
-                  <Link href={`/focus?task=${x.id}`} className="inline-block rounded-[10px] bg-white px-4 py-2 text-[#1a1a1a]">
-                    Start this task
-                  </Link>
-                </div>
-              ),
-            })),
-            { q: "Focus on any topic", body: <div className="notia-ui-dark"><TopicStart topics={topicOptions} /></div> },
-          ],
-          more: {
-            heading: "Keep going",
-            intro: "A focus session is where evidence comes from. These pages use it.",
-            cta: { label: "Courses", href: "/courses" },
-            items: [
-              { href: "/progress", tag: "Progress", title: "Mastery comes from these attempts", text: "Correct answers on your own, spaced over time, are what move a topic to Secure.", where: "Learning Progress" },
-              { href: "/archive", tag: "Review", title: "Missed ones come back kindly", text: "Anything you didn't get yet can go to the mistake journal for a spaced review.", where: "Mistake journal" },
-              { href: "/greenhouse", tag: "Growth", title: "Your plant grows from evidence", text: "Not from time spent. It never wilts if you take a day off.", where: "Conservatory" },
-            ],
-          },
-        }}
-      />
-    </>
+    <NxPage
+      header={<PageHeader eyebrow="Focus" title="What to focus on" context={open.length ? `Start today's first task, or pick any topic. ${open.length} task${open.length === 1 ? "" : "s"} open today.` : "Nothing open today. You can still focus on any topic you like."} />}
+    >
+      <div className="mx-auto max-w-4xl space-y-6">
+        <ResumeBanner />
+        {open.length > 0 && <TodayList tasks={items} today={today} courses={courses.map((c) => ({ id: c.id, code: c.code }))} hideAdd />}
+        <section aria-labelledby="any-topic" className="nx-card p-5 md:p-6">
+          <h2 id="any-topic" className="mb-3 text-[18px] font-medium tracking-[-0.02em]">
+            Focus on any topic
+          </h2>
+          <TopicStart topics={topicOptions} />
+        </section>
+      </div>
+    </NxPage>
   );
 }
