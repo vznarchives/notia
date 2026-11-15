@@ -9,6 +9,7 @@ import { addDays, formatDay } from "@/domain/dates";
 import { cn } from "@/lib/utils";
 
 import type { PlanTask } from "@/server/plan-view";
+import { TopicButton } from "../topic-panel";
 
 export type { PlanTask };
 
@@ -62,7 +63,11 @@ export function TodayList({ tasks, today, courses, group = false, hideAdd = fals
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[rgba(26,26,26,0.6)]">
                     {t.course && !group && <span className="tag-pill">{t.course}</span>}
                     <span>{KIND[t.kind] ?? t.kind}</span>
-                    {t.topic && !t.label.includes(t.topic) && <span>· {t.topic}</span>}
+                    {t.topic && t.topicId && (
+                      <TopicButton topicId={t.topicId} label={`Topic details: ${t.topic}`} className="underline decoration-[rgba(26,26,26,0.3)] underline-offset-2 hover:text-[#1a1a1a] hover:decoration-[#1a1a1a]">
+                        · {t.label.includes(t.topic) ? "Topic details" : t.topic}
+                      </TopicButton>
+                    )}
                     <span>· {t.durationMin} min</span>
                     {t.carried && <span>· carried over, no penalty</span>}
                   </p>

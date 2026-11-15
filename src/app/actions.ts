@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as t from "@/db/schema";
 import type { ResultStatus } from "@/domain/grades";
@@ -139,6 +139,34 @@ export async function moveTopicAction(topicId: string, dir: "up" | "down") {
 }
 export async function setCoverageAction(topicId: string, state: CoverageState) {
   return run(({ db, userId }) => study.setCoverage(db, userId, topicId, state));
+}
+/** Everything the topic panel shows about one topic (read-only; nothing is revalidated). */
+export async function topicSummaryAction(topicId: string) {
+  return run(async ({ db, userId }) => {
+    const [x] = await db.select().from(t.syllabusTopics).where(and(eq(t.syllabusTopics.id, topicId), eq(t.syllabusTopics.userId, userId)));
+    if (!x) throw new Error("Topic not found");
+    const [[course], [cov], [m], [conf], [rev], openMistakes] = await Promise.all([
+      db.select({ id: t.courses.id, code: t.courses.code }).from(t.courses).where(eq(t.courses.id, x.courseId)),
+      db.select().from(t.topicCoverage).where(and(eq(t.topicCoverage.topicId, topicId), eq(t.topicCoverage.userId, userId))),
+      db.select().from(t.topicMastery).where(and(eq(t.topicMastery.topicId, topicId), eq(t.topicMastery.userId, userId))),
+      db.select().from(t.confidenceRatings).where(and(eq(t.confidenceRatings.topicId, topicId), eq(t.confidenceRatings.userId, userId))).orderBy(desc(t.confidenceRatings.createdAt)).limit(1),
+      db.select().from(t.reviewSchedules).where(and(eq(t.reviewSchedules.topicId, topicId), eq(t.reviewSchedules.userId, userId))),
+      db.$count(t.mistakeRecords, and(eq(t.mistakeRecords.userId, userId), eq(t.mistakeRecords.topicId, topicId), eq(t.mistakeRecords.resolved, false))),
+    ]);
+    return {
+      id: x.id,
+      label: `${x.code ? `${x.code} ` : ""}${x.title}`,
+      course: (course ?? null) as { id: string; code: string } | null,
+      coverage: (cov?.state ?? "not_started") as CoverageState,
+      confidence: (conf?.rating ?? null) as number | null,
+      band: m?.band ?? "not_enough_evidence",
+      score: m?.score ?? null,
+      attempts: m?.attemptCount ?? 0,
+      lastEvidence: m?.lastEvidenceAt ? m.lastEvidenceAt.toISOString() : null,
+      nextReview: (rev?.dueOn ?? null) as string | null,
+      openMistakes,
+    };
+  }, []);
 }
 export async function rateConfidenceAction(topicId: string, rating: number) {
   return run(({ db, userId }) => study.rateConfidence(db, userId, topicId, rating));

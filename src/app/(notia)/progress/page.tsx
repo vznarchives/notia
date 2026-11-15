@@ -8,6 +8,7 @@ import { isoDayInTz } from "@/domain/dates";
 import { BAND_LABEL, CONFIDENCE_LABEL, COVERAGE_LABEL, type CoverageState, type MasteryBand } from "@/domain/mastery";
 import { StudyBento } from "@/components/stats/study-bento";
 import { cn } from "@/lib/utils";
+import { TopicButton } from "../topic-panel";
 import { ProgressFrame } from "./frame";
 
 export const metadata = { title: "Learning Progress" };
@@ -133,9 +134,9 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
                 <Link href={`/focus?topic=${x.id}`} className="inline-flex h-8 items-center rounded-[9px] bg-[#1a1a1a] px-3 text-[13px] text-white hover:opacity-90">
                   Start
                 </Link>
-                <Link href={`/courses/${c.id}`} className="inline-flex h-8 items-center rounded-[9px] border border-[var(--border)] bg-white px-3 text-[13px] hover:bg-[rgb(246,246,246)]" title="Change coverage or rate confidence on the syllabus">
-                  Edit
-                </Link>
+                <TopicButton topicId={x.id} label={`Details for ${x.title}: coverage, confidence, mastery`} className="inline-flex h-8 items-center rounded-[9px] border border-[var(--border)] bg-white px-3 text-[13px] hover:bg-[rgb(246,246,246)]">
+                  Details
+                </TopicButton>
               </div>
             </li>
           ))}
@@ -155,7 +156,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           )}
         </ul>
       </div>
-      <p className="mt-3 px-1 text-[13px] text-[rgba(26,26,26,0.55)]">Studying a topic never marks it mastered: mastery needs at least three logged attempts, and Secure needs correct answers spaced over time. Rate confidence and change coverage on each course&apos;s syllabus.</p>
+      <p className="mt-3 px-1 text-[13px] text-[rgba(26,26,26,0.55)]">Studying a topic never marks it mastered: mastery needs at least three logged attempts, and Secure needs correct answers spaced over time. Open Details on any topic to rate confidence, change coverage or record a mistake.</p>
 
       <details className="nx-card mt-6">
         <summary className="cursor-pointer list-none px-5 py-4 text-[16px] font-medium hover:bg-[rgb(250,250,250)] md:px-6 [&::-webkit-details-marker]:hidden">Study statistics · focus time, attempts and mastery over time</summary>
