@@ -120,3 +120,6 @@ html[data-contrast="high"] :is(.nx, .nx-panel-root) { --muted-foreground: rgba(2
 html[data-contrast="high"] :is(.nx, .nx-panel-root) [class*="text-[rgba(26,26,26,0."] { color: rgba(26, 26, 26, 0.88) !important; }
 html[data-contrast="high"] :is(.nx, .nx-panel-root) [class*="border-[rgba(26,26,26,0."], html[data-contrast="high"] :is(.nx, .nx-panel-root) [class*="border-[var(--border)]"] { border-color: rgba(26, 26, 26, 0.38) !important; }
 html[data-contrast="high"] :is(.nx, .nx-panel-root) [class*="divide-[var(--border)]"] > * + * { border-color: rgba(26, 26, 26, 0.32) !important; }
+
+/* Giant page word: the template's size, but never wider than the screen (long words scale down). */
+.nx-big .framer-text { font-size: min(var(--framer-font-size, 160px), var(--nx-big-max)) !important; }

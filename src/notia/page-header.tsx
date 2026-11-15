@@ -40,22 +40,23 @@ export function NxGhost({ href, children, className, ...rest }: { href?: string;
 }
 
 /**
- * The template's giant heading that runs off the left edge, followed by its pixel asterisk
+ * The template's giant heading, aligned with the page's content column, followed by its pixel asterisk
  * (same classes as the template's "Pricing" heading, so it scales with the template's breakpoints).
  */
 export function BigTitle({ word, as: Tag = "h1" }: { word: string; as?: "h1" | "h2" }) {
   return (
-    <div className="framer-fbqnj5" style={{ alignItems: "flex-start" }}>
+    <div className="nx-big framer-fbqnj5" style={{ alignItems: "flex-start", ["--nx-big-max" as string]: `calc((100vw - 48px) / ${(word.length * 0.6).toFixed(2)})` }}>
       <div className="framer-1kcu8ck" style={{ display: "flex", position: "relative" }}>
-        <ul style={{ display: "flex", position: "relative", listStyleType: "none", padding: 0, margin: 0, justifyContent: "flex-start", flexDirection: "row", gap: "60px", alignItems: "center", width: "100%", transform: "translateX(-60px)" }}>
+        <ul style={{ display: "flex", position: "relative", listStyleType: "none", padding: 0, margin: 0, justifyContent: "flex-start", flexDirection: "row", gap: "clamp(20px, 4vw, 60px)", alignItems: "center", width: "100%" }}>
           <li style={{ flexShrink: 0, position: "relative" }}>
             <div className="framer-fnd05a" data-framer-component-type="RichTextContainer">
-              <Tag className="framer-text framer-styles-preset-1e3vt5c" dir="auto" style={{ ["--framer-text-color" as string]: "rgb(26, 26, 26)" }}>
+              {/* -0.025em pulls the first letter's side bearing back so its ink lines up with the text below */}
+              <Tag className="framer-text framer-styles-preset-1e3vt5c" dir="auto" style={{ ["--framer-text-color" as string]: "rgb(26, 26, 26)", marginLeft: "-0.025em" }}>
                 {word}
               </Tag>
             </div>
           </li>
-          <li style={{ flexShrink: 0, position: "relative" }} aria-hidden>
+          <li className="max-sm:hidden" style={{ flexShrink: 0, position: "relative" }} aria-hidden>
             <div className="framer-1arqki7">
               <div className="framer-svo312" style={{ imageRendering: "pixelated", flexShrink: 0 }}>
                 <svg style={{ width: "100%", height: "100%", overflow: "visible" }}>
@@ -109,8 +110,10 @@ export function NxPage({ big, header, children }: { big?: string; header: React.
   return (
     <div className="nx">
       {big && (
-        <div className="pt-28 md:pt-32">
-          <BigTitle word={big} />
+        <div className="nx-wrap">
+          <div className="pt-28 md:pt-32">
+            <BigTitle word={big} />
+          </div>
         </div>
       )}
       <div className="nx-wrap">{header}</div>
