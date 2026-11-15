@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { updateProfileAction } from "@/app/actions";
+import { signOutAction, updateProfileAction } from "@/app/actions";
 import { usePrefs } from "@/components/prefs-provider";
 import { DEFAULT_PREFS, type UiPrefs } from "@/domain/prefs";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ export function MotionSettings() {
   const { prefs, p } = usePref();
   return (
     <div className="divide-y divide-border">
-      <Toggle label="Reduce motion" hint="Turns off all animation, including the template's scroll effects. Your system's reduced-motion setting is always respected too." checked={prefs.reducedMotion} onChange={p("reducedMotion")} />
+      <Toggle label="Reduce motion" hint="Turns off all animation, including scroll effects. Your system's reduced-motion setting is always respected too." checked={prefs.reducedMotion} onChange={p("reducedMotion")} />
       <Toggle label="Focus Override" hint="Temporarily quiets every non-essential effect and sound. Shortcut: Alt+F." checked={prefs.focusOverride} onChange={p("focusOverride")} />
       <Toggle label="Plant growth animations" hint="Leaves sway and unfurl in the Conservatory. Growth is saved either way." checked={prefs.plantAnimations} onChange={p("plantAnimations")} disabled={prefs.reducedMotion} />
     </div>
@@ -96,6 +96,29 @@ export function SoundSettings() {
         onChange={p("notifications")}
       />
     </div>
+  );
+}
+
+export function DashboardSettings() {
+  const { prefs, p } = usePref();
+  return (
+    <div className="divide-y divide-border">
+      <Toggle label="Minimal Dashboard" hint="Show only today's first task, today's plan and the next exam. Other sections stay one click away." checked={prefs.dashMinimal} onChange={p("dashMinimal")} />
+    </div>
+  );
+}
+
+export function SignOutButton() {
+  const [pending, start] = useTransition();
+  return (
+    <button
+      type="button"
+      disabled={pending}
+      onClick={() => start(async () => void (await signOutAction()))}
+      className="rounded-[10px] border border-border px-3.5 py-2 text-[14px] hover:bg-muted disabled:opacity-60"
+    >
+      {pending ? "Signing out…" : "Sign out"}
+    </button>
   );
 }
 

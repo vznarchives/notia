@@ -1,78 +1,80 @@
 import { requireUser, supabaseAuthEnabled } from "@/server/auth";
-import { normalizePrefs } from "@/domain/prefs";
-import { NotiaAccordion } from "@/notia/accordion";
-import { NotiaStatement } from "@/notia/statement";
-import { MotionSettings, ProfileForm, ReadabilitySettings, SoundSettings } from "./settings-form";
+import { NxPage, PageHeader } from "@/notia/page-header";
+import { DashboardSettings, MotionSettings, ProfileForm, ReadabilitySettings, SignOutButton, SoundSettings } from "./settings-form";
 
 export const metadata = { title: "Settings" };
 
-const CELEBRATE = { full: "Full celebrations", subtle: "Subtle celebrations", off: "No celebrations" } as const;
+const GROUPS = [
+  { id: "profile", label: "Profile and study time" },
+  { id: "notifications", label: "Notifications and sound" },
+  { id: "accessibility", label: "Accessibility" },
+  { id: "dashboard", label: "Dashboard" },
+  { id: "account", label: "Account and data" },
+];
 
 /**
- * Settings, built from the template's Statement (your setup at a glance) and FAQ accordion
- * (one row per group of settings; each row holds its controls).
+ * Settings: a conventional grouped list. Categories on the left (a row of links on phones), simple rows
+ * on the right. Comfort settings apply instantly and are saved to the account; only real settings appear.
  */
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
-  const { open } = await searchParams;
+export default async function SettingsPage() {
   const user = await requireUser();
-  const prefs = normalizePrefs({ ...user.uiPrefs, reducedMotion: (user.uiPrefs as { reducedMotion?: boolean }).reducedMotion ?? user.reducedMotion });
-  const quiet = prefs.reducedMotion || prefs.focusOverride;
   const local = !supabaseAuthEnabled();
-  const ROWS = ["you", "motion", "sound", "readability", "data"];
-
   return (
-    <>
-      <NotiaStatement
-        c={{
-          statement: `${user.displayName}, ${user.dailyStudyMinutes} minutes a day. Make Notia comfortable to look at and realistic to follow.`,
-          intro: "Everything here changes how Notia feels, never your records. Comfort settings apply instantly and are saved to your account.",
-          big: { value: String(user.dailyStudyMinutes), label: "Minutes of study a day. The plan never fills more." },
-          people: { value: quiet ? "Calm" : "On", label: quiet ? "motion is quieted right now" : "motion and effects are on" },
-          small: { value: prefs.soundEffects && !prefs.focusOverride ? "On" : "Off", label: "Sound effects." },
-          dial: { title: "Comfort", label: `${CELEBRATE[prefs.celebration]} · ${prefs.notifications === "quiet" ? "quiet" : "all"} notifications${prefs.highContrast ? " · high contrast" : ""}.` },
-          quote: {
-            text: local ? "Your data stays on this computer, in the app's own database. Nothing is sent anywhere." : "Your data is stored in Supabase and protected by row-level security, so only you can read it.",
-            by: "Account and data",
-            badge: local ? "Local" : "Cloud",
-          },
-          news: `Signed in as ${user.email} · Focus Override is ${prefs.focusOverride ? "on" : "off"} (Alt+F) · nothing here touches grades, mastery or plants.`,
-        }}
-      />
-      <NotiaAccordion
-        key={open ?? "none"}
-        c={{
-          eyebrow: "SETTINGS",
-          intro: "Open a group to change it. Each change applies straight away.",
-          title: "Comfortable to look at, realistic to follow.",
-          cta: { label: "Dashboard", href: "/" },
-          initialOpen: open ? ROWS.indexOf(open) : 0,
-          rows: [
-            { q: `You · ${user.displayName} · ${user.dailyStudyMinutes} min a day`, body: <div className="notia-ui-dark"><ProfileForm initial={{ displayName: user.displayName, dailyStudyMinutes: user.dailyStudyMinutes }} /></div> },
-            { q: "Motion · reduce motion, Focus Override, plant animations", body: <div className="notia-ui-dark"><MotionSettings /></div> },
-            { q: "Celebrations, sound and notifications", body: <div className="notia-ui-dark"><SoundSettings /></div> },
-            { q: "Readability · contrast and defaults", body: <div className="notia-ui-dark"><ReadabilitySettings /></div> },
-            {
-              q: "Account and data",
-              body: (
-                <div className="notia-ui-dark space-y-2 text-[14px] text-white/75">
-                  <p>Signed in as {user.email}.</p>
-                  <p>{local ? "Data is stored only on this computer (embedded Postgres in the app's .data folder)." : "Data is stored in Supabase, protected by row-level security."}</p>
-                </div>
-              ),
-            },
-          ],
-          more: {
-            heading: "Keep going",
-            intro: "Settings shape the feel. These pages hold the work.",
-            cta: { label: "Courses", href: "/courses" },
-            items: [
-              { href: "/plan", tag: "Plan", title: "Your daily study time in action", text: "The Study Plan fits today's tasks into the minutes you set here.", where: "Study Plan" },
-              { href: "/greenhouse", tag: "Growth", title: "Plants that never wilt", text: "Celebrations and plant animations change how growth looks, never how it counts.", where: "Conservatory" },
-              { href: "/progress", tag: "Progress", title: "Coverage, confidence, mastery", text: "Three separate records for every topic, from real evidence.", where: "Learning Progress" },
-            ],
-          },
-        }}
-      />
-    </>
+    <NxPage header={<PageHeader eyebrow="Settings" title="Settings" context="Changes apply straight away and are saved to your account. None of them touch your grades, mastery or plants." />}>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <nav aria-label="Settings categories" className="lg:sticky lg:top-28">
+          <ul className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-0.5 lg:overflow-visible">
+            {GROUPS.map((g) => (
+              <li key={g.id} className="shrink-0">
+                <a href={`#${g.id}`} className="block rounded-[10px] px-3 py-2 text-[14px] text-[rgba(26,26,26,0.7)] hover:bg-white hover:text-[#1a1a1a] max-lg:bg-white">
+                  {g.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="max-w-3xl space-y-6">
+          <Group id="profile" title="Profile and study time" note="Your daily study time is the most the Study Plan will ever fill in a day.">
+            <div className="py-4">
+              <ProfileForm initial={{ displayName: user.displayName, dailyStudyMinutes: user.dailyStudyMinutes }} />
+            </div>
+          </Group>
+          <Group id="notifications" title="Notifications and sound">
+            <SoundSettings />
+          </Group>
+          <Group id="accessibility" title="Accessibility">
+            <MotionSettings />
+            <div className="border-t border-border">
+              <ReadabilitySettings />
+            </div>
+          </Group>
+          <Group id="dashboard" title="Dashboard" note="Each Dashboard section can also be collapsed on the Dashboard itself; that is remembered too.">
+            <DashboardSettings />
+          </Group>
+          <Group id="account" title="Account and data">
+            <div className="space-y-3 py-4 text-[15px]">
+              <p>Signed in as {user.email}.</p>
+              <p className="text-[rgba(26,26,26,0.65)]">
+                {local ? "Your data is stored only on this computer, in the app's own database. Nothing is sent anywhere." : "Your data is stored in Supabase and protected by row-level security, so only you can read it."}
+              </p>
+              <SignOutButton />
+            </div>
+          </Group>
+        </div>
+      </div>
+    </NxPage>
+  );
+}
+
+function Group({ id, title, note, children }: { id: string; title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="nx-card scroll-mt-28 px-5 pt-5 md:px-6">
+      <h2 id={`${id}-h`} className="text-[18px] font-medium tracking-[-0.02em]">
+        {title}
+      </h2>
+      {note && <p className="mt-1 text-[13px] text-[rgba(26,26,26,0.6)]">{note}</p>}
+      <div className="mt-2 pb-2">{children}</div>
+    </section>
   );
 }
