@@ -50,6 +50,7 @@ export function NotiaHero({ c }: { c: HeroContent }) {
               </div>
             </div>
           </div>
+          {c.card && (
           <div className="ssr-variant hidden-1gwjcs2">
             <div className="framer-amm35g-container" data-framer-appear-id="amm35g" data-framer-cursor="uc4y37" style={{"opacity":"1","transform":"none"}}>
               <a className="framer-ErT1I framer-4sYUk framer-1ma2k6s framer-v-1ma2k6s framer-1pp3vax" data-border="true" data-framer-name="Product" href={c.card.href} style={{"--border-bottom-width":"1px","--border-color":"var(--token-4a25c684-3670-4b2a-bae7-5c23bcc7c2d3, rgba(31, 31, 31, 0.1))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","maxWidth":"100%","width":"100%","borderBottomLeftRadius":"24px","borderBottomRightRadius":"24px","borderTopLeftRadius":"24px","borderTopRightRadius":"24px"}}>
@@ -89,6 +90,8 @@ export function NotiaHero({ c }: { c: HeroContent }) {
               </a>
             </div>
           </div>
+          )}
+          {c.card && (
           <div className="ssr-variant hidden-aak1h0 hidden-72rtr7">
             <div className="framer-amm35g-container" data-framer-appear-id="amm35g" data-framer-cursor="uc4y37" style={{"opacity":"1","transform":"none"}}>
               <a className="framer-ErT1I framer-4sYUk framer-1ma2k6s framer-v-1ma2k6s framer-1pp3vax" data-border="true" data-framer-name="Product" href={c.card.href} style={{"--border-bottom-width":"1px","--border-color":"var(--token-4a25c684-3670-4b2a-bae7-5c23bcc7c2d3, rgba(31, 31, 31, 0.1))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","width":"100%","borderBottomLeftRadius":"24px","borderBottomRightRadius":"24px","borderTopLeftRadius":"24px","borderTopRightRadius":"24px"}}>
@@ -128,6 +131,7 @@ export function NotiaHero({ c }: { c: HeroContent }) {
               </a>
             </div>
           </div>
+          )}
         </div>
         <div className="framer-ksfjr4">
           <div className="framer-qcg9jg" data-framer-appear-id="qcg9jg" data-framer-component-type="RichTextContainer" style={{"opacity":"1","transform":"none"}}>

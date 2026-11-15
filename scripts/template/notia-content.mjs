@@ -68,7 +68,7 @@ function revealize(src, textExpr, expected) {
   s = s.replace(/^\/\* eslint-disable \*\/\n\/\/ @ts-nocheck[^\n]*\n\/\/ Ported verbatim[^\n]*\n/, header("Shell", "shell.tsx"));
   s = s.replace(
     /export function Shell\(\{ children, footer \}: \{[^)]*\}\) \{/,
-    `import Link from "next/link";\nimport type { NotiaNavItem } from "./types";\n\nexport function NotiaShell({ children, footer, nav, cta }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; cta: { label: string; href: string } }) {`,
+    `import Link from "next/link";\nimport type { NotiaNavItem } from "./types";\n\nexport function NotiaShell({ children, footer, nav, cta }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; cta: { label: React.ReactNode; href: string } }) {`,
   );
   // The five template nav links → Notia's sections, rendered with the first link's exact markup.
   const start = s.indexOf('<a className="framer-1dk65z8 framer-12kasyw" href="./project"');
@@ -105,7 +105,7 @@ function revealize(src, textExpr, expected) {
   const rowEnd = closeOf(s, row);
   const ind = " ".repeat(row - s.lastIndexOf("\n", row) - 1);
   s = s.slice(0, rowEnd) + `\n${ind}{menuOpen && (\n${ind}  <div className="framer-1gkesmg">\n${ind}    {nav.map((n) => (\n${ind}      ${item.replace("<Link key={n.href}", "<Link key={n.href} onClick={onMenu}")}\n${ind}    ))}\n${ind}  </div>\n${ind})}` + s.slice(rowEnd);
-  s = s.replace("export function NotiaShell({ children, footer, nav, cta }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; cta: { label: string; href: string } }) {", "export function NotiaShell({ children, footer, nav, cta, menuOpen = false, onMenu }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; cta: { label: string; href: string }; menuOpen?: boolean; onMenu?: () => void }) {");
+  s = s.replace("export function NotiaShell({ children, footer, nav, cta }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; cta: { label: React.ReactNode; href: string } }) {", "export function NotiaShell({ children, footer, nav, cta, menuOpen = false, onMenu }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; cta: { label: React.ReactNode; href: string }; menuOpen?: boolean; onMenu?: () => void }) {");
   s = swap(s, 'href="./contact"', "href={cta.href}");
   s = swap(s, '{"Hire Team"}', "{cta.label}");
   s = swap(s, 'href="./"', 'href="/"', { all: true });
@@ -134,6 +134,13 @@ function revealize(src, textExpr, expected) {
     if (n !== 2) throw new Error(`logo ${id}: expected 2, found ${n}`);
     s = s.replace(re, `<span className="notia-ticker-text">{c.ticker[${i}] ?? ""}</span>`);
   });
+  // The focus card (with the template's video) is optional: the Dashboard no longer shows it.
+  {
+    const re = /\n          <div className="ssr-variant [^"]*">\n            <div className="framer-amm35g-container"[\s\S]*?\n          <\/div>(?=\n)/g;
+    const n = (s.match(re) || []).length;
+    if (n !== 2) throw new Error(`hero card blocks: expected 2, found ${n}`);
+    s = s.replace(re, (block) => `\n          {c.card && (${block}\n          )}`);
+  }
   write("hero.tsx", s);
 }
 

@@ -6,13 +6,25 @@ import { usePrefs } from "@/components/prefs-provider";
 import { NotiaFooter } from "@/template/notia-footer";
 import { NotiaShell } from "./shell";
 
+/** Labels with a short form for tablet widths, where seven full labels would run under "Start Study". */
+const label = (long: string, short?: string) =>
+  short ? (
+    <>
+      <span className="nl-long">{long}</span>
+      <span className="nl-short" aria-hidden>
+        {short}
+      </span>
+    </>
+  ) : (
+    long
+  );
 const NAV = [
-  { label: "Dashboard", href: "/" },
-  { label: "My Courses", href: "/courses" },
-  { label: "Study Plan", href: "/plan" },
-  { label: "Learning Progress", href: "/progress" },
+  { label: label("Dashboard", "Home"), href: "/" },
+  { label: label("My Courses", "Courses"), href: "/courses" },
+  { label: label("Study Plan", "Plan"), href: "/plan" },
+  { label: label("Learning Progress", "Progress"), href: "/progress" },
   { label: "Grades", href: "/grades" },
-  { label: "Conservatory", href: "/greenhouse" },
+  { label: label("Conservatory", "Plants"), href: "/greenhouse" },
   { label: "Settings", href: "/settings" },
 ];
 
@@ -34,7 +46,7 @@ export function NotiaFrame({ children }: { children: React.ReactNode }) {
   return (
     <NotiaShell
       nav={NAV.map((n) => ({ ...n, active: isActive(path, n.href) }))}
-      cta={{ label: "Start Study", href: "/focus" }}
+      cta={{ label: <span className="nl-cta">Start Study</span>, href: "/focus" }}
       menuOpen={menuOpen}
       onMenu={() => setMenu({ open: !menuOpen, path })}
       footer={<NotiaFooter quiet={prefs.reducedMotion || prefs.focusOverride} />}

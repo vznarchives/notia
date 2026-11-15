@@ -123,3 +123,33 @@ html[data-contrast="high"] :is(.nx, .nx-panel-root) [class*="divide-[var(--borde
 
 /* Giant page word: the template's size, but never wider than the screen (long words scale down). */
 .nx-big .framer-text { font-size: min(var(--framer-font-size, 160px), var(--nx-big-max)) !important; }
+
+/* Navigation at tablet widths (810–1099px): seven full labels would run under "Start Study".
+   Short labels and tighter spacing there; below 950px the "Start Study" button keeps only its icon
+   (the label stays readable to screen readers). The phone menu (below 810px) always shows full labels. */
+.nl-short { display: none; }
+@media (min-width: 810px) and (max-width: 1099.98px) {
+  .nl-long { display: none; }
+  .nl-short { display: inline; }
+  #main .framer-1dk65z8.framer-12kasyw { padding-left: 10px !important; padding-right: 10px !important; }
+  #main .framer-TFhzF { gap: 12px !important; padding-right: 12px !important; }
+}
+@media (min-width: 810px) and (max-width: 949.98px) {
+  #main .framer-yk1t5j:has(.nl-cta) { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; }
+}
+
+/* Dashboard hero: the template sizes it to exactly one screen with the proof line and ticker pinned to
+   the bottom, so on short windows the button ran into them. Let it grow when needed (never shorter
+   than the screen) and keep room for the bottom strip below the content. */
+#main .framer-hmw7d8 { height: auto !important; min-height: 100vh; min-height: 100svh; }
+@media (min-width: 1200px) { #main .framer-hmw7d8 > .framer-1w8qob2 { padding-bottom: 200px !important; min-height: calc(100svh - 24px); } }
+
+/* Hero ticker holds still countdowns (one final exam per course), not a scrolling logo strip:
+   no edge fade or offset, so the first course lines up with the text above and stays readable. */
+#main .framer-15vldg4 { -webkit-mask-image: none !important; mask-image: none !important; }
+#main .framer-15vldg4 > ul { transform: none !important; gap: 28px !important; }
+@media (max-width: 809.98px) {
+  #main .framer-15vldg4 { height: auto !important; }
+  #main .framer-15vldg4 > ul { flex-wrap: wrap !important; height: auto !important; gap: 4px 20px !important; }
+  #main .framer-15vldg4 > ul > li, #main .framer-15vldg4 > ul > li * { height: auto !important; }
+}

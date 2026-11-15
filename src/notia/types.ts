@@ -2,7 +2,8 @@ import type React from "react";
 
 /** Content slots for Notia's pages built on the Spartan template. */
 export interface NotiaNavItem {
-  label: string;
+  /** text, or long/short spans chosen by width (see .nl-long / .nl-short in notia.css) */
+  label: React.ReactNode;
   href: string;
   active?: boolean;
 }
@@ -14,8 +15,8 @@ export interface HeroContent {
   title: string;
   lede: string;
   cta: { label: string; href: string };
-  /** the outlined feature card (template: "Digital Brain") */
-  card: { title: string; meta: string; href: string };
+  /** the outlined feature card with the template's video (template: "Digital Brain"); omitted on the Dashboard */
+  card?: { title: string; meta: string; href: string };
   /** the proof line above the ticker */
   proof: string;
   /** five ticker entries in place of the template's client logos */

@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
+import * as t_ from "@/db/schema";
 import { requireUser } from "@/server/auth";
 import { dashboardData } from "@/server/dashboard";
 import { checkDrive } from "@/server/import/fall2026";
@@ -9,7 +11,6 @@ import { readinessOverview } from "@/server/readiness";
 import { studyStats } from "@/server/stats";
 import { greeting, courseColor } from "@/lib/format";
 import { isoDayInTz } from "@/domain/dates";
-import { BAND_LABEL, type MasteryBand } from "@/domain/mastery";
 import { READINESS_LABEL, type ReadinessStatus } from "@/domain/readiness";
 import { STAGES } from "@/domain/greenhouse";
 import { ImportCard } from "@/components/import-card";
@@ -70,11 +71,19 @@ export default async function Dashboard() {
   const count = Math.min(open.length, 3);
   const planned = open.reduce((s, x) => s + x.durationMin, 0);
   const exam = d.exams[0] ?? null;
-  const band = (focus?.mastery ?? BAND_LABEL["not_enough_evidence" as MasteryBand]) as string;
   const plant = d.plants.find((p) => p.isActive && courses.some((c) => c.id === p.courseId)) ?? null;
   const plantCourse = plant ? courses.find((c) => c.id === plant.courseId) : null;
   const courseIdByCode = new Map(courses.map((c) => [c.code, c.id]));
   const t = overview.totals;
+  const finalRows = await db
+    .select({ courseId: t_.assessments.courseId, dueAt: t_.assessments.dueAt, dateStatus: t_.assessments.dateStatus })
+    .from(t_.assessments)
+    .where(and(eq(t_.assessments.userId, user.id), eq(t_.assessments.kind, "final"), inArray(t_.assessments.courseId, courses.map((c) => c.id))));
+  const finals = courses.map((c) => {
+    const f = finalRows.filter((r) => r.courseId === c.id).sort((a, b) => (a.dueAt?.getTime() ?? Infinity) - (b.dueAt?.getTime() ?? Infinity))[0];
+    const days = f?.dueAt && f.dateStatus !== "tba" ? Math.max(0, Math.ceil((f.dueAt.getTime() - now.getTime()) / 86_400_000)) : null;
+    return { code: c.code, days, has: !!f };
+  }).filter((f) => f.has);
   const established = overview.courses.filter((c) => c.readiness.status !== "not_established");
   const examLine = exam ? `${exam.course} ${exam.title} ${exam.days == null ? "(date to be announced)" : exam.days === 0 ? "is today" : `in ${plural(exam.days, "day")}`}` : null;
 
@@ -85,12 +94,10 @@ export default async function Dashboard() {
           lead: `${greeting(user.displayName)}.`,
           title: focus ? (count === 1 ? "One thing today." : `${COUNT[count]} things today.`) : "Today is clear.",
           lede: "",
-          cta: focus ? { label: "Start Study", href: `/focus?task=${focus.id}` } : { label: "Open Study Plan", href: "/plan" },
-          card: focus
-            ? { title: focus.label, meta: `// ${focus.course ?? "Study"} · ${focus.durationMin} min · ${band}`, href: `/focus?task=${focus.id}` }
-            : { title: "Study Plan", meta: "// Nothing planned today", href: "/plan" },
+          cta: focus ? { label: "Start Study", href: `/focus?task=${focus.id}` } : { label: "Study Plan", href: "/plan" },
           proof: t ? `${t.tested} of ${t.required} required topics tested on your own. ${plural(t.reviewsDue, "review")} due today.` : "",
-          ticker: stats.deadlines.slice(0, 5).map((x) => `${x.course} ${x.days === 0 ? "today" : `${x.days}d`}`),
+          // One minimal countdown per course: its final exam.
+          ticker: finals.map((f) => `${f.code} final ${f.days == null ? "TBA" : f.days === 0 ? "today" : `${f.days}d`}`),
         }}
       />
       <div className="nx">

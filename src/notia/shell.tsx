@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { NotiaNavItem } from "./types";
 
-export function NotiaShell({ children, footer, nav, cta, menuOpen = false, onMenu }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; cta: { label: string; href: string }; menuOpen?: boolean; onMenu?: () => void }) {
+export function NotiaShell({ children, footer, nav, cta, menuOpen = false, onMenu }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; cta: { label: React.ReactNode; href: string }; menuOpen?: boolean; onMenu?: () => void }) {
   return (
     <div className="framer-Z8hVM framer-u3qn7x" data-layout-template="true" style={{"minHeight":"100vh","width":"auto"}}>
       <div className="framer-1g21kgg-container">
