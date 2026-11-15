@@ -8,25 +8,19 @@ import { ACHIEVEMENTS } from "@/server/ledger";
 import { DISCOVERIES } from "@/domain/discoveries";
 import { ALL_SPECIES, STAGE_THRESHOLDS, STAGES, type PlantArt as Art } from "@/domain/greenhouse";
 import { PlantArt } from "@/components/plant-art";
-import { NotiaAccordion } from "@/notia/accordion";
-import { NotiaExperiences } from "@/notia/experiences";
-import { NotiaPricing } from "@/notia/pricing";
-import { NotiaStatement } from "@/notia/statement";
-import type { PricingTier } from "@/notia/types";
+import { courseColor } from "@/lib/format";
+import { NxPage, PageHeader } from "@/notia/page-header";
 import { PlantButton } from "./plant-button";
 
 export const metadata = { title: "Conservatory" };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const epithet = (name: string) => name.replace(/^Anthurium\s+/, "");
 
 /**
- * Conservatory, built from the template's Statement (the collection at a glance), testimonial carousel
- * (one card per growing plant), Pricing (discovered / still to find, behind the switch) and FAQ accordion
- * (every species with its five stages and planting; recent growth; milestones reached).
+ * Conservatory: the plants growing now (one per course), the collection as a grid (plant a discovered
+ * species for any course; every species' five stages one click away), recent growth and milestones.
  */
-export default async function ConservatoryPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
-  const { open } = await searchParams;
+export default async function ConservatoryPage() {
   const user = await requireUser();
   const db = await getDb();
   const [courses, zones, plants, events, achievements, sync] = await Promise.all([
@@ -44,203 +38,137 @@ export default async function ConservatoryPage({ searchParams }: { searchParams:
   const artFor = (slug: string) => ALL_SPECIES.find((s) => s.slug === slug)?.art as Art | undefined;
   const species = (slug: string) => ALL_SPECIES.find((s) => s.slug === slug);
   const found = DISCOVERIES.filter((d) => sync.unlocked.has(d.slug));
-  const missing = DISCOVERIES.filter((d) => !sync.unlocked.has(d.slug));
   const plantedFor = (slug: string) => growing.filter((p) => p.slug === slug).map((p) => codeOf(p.courseId));
-  const totalPoints = growing.reduce((s, p) => s + p.points, 0);
-  const tallest = [...growing].sort((a, b) => b.stage - a.stage || b.points - a.points)[0];
-  const latest = events[0];
   const got = Object.keys(ACHIEVEMENTS).filter((k) => achievements.some((a) => a.key === k)).length;
 
-  const discoveredTier = (d: (typeof DISCOVERIES)[number]): PricingTier => {
-    const where = plantedFor(d.slug);
-    return {
-      name: epithet(d.scientificName),
-      figure: String(where.length),
-      unit: "",
-      caption: where.length === 1 ? "Course growing it" : "Courses growing it",
-      summary: species(d.slug)?.commonName ?? d.scientificName,
-      cta: "Plant",
-      href: `/greenhouse?open=${d.slug}`,
-      points: [d.milestone, where.length ? `Growing for ${where.join(", ")}` : "Not planted yet", "Never wilts or loses a stage", "Five stages, Propagation to Specimen"],
-    };
-  };
-  const missingTier = (d: (typeof DISCOVERIES)[number]): PricingTier => {
-    const [n, goal] = d.progress(sync.counts);
-    return {
-      name: epithet(d.scientificName),
-      figure: `${Math.round((Math.min(n, goal) / goal) * 100)}%`,
-      unit: "",
-      caption: "Of the way there",
-      summary: d.milestone,
-      cta: "See it",
-      href: `/greenhouse?open=${d.slug}`,
-      points: [`${Math.min(n, goal)} of ${goal} so far`, "Unlocks at a learning milestone", "Stays yours for good once found", species(d.slug)?.commonName ?? d.scientificName],
-    };
-  };
-
-  const openIdx = open ? DISCOVERIES.findIndex((d) => d.slug === open) : -1;
-
   return (
-    <>
-      <NotiaStatement
-        c={{
-          statement: growing.length
-            ? `${plural(growing.length, "plant")} growing, ${found.length} of ${DISCOVERIES.length} Anthuriums discovered. They never wilt and never lose a stage.`
-            : "Your plants arrive with your first course. They never wilt and never lose a stage.",
-          intro: "Taking a day off changes nothing here. Growth comes only from academic milestones: a topic tested on your own, a mistake corrected, mastery reached.",
-          big: { value: `${found.length}/${DISCOVERIES.length}`, label: "Anthuriums discovered in your collection." },
-          people: { value: String(growing.length), label: growing.length === 1 ? "plant growing, one per course" : "plants growing, one per course" },
-          small: { value: String(totalPoints), label: "Growth points across your plants." },
-          dial: { title: tallest ? tallest.stageName : "Propagation", label: tallest ? `${tallest.nickname ?? tallest.name} for ${codeOf(tallest.courseId)} is your most grown plant, stage ${tallest.stage + 1} of ${STAGES.length}.` : "Every plant starts as a rooted cutting." },
-          quote: {
-            text: latest ? `${latest.reason.replace(/\.$/, "")}. ${plantName.get(latest.plantId) ?? "A plant"} grew by ${latest.points} point${latest.points === 1 ? "" : "s"}${latest.stageAfter > latest.stageBefore ? ` and reached ${STAGES[latest.stageAfter]}` : ""}.` : "No growth yet. The first comes from a topic tested on your own, or a corrected mistake.",
-            by: "Latest growth",
-            badge: latest ? codeOf(growing.find((p) => p.id === latest.plantId)?.courseId ?? null) : "",
-          },
-          news: `${plural(got, "milestone")} reached · stages at ${STAGE_THRESHOLDS.join(", ")} growth points · nothing here can be bought or lost.`,
-        }}
-      />
-      <NotiaExperiences
-        c={{
-          heading: "Growing",
-          intro: "One plant per course, growing from that course's real progress. Plant any discovered species for a course below.",
-          items: growing.length
-            ? growing.map((p) => {
-                const code = codeOf(p.courseId);
-                const next = p.stage < STAGES.length - 1;
-                return {
-                  quote: next
-                    ? `${p.name} is at the ${p.stageName} stage, ${p.progress.pct}% of the way to ${p.progress.next}: ${p.progress.pointsToNext} more growth points from ${code}.`
-                    : `${p.name} is a full Specimen. It keeps every leaf for good, and ${code}'s progress still counts.`,
-                  name: (p.nickname ?? epithet(p.name)).toUpperCase(),
-                  role: `${p.stageName} · stage ${p.stage + 1} of ${STAGES.length} · ${p.points} points`,
-                  href: `/courses/${p.courseId}`,
-                  avatar: code.slice(0, 2),
-                  badge: code,
-                };
-              })
-            : [{ quote: "Add a course and its plant appears here as a rooted cutting.", name: "CONSERVATORY", role: "Plants arrive with your first course", href: "/courses/new", avatar: "+", badge: "" }],
-          news: "Plants grow from evidence, never from time spent or days in a row.",
-        }}
-      />
-      <NotiaPricing
-        c={{
-          heading: "Anthuriums",
-          intro: "Each species unlocks at a learning milestone and stays yours for good. Plant it for any course and it grows from that course's progress.",
-          switch: { left: "Discovered", right: "Still to find", note: `(${found.length}/${DISCOVERIES.length})`, label: "Show species still to find" },
-          active: found.slice(0, 4).map(discoveredTier),
-          archived: missing.slice(0, 4).map(missingTier),
-          news: `${found.length} discovered · ${missing.length} still to find · every species is listed below with all five stages.`,
-        }}
-      />
-      <NotiaAccordion
-        key={open ?? "none"}
-        c={{
-          eyebrow: "THE COLLECTION",
-          intro: "Every species at every stage. Open a discovered one to plant it for a course; the plant it replaces keeps all its growth.",
-          title: "Every Anthurium, every stage.",
-          cta: { label: "Practice", href: "/practice" },
-          initialOpen: openIdx,
-          rows: [
-            ...DISCOVERIES.map((d) => {
+    <NxPage
+      big="Conservatory"
+      header={
+        <PageHeader
+          big="Conservatory"
+          eyebrow="Conservatory"
+          title="Conservatory"
+          context={`${plural(growing.length, "plant")} growing, one per course · ${found.length} of ${DISCOVERIES.length} Anthuriums discovered. Plants grow only from real learning, never wilt, and never lose a stage.`}
+        />
+      }
+    >
+      <div className="space-y-8">
+        <section aria-labelledby="growing-h">
+          <h2 id="growing-h" className="mb-3 px-1 text-[20px] font-medium tracking-[-0.02em]">
+            Growing now
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {growing.map((p) => {
+              const c = courses.find((x) => x.id === p.courseId);
+              const last = p.stage >= STAGES.length - 1;
+              return (
+                <li key={p.id} className="nx-card flex flex-col p-5">
+                  <div className="grid h-44 place-items-end justify-center rounded-[16px] bg-[rgb(244,244,240)]">
+                    <PlantArt art={p.art} stage={p.stage} id={`grow-${p.id}`} size={150} potColor={courseColor(c?.color).pot} title={`${p.name}, ${p.stageName}`} />
+                  </div>
+                  <p className="mt-4 text-[17px] italic">{p.nickname ?? p.name}</p>
+                  <p className="text-[13px] text-[rgba(26,26,26,0.6)]">
+                    {c?.code} · {p.stageName}, stage {p.stage + 1} of {STAGES.length}
+                  </p>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[rgba(26,26,26,0.1)]" role="img" aria-label={last ? "Fully grown" : `${p.progress.pct}% of the way to ${p.progress.next}`}>
+                    <div className="h-full rounded-full bg-[#1a1a1a]" style={{ width: `${last ? 100 : p.progress.pct}%` }} />
+                  </div>
+                  <p className="mt-1.5 text-[12px] text-[rgba(26,26,26,0.55)]">{last ? `${p.points} growth points · a full Specimen` : `${p.points} growth points · ${p.progress.pointsToNext} more to ${p.progress.next}`}</p>
+                </li>
+              );
+            })}
+            {!growing.length && <li className="nx-card px-6 py-6 text-[15px] text-[rgba(26,26,26,0.7)]">Plants appear here once you have a course.</li>}
+          </ul>
+        </section>
+
+        <section aria-labelledby="collection-h">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 px-1">
+            <h2 id="collection-h" className="text-[20px] font-medium tracking-[-0.02em]">
+              The collection · {found.length} of {DISCOVERIES.length}
+            </h2>
+            <p className="text-[13px] text-[rgba(26,26,26,0.6)]">Each species unlocks at a learning milestone and stays yours for good.</p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {DISCOVERIES.map((d) => {
               const isFound = sync.unlocked.has(d.slug);
-              const s = species(d.slug);
               const art = artFor(d.slug);
               const where = plantedFor(d.slug);
               const [n, goal] = d.progress(sync.counts);
-              return {
-                q: `${d.scientificName} · ${isFound ? (where.length ? `growing for ${where.join(", ")}` : "discovered") : `${Math.min(n, goal)}/${goal} to discover`}`,
-                body: (
-                  <div className="notia-ui-dark space-y-4">
-                    <p className="text-[14px] text-white/70">
-                      {s ? `${s.commonName}. ${s.description} ` : ""}
-                      {isFound ? "Discovered." : `Unlocks when you ${d.milestone.charAt(0).toLowerCase()}${d.milestone.slice(1)}.`}
-                    </p>
+              return (
+                <li key={d.slug} className="nx-card flex flex-col p-4">
+                  <div className={isFound ? "grid h-32 place-items-end justify-center" : "grid h-32 place-items-end justify-center opacity-30 grayscale"}>
+                    {art && <PlantArt art={art} stage={isFound ? 3 : 1} id={`col-${d.slug}`} size={110} potColor="#9c7b62" title={d.scientificName} />}
+                  </div>
+                  <p className="mt-3 text-[15px] italic">{d.scientificName}</p>
+                  <p className="text-[12px] text-[rgba(26,26,26,0.6)]">{species(d.slug)?.commonName}</p>
+                  <p className="mt-2 text-[13px]">{isFound ? (where.length ? `Growing for ${where.join(", ")}` : "Discovered") : `${Math.min(n, goal)} of ${goal}: ${d.milestone.charAt(0).toLowerCase()}${d.milestone.slice(1)}`}</p>
+                  <div className="mt-auto space-y-2 pt-3">
+                    {isFound && <PlantButton slug={d.slug} zones={[...zoneOptions].sort((a, b) => Number(where.includes(a.label)) - Number(where.includes(b.label)))} />}
                     {art && (
-                      <div className={isFound ? "flex gap-3 overflow-x-auto pb-1 text-center md:grid md:grid-cols-5 md:gap-2" : "flex gap-3 overflow-x-auto pb-1 text-center opacity-40 grayscale md:grid md:grid-cols-5 md:gap-2"}>
-                        {STAGES.map((st, i) => (
-                          <figure key={st} className="w-[104px] shrink-0 md:w-auto">
-                            <PlantArt art={art} stage={i} id={`col-${d.slug}-${i}`} size={110} className="mx-auto" potColor="#9c7b62" title={`${d.scientificName}, ${st}`} />
-                            <figcaption className="text-[12px]">{st}</figcaption>
-                            <figcaption className="font-mono text-[10px] text-white/50">{STAGE_THRESHOLDS[i]} pts</figcaption>
-                          </figure>
-                        ))}
-                      </div>
-                    )}
-                    {isFound ? (
-                      <div className="max-w-sm">
-                        <PlantButton slug={d.slug} zones={zoneOptions} />
-                      </div>
-                    ) : (
-                      <p className="font-mono text-[12px] text-white/55">
-                        {Math.min(n, goal)} of {goal} so far
-                      </p>
+                      <details>
+                        <summary className="cursor-pointer list-none text-[12px] text-[rgba(26,26,26,0.6)] underline-offset-2 hover:underline [&::-webkit-details-marker]:hidden">See all five stages</summary>
+                        <div className="mt-2 flex gap-1 overflow-x-auto">
+                          {STAGES.map((st, i) => (
+                            <figure key={st} className="w-14 shrink-0 text-center">
+                              <PlantArt art={art} stage={i} id={`st-${d.slug}-${i}`} size={56} className="mx-auto" potColor="#9c7b62" title={`${d.scientificName}, ${st}`} />
+                              <figcaption className="text-[10px] leading-tight text-[rgba(26,26,26,0.6)]">{st}</figcaption>
+                              <figcaption className="text-[9px] text-[rgba(26,26,26,0.45)]">{STAGE_THRESHOLDS[i]} pts</figcaption>
+                            </figure>
+                          ))}
+                        </div>
+                      </details>
                     )}
                   </div>
-                ),
-              };
-            }),
-            {
-              q: `Recent growth · ${plural(events.length, "event")}`,
-              body: (
-                <div className="notia-ui-dark">
-                  <ul className="divide-y divide-white/10">
-                    {events.map((e) => {
-                      const p = plants.find((x) => x.id === e.plantId);
-                      return (
-                        <li key={e.id} className="flex items-start justify-between gap-4 py-2.5 text-[14px]">
-                          <span>
-                            {e.reason}
-                            <span className="block text-[12px] text-white/55">
-                              {plantName.get(e.plantId)}
-                              {p ? ` · ${codeOf(p.courseId)}` : ""} · {e.createdAt.toLocaleDateString("en-CA", { month: "short", day: "numeric" })}
-                              {e.stageAfter > e.stageBefore ? ` · reached ${STAGES[e.stageAfter]}` : ""}
-                            </span>
-                          </span>
-                          <span className="font-mono text-[13px]">+{e.points}</span>
-                        </li>
-                      );
-                    })}
-                    {!events.length && <li className="py-2 text-[14px] text-white/60">No growth yet. The first comes from a topic tested on your own, or a corrected mistake.</li>}
-                  </ul>
-                </div>
-              ),
-            },
-            {
-              q: `Milestones reached · ${got} of ${Object.keys(ACHIEVEMENTS).length}`,
-              body: (
-                <div className="notia-ui-dark">
-                  <ul className="space-y-2.5">
-                    {Object.entries(ACHIEVEMENTS).map(([k, a]) => {
-                      const has = achievements.some((x) => x.key === k);
-                      return (
-                        <li key={k} className={has ? "text-[14px]" : "text-[14px] text-white/40"}>
-                          <span className="mr-2" aria-hidden>
-                            {has ? "●" : "○"}
-                          </span>
-                          {a.title}
-                          <span className="sr-only">{has ? " (reached)" : " (not yet)"}</span>
-                          <span className="block pl-5 text-[12px] text-white/50">{a.description}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ),
-            },
-          ],
-          more: {
-            heading: "Keep going",
-            intro: "Growth comes from real learning. These are the places it happens.",
-            cta: { label: "Progress", href: "/progress" },
-            items: [
-              { href: "/focus", tag: "Focus", title: "Solve problems on your own", text: "Correct answers without hints are the main source of growth, and unlock new species.", where: "Focus session" },
-              { href: "/archive", tag: "Review", title: "Correct a mistake for real", text: "A new, independent answer resolves a mistake and grows a new leaf.", where: "Mistake journal" },
-              { href: "/progress", tag: "Progress", title: "Get topics tested and secure", text: "Coverage and demonstrated mastery milestones unlock the rarer Anthuriums.", where: "Learning Progress" },
-            ],
-          },
-        }}
-      />
-    </>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <div className="grid items-start gap-3 lg:grid-cols-2">
+          <section aria-labelledby="growth-h" className="nx-card p-5">
+            <h2 id="growth-h" className="text-[18px] font-medium tracking-[-0.02em]">
+              Recent growth
+            </h2>
+            <ul className="mt-2 divide-y divide-[var(--border)]">
+              {events.map((e) => (
+                <li key={e.id} className="flex items-start justify-between gap-4 py-2.5 text-[14px]">
+                  <span>
+                    {e.reason}
+                    <span className="block text-[12px] text-[rgba(26,26,26,0.55)]">
+                      {plantName.get(e.plantId)} · {e.createdAt.toLocaleDateString("en-CA", { month: "short", day: "numeric" })}
+                      {e.stageAfter > e.stageBefore ? ` · reached ${STAGES[e.stageAfter]}` : ""}
+                    </span>
+                  </span>
+                  <span className="font-mono text-[13px]">+{e.points}</span>
+                </li>
+              ))}
+              {!events.length && <li className="py-2 text-[14px] text-[rgba(26,26,26,0.65)]">No growth yet. The first comes from a topic tested on your own, or a corrected mistake.</li>}
+            </ul>
+          </section>
+          <section aria-labelledby="ms-h" className="nx-card p-5">
+            <h2 id="ms-h" className="text-[18px] font-medium tracking-[-0.02em]">
+              Milestones · {got} of {Object.keys(ACHIEVEMENTS).length}
+            </h2>
+            <ul className="mt-2 space-y-2">
+              {Object.entries(ACHIEVEMENTS).map(([k, a]) => {
+                const has = achievements.some((x) => x.key === k);
+                return (
+                  <li key={k} className={has ? "text-[14px]" : "text-[14px] text-[rgba(26,26,26,0.45)]"}>
+                    <span aria-hidden className="mr-2">
+                      {has ? "●" : "○"}
+                    </span>
+                    {a.title}
+                    <span className="sr-only">{has ? " (reached)" : " (not yet)"}</span>
+                    <span className="block pl-5 text-[12px] text-[rgba(26,26,26,0.5)]">{a.description}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </div>
+      </div>
+    </NxPage>
   );
 }
