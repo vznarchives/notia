@@ -122,3 +122,29 @@ export function NxPage({ big, header, children }: { big?: string; header: React.
     </div>
   );
 }
+
+/** Tabs as links (each tab is its own URL, so back/forward and reloads keep the place). */
+export function NxTabs({ tabs, active, label }: { tabs: { key: string; label: string; href: string; count?: number }[]; active: string; label: string }) {
+  return (
+    <nav aria-label={label} className="mb-5 overflow-x-auto">
+      <ul className="flex w-max gap-1 rounded-[14px] bg-white p-1">
+        {tabs.map((t) => {
+          const on = t.key === active;
+          return (
+            <li key={t.key}>
+              <Link
+                href={t.href}
+                scroll={false}
+                aria-current={on ? "page" : undefined}
+                className={cn("block rounded-[10px] px-4 py-2 text-[14px] whitespace-nowrap", on ? "bg-[#1a1a1a] text-white" : "text-[rgba(26,26,26,0.7)] hover:bg-[rgb(244,244,244)] hover:text-[#1a1a1a]")}
+              >
+                {t.label}
+                {t.count != null && <span className={cn("ml-1.5 text-[12px]", on ? "text-white/60" : "text-[rgba(26,26,26,0.45)]")}>{t.count}</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

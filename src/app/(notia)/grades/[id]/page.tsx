@@ -1,16 +1,13 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as t from "@/db/schema";
 import { requireUser } from "@/server/auth";
 import { courseGrades } from "@/server/grades";
-import { StatusBadge } from "@/components/badges";
 import { fmtDateTime, nowMs } from "@/lib/format";
-import { NotiaAccordion } from "@/notia/accordion";
-import { NotiaPricing } from "@/notia/pricing";
-import { NotiaStatement } from "@/notia/statement";
+import { NxGhost, NxPage, PageHeader } from "@/notia/page-header";
 import { neededLong, pathToAText, pct } from "@/notia/grade-text";
-import type { PricingTier } from "@/notia/types";
 import { AssessmentTable, SchemeEditor, TargetControl } from "./grade-editors";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -22,12 +19,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 /**
- * One course's grades, built from the template's Statement (where you stand), Pricing (components, with the
- * scheme switch) and FAQ accordion (target, assessments, scheme editors). All maths comes from the grade engine.
+ * One course's grades. Purpose: record a result and see the updated standing. Order: the four numbers,
+ * anything to check, the assessments table (scores entered inline), then target / path to an A, then the
+ * grading schemes. All maths comes from the grade engine.
  */
-export default async function CourseGradesPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ open?: string }> }) {
+export default async function CourseGradesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { open } = await searchParams;
   const user = await requireUser();
   const db = await getDb();
   let g;
@@ -42,84 +39,60 @@ export default async function CourseGradesPage({ params, searchParams }: { param
   const unverified = [...model.resultBy.values()].filter((r) => !r.verified);
   const categories = [...new Set(model.components.map((x) => x.categoryKey))];
   const schemes = g.schemeSummaries;
-  // "Assignments (best 5 of 6)" → title "Assignments", detail "best 5 of 6" (the tier title has room for one line)
-  const split = (name: string) => {
-    const m = /^(.*?)\s*\((.+)\)\s*$/.exec(name);
-    return m ? { head: m[1], detail: m[2] } : { head: name, detail: null };
-  };
-
+  const gradedCount = [...model.resultBy.values()].filter((r) => r.status === "graded").length;
   const warnings = [
-    unverified.length > 0 && `${unverified.length} imported score${unverified.length === 1 ? "" : "s"} waiting for your confirmation`,
+    unverified.length > 0 && `${unverified.length} imported score${unverified.length === 1 ? "" : "s"} waiting for your confirmation (marked in the table)`,
     analysis.unrecordedPastDue > 0 && `${analysis.unrecordedPastDue} past item${analysis.unrecordedPastDue === 1 ? "" : "s"} with no score recorded (not counted as zero)`,
     g.pastDueMissing.length > 0 && `past due with nothing entered: ${g.pastDueMissing.join(", ")}`,
     c.letterScaleStatus !== "confirmed" && `letter cut-offs unverified (${c.letterScaleSource ?? "not provided"})`,
   ].filter(Boolean) as string[];
+  const headline = analysis.headline;
 
-  // Component tiers for one scheme (heaviest first, up to four cards).
-  const tiersFor = (s: (typeof schemes)[number]): PricingTier[] =>
-    [...s.components]
-      .filter((x) => x.weight > 0)
-      .sort((a, b) => b.weight - a.weight)
-      .slice(0, 4)
-      .map((x) => {
-        const def = model.components.find((m) => m.schemeId === s.id && m.categoryKey === x.categoryKey);
-        const earned = (x.weight * x.securedPct) / 100;
-        const n = split(x.name);
-        return {
-          name: n.head,
-          figure: earned.toFixed(1),
-          unit: "",
-          caption: `of ${x.weight} points earned`,
-          summary: `${n.detail ? `${n.detail} · ` : ""}${x.gradedCount} of ${x.slots} graded${x.toDatePct != null ? ` · average ${pct(x.toDatePct)}` : ""}${x.isBonus ? " · bonus" : ""}`,
-          cta: "Enter",
-          href: `/grades/${c.id}?open=assessments`,
-          points: [
-            `Weight ${x.weight}%`,
-            def?.dropLowest ? `Lowest ${def.dropLowest} dropped` : "No scores dropped",
-            x.minRequiredPct != null ? `At least ${x.minRequiredPct}% needed to pass` : "No minimum to pass",
-            x.remainingFraction > 0 ? `${(x.weight * x.remainingFraction).toFixed(1)} points still open` : "Fully graded",
-          ],
-        };
-      });
-
-  const rows = [
-    {
-      key: "target",
-      q: "Your target and the path to an A",
-      body: (
-        <div className="notia-ui-dark space-y-3">
-          <TargetControl courseId={c.id} target={g.target} scale={scale} />
-          <p>{neededLong(g.needed, g.target)}</p>
-          {analysis.requirements.map((r) => (
-            <p key={r.categoryKey} className="rounded-lg bg-muted px-3 py-2">
-              Requirement: at least {r.minPct}% on {r.name} to pass.{" "}
-              {r.state === "met" ? "Met." : r.state === "failed" ? "Not met." : r.needed?.kind === "needed" ? `Still open: you need at least ${r.needed.pct}% on it.` : "Pending."}
-            </p>
+  return (
+    <NxPage
+      header={
+        <PageHeader
+          eyebrow={`Grades · ${c.code}`}
+          title={`${c.code} grades`}
+          context={analysis.gradedToDate == null ? `Nothing graded yet. Your target is ${g.target}%, and everything is still open to earn.` : `${pct(analysis.gradedToDate)} on what's been graded so far, ${pct(analysis.secured)} already secured toward your ${g.target}% target.`}
+          actions={<NxGhost href={`/courses/${c.id}`}>Open {c.code}</NxGhost>}
+        />
+      }
+    >
+      <div className="space-y-6">
+        <section aria-label="Where you stand" className="nx-card grid grid-cols-2 gap-px overflow-hidden bg-[var(--border)] md:grid-cols-4">
+          {[
+            { k: "Graded so far", v: pct(analysis.gradedToDate), n: g.letters.gradedToDate ? `about ${g.letters.gradedToDate}, on marked work only` : "average of what's been marked" },
+            { k: "Secured", v: pct(analysis.secured), n: "locked in even if the rest scored 0" },
+            { k: "Forecast", v: analysis.projected == null ? "Not yet" : pct(analysis.projected), n: analysis.projected == null ? "not enough graded work yet" : `${g.letters.projected ? `about ${g.letters.projected} · ` : ""}a forecast, not a promise` },
+            { k: `Needed for ${g.target}%`, v: g.needed.kind === "needed" ? `${g.needed.pct}%` : g.needed.kind === "secured" ? "Secured" : "Out of reach", n: g.needed.kind === "needed" ? "average on everything left" : g.needed.kind === "secured" ? "even 0% on the rest keeps it" : `best possible ${pct(g.needed.best)}` },
+          ].map((x) => (
+            <div key={x.k} className="bg-white px-5 py-4">
+              <p className="nx-mono text-[11px] text-[rgba(26,26,26,0.5)]">{x.k}</p>
+              <p className="mt-1 text-[28px] font-medium tracking-[-0.03em]">{x.v}</p>
+              <p className="text-[12px] text-[rgba(26,26,26,0.55)]">{x.n}</p>
+            </div>
           ))}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl bg-muted p-3">
-              <p className="mono-label text-white/55">{"// Is it mathematically possible?"}</p>
-              <p className="mt-1">{pathToAText(g.pathToA, g.aMin)}</p>
-            </div>
-            <div className="rounded-xl bg-muted p-3">
-              <p className="mono-label text-white/55">{"// What does your evidence say?"}</p>
-              <p className="mt-1">{g.readiness.label}.</p>
-              {g.readiness.topics > 0 && (
-                <p className="mt-1 text-[12px] text-white/60">
-                  Of {g.readiness.topics} upcoming exam topics: {g.readiness.secureOrProficient} proficient or secure, {g.readiness.developing} developing, {g.readiness.noEvidence} with no evidence yet.
-                </p>
-              )}
-            </div>
+        </section>
+
+        {warnings.length > 0 && (
+          <section aria-label="Things to check" className="rounded-[16px] border border-[rgba(26,26,26,0.15)] bg-white px-5 py-3 text-[14px]">
+            <p className="font-medium">Worth checking</p>
+            <ul className="mt-1 space-y-0.5 text-[rgba(26,26,26,0.7)]">
+              {warnings.map((w) => (
+                <li key={w}>· {w.charAt(0).toUpperCase() + w.slice(1)}.</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section id="assessments" aria-labelledby="assessments-h" className="scroll-mt-28">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 px-1">
+            <h2 id="assessments-h" className="text-[20px] font-medium tracking-[-0.02em]">
+              Assessments · {gradedCount} of {model.assessments.length} graded
+            </h2>
+            <p className="text-[13px] text-[rgba(26,26,26,0.6)]">Type a score in its row and save; the numbers above update.</p>
           </div>
-          <p className="text-[12px] text-white/55">Two separate questions. Notia never promises a grade.</p>
-        </div>
-      ),
-    },
-    {
-      key: "assessments",
-      q: `Assessments and results · ${[...model.resultBy.values()].filter((r) => r.status === "graded").length} of ${model.assessments.length} graded`,
-      body: (
-        <div className="notia-ui-dark">
           <AssessmentTable
             courseId={c.id}
             categories={categories}
@@ -139,131 +112,78 @@ export default async function CourseGradesPage({ params, searchParams }: { param
               };
             })}
           />
-        </div>
-      ),
-    },
-    ...schemes.map((s) => ({
-      key: `scheme-${s.id}`,
-      q: `Grading scheme · ${s.name}${s.eligibility === "ineligible" ? " (not eligible)" : ""}`,
-      body: (
-        <div className="notia-ui-dark">
-          <SchemeEditor
-            courseId={c.id}
-            scheme={{
-              id: s.id,
-              name: s.name,
-              eligibility: s.eligibility,
-              eligibilityNote: s.eligibilityNote,
-              weightWarning: s.weightWarning,
-              secured: s.secured,
-              projected: s.projected,
-              needed: s.needed,
-              sourceRef: model.schemes.find((x) => x.id === s.id)?.sourceRef ?? null,
-            }}
-            components={model.components
-              .filter((x) => x.schemeId === s.id)
-              .map((x) => {
-                const a = s.components.find((y) => y.categoryKey === x.categoryKey);
-                return {
-                  id: x.id,
-                  categoryKey: x.categoryKey,
-                  name: x.name,
-                  weight: x.weight,
-                  expectedCount: x.expectedCount,
-                  dropLowest: x.dropLowest,
-                  isBonus: x.isBonus,
-                  minRequiredPct: x.minRequiredPct,
-                  sourceRef: x.sourceRef,
-                  toDatePct: a?.toDatePct ?? null,
-                  graded: a?.gradedCount ?? 0,
-                  slots: a?.slots ?? 0,
-                };
-              })}
-            target={g.target}
-          />
-        </div>
-      ),
-    })),
-    ...(warnings.length
-      ? [
-          {
-            key: "check",
-            q: `Things to check · ${warnings.length}`,
-            body: (
-              <ul className="notia-ui-dark space-y-1.5">
-                {warnings.map((w) => (
-                  <li key={w}>· {w.charAt(0).toUpperCase() + w.slice(1)}.</li>
-                ))}
-                {c.letterScaleStatus !== "confirmed" && (
-                  <li className="pt-1">
-                    <StatusBadge status="unverified" />
-                  </li>
-                )}
-              </ul>
-            ),
-          },
-        ]
-      : []),
-  ];
-  const openIdx = Math.max(-1, rows.findIndex((r) => r.key === open));
+        </section>
 
-  const headline = analysis.headline;
-  return (
-    <>
-      <NotiaStatement
-        c={{
-          statement:
-            analysis.gradedToDate == null
-              ? `Nothing graded yet in ${c.code}. Your target is ${g.target}%, and everything is still open to earn.`
-              : `${c.code}: ${pct(analysis.gradedToDate)} on what's been graded so far, and ${pct(analysis.secured)} already secured toward your ${g.target}% target.`,
-          intro: "Best-of schemes are applied the way the outline says: your final grade is the higher of the eligible options.",
-          big: { value: pct(analysis.gradedToDate), label: g.letters.gradedToDate ? `Graded so far, about ${g.letters.gradedToDate} on graded work only.` : "Graded so far: the average of what's been marked." },
-          people: { value: pct(analysis.secured, 1), label: `secured of a ${g.target}% target` },
-          small: { value: pct(analysis.remainingWeight, 0), label: "of the course still open to earn." },
-          dial: {
-            title: "Forecast",
-            label: analysis.projected == null ? "Not enough graded work for a forecast yet." : `${pct(analysis.projected)}${g.letters.projected ? ` (about ${g.letters.projected})` : ""}. ${headline?.projectionBasis ?? ""} A forecast, not a promise.`,
-          },
-          quote: { text: pathToAText(g.pathToA, g.aMin), by: "Path to an A · mathematical possibility only", badge: c.code },
-          news: warnings.length ? `To check: ${warnings.join(" · ")}.` : `Maximum possible ${pct(analysis.maxPossible)} · nothing waiting for confirmation.`,
-        }}
-      />
-      {schemes.length > 0 && (
-        <NotiaPricing
-          c={{
-            heading: "Breakdown",
-            intro: `Points earned per component${headline ? ` under ${headline.name}` : ""}. ${schemes.length > 1 ? `Switch to compare ${schemes.map((s) => s.name).join(" and ")}.` : "This course has one grading scheme."}`,
-            switch:
-              schemes.length > 1
-                ? { left: split(schemes[0].name).head, right: split(schemes[1].name).head, note: headline ? `(best now: ${split(headline.name).head})` : "", label: `Show ${schemes[1].name}`, startRight: headline?.schemeId === schemes[1].id }
-                : { left: split(schemes[0].name).head, right: "Only scheme", note: "", label: "Only one grading scheme" },
-            active: tiersFor(schemes[0]),
-            archived: schemes.length > 1 ? tiersFor(schemes[1]) : tiersFor(schemes[0]),
-            news: headline?.weightWarning ?? `Remaining weight ${pct(analysis.remainingWeight)} · maximum possible ${pct(analysis.maxPossible)}.`,
-          }}
-        />
-      )}
-      <NotiaAccordion
-        key={open ?? "none"}
-        c={{
-          eyebrow: "GRADES",
-          intro: "Enter grades as they come back. Imported scores stay marked until you confirm them.",
-          title: `Everything in ${c.code}, editable.`,
-          cta: { label: "Course", href: `/courses/${c.id}` },
-          initialOpen: openIdx,
-          rows: rows.map(({ q, body }) => ({ q, body })),
-          more: {
-            heading: "Keep going",
-            intro: `Grades are one half of the picture. The other half is what you can do on your own in ${c.code}.`,
-            cta: { label: "All grades", href: "/grades" },
-            items: [
-              { href: `/courses/${c.id}`, tag: "Course", title: `${c.code} syllabus and exam roadmap`, text: "Coverage, confidence and mastery for every topic, and a week-by-week plan to the next exam.", where: c.code },
-              { href: "/practice", tag: "Practice", title: "Practice exams stay separate", text: "Mock exams and past papers show your trend without ever touching these numbers.", where: "Practice exams" },
-              { href: "/progress", tag: "Progress", title: "Readiness comes from evidence", text: "The path to an A checks the maths; Learning Progress shows what you can already do on your own.", where: "Learning Progress" },
-            ],
-          },
-        }}
-      />
-    </>
+        <section aria-labelledby="target-h" className="nx-card space-y-3 px-5 py-5 md:px-6">
+          <h2 id="target-h" className="text-[20px] font-medium tracking-[-0.02em]">
+            Target and the path to an A
+          </h2>
+          <TargetControl courseId={c.id} target={g.target} scale={scale} />
+          <p className="text-[15px]">{neededLong(g.needed, g.target)}</p>
+          {analysis.requirements.map((r) => (
+            <p key={r.categoryKey} className="rounded-[10px] bg-[rgb(246,246,246)] px-3 py-2 text-[14px]">
+              Requirement: at least {r.minPct}% on {r.name} to pass.{" "}
+              {r.state === "met" ? "Met." : r.state === "failed" ? "Not met." : r.needed?.kind === "needed" ? `Still open: you need at least ${r.needed.pct}% on it.` : "Pending."}
+            </p>
+          ))}
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="rounded-[12px] bg-[rgb(246,246,246)] p-3">
+              <p className="nx-mono text-[11px] text-[rgba(26,26,26,0.5)]">Is it mathematically possible?</p>
+              <p className="mt-1 text-[14px]">{pathToAText(g.pathToA, g.aMin)}</p>
+            </div>
+            <div className="rounded-[12px] bg-[rgb(246,246,246)] p-3">
+              <p className="nx-mono text-[11px] text-[rgba(26,26,26,0.5)]">What does your evidence say?</p>
+              <p className="mt-1 text-[14px]">{g.readiness.label}.</p>
+              {g.readiness.topics > 0 && (
+                <p className="mt-1 text-[12px] text-[rgba(26,26,26,0.6)]">
+                  Of {g.readiness.topics} upcoming exam topics: {g.readiness.secureOrProficient} proficient or secure, {g.readiness.developing} developing, {g.readiness.noEvidence} with no evidence yet.
+                </p>
+              )}
+            </div>
+          </div>
+          <p className="text-[12px] text-[rgba(26,26,26,0.55)]">Two separate questions. Notia never promises a grade.</p>
+        </section>
+
+        {schemes.length > 0 && (
+          <section aria-labelledby="schemes-h" className="space-y-2">
+            <h2 id="schemes-h" className="px-1 text-[20px] font-medium tracking-[-0.02em]">
+              Grading scheme{schemes.length > 1 ? "s" : ""}
+            </h2>
+            {schemes.length > 1 && headline && <p className="px-1 text-[13px] text-[rgba(26,26,26,0.6)]">Your final grade is the higher of the eligible options. Best right now: {headline.name}.</p>}
+            {schemes.map((s) => (
+              <details key={s.id} className="nx-card">
+                <summary className="cursor-pointer list-none px-5 py-4 hover:bg-[rgb(250,250,250)] md:px-6 [&::-webkit-details-marker]:hidden">
+                  <span className="text-[16px] font-medium">{s.name}</span>
+                  <span className="ml-2 text-[13px] text-[rgba(26,26,26,0.6)]">
+                    {s.components.filter((x) => x.weight > 0).map((x) => `${x.name} ${x.weight}%`).join(" · ")}
+                    {s.eligibility === "ineligible" ? " · not eligible" : ""}
+                  </span>
+                </summary>
+                <div className="border-t border-[var(--border)] px-5 py-4 md:px-6">
+                  <SchemeEditor
+                    courseId={c.id}
+                    scheme={{ id: s.id, name: s.name, eligibility: s.eligibility, eligibilityNote: s.eligibilityNote, weightWarning: s.weightWarning, secured: s.secured, projected: s.projected, needed: s.needed, sourceRef: model.schemes.find((x) => x.id === s.id)?.sourceRef ?? null }}
+                    components={model.components
+                      .filter((x) => x.schemeId === s.id)
+                      .map((x) => {
+                        const a = s.components.find((y) => y.categoryKey === x.categoryKey);
+                        return { id: x.id, categoryKey: x.categoryKey, name: x.name, weight: x.weight, expectedCount: x.expectedCount, dropLowest: x.dropLowest, isBonus: x.isBonus, minRequiredPct: x.minRequiredPct, sourceRef: x.sourceRef, toDatePct: a?.toDatePct ?? null, graded: a?.gradedCount ?? 0, slots: a?.slots ?? 0 };
+                      })}
+                    target={g.target}
+                  />
+                </div>
+              </details>
+            ))}
+          </section>
+        )}
+        <p className="px-1 text-[13px] text-[rgba(26,26,26,0.55)]">
+          Practice exams never count here; they live in{" "}
+          <Link href="/practice" className="underline underline-offset-2">
+            Practice exams
+          </Link>
+          .
+        </p>
+      </div>
+    </NxPage>
   );
 }

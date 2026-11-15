@@ -295,8 +295,8 @@ export function AssessmentTable({ courseId, rows, categories }: { courseId: stri
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-[24px] bg-card">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead className="text-left text-xs text-muted-foreground">
+        <table className="w-full text-sm md:min-w-[720px] max-md:block">
+          <thead className="text-left text-xs text-muted-foreground max-md:hidden">
             <tr>
               <th className="px-4 py-3 font-normal">Assessment</th>
               <th className="px-4 py-3 font-normal">Due</th>
@@ -304,7 +304,7 @@ export function AssessmentTable({ courseId, rows, categories }: { courseId: stri
               <th className="px-4 py-3 font-normal">Record</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-md:block">
             {rows.map((r) => (
               <AssessmentRow key={r.id} r={r} act={act} pending={pending} />
             ))}
@@ -359,8 +359,8 @@ function AssessmentRow({ r, act, pending }: { r: Row; act: (fn: () => Promise<R>
   const [due, setDue] = useState(r.dueIso);
   const res = r.result;
   return (
-    <tr className="border-t border-border align-top">
-      <td className="w-64 px-4 py-3">
+    <tr className="border-t border-border align-top max-md:block max-md:py-2">
+      <td className="w-64 px-4 py-3 max-md:block max-md:w-auto max-md:py-1">
         <div className="font-medium">{r.title}</div>
         <div className="text-[11px] text-muted-foreground">
           {r.categoryKey} · {r.kind}
@@ -371,7 +371,7 @@ function AssessmentRow({ r, act, pending }: { r: Row; act: (fn: () => Promise<R>
           </div>
         )}
       </td>
-      <td className="w-32 px-4 py-3 text-xs">
+      <td className="w-32 px-4 py-3 text-xs max-md:block max-md:w-auto max-md:py-1">
         {editDate ? (
           <form
             className="flex flex-col gap-1"
@@ -397,7 +397,7 @@ function AssessmentRow({ r, act, pending }: { r: Row; act: (fn: () => Promise<R>
           </button>
         )}
       </td>
-      <td className="px-4 py-3">
+      <td className="px-4 py-3 max-md:block max-md:py-1">
         {res?.status === "graded" && res.score != null ? (
           <span className="tabular">
             {res.score} / {res.maxPoints} <span className="text-muted-foreground">({pct((res.score / res.maxPoints) * 100)})</span>
@@ -431,7 +431,7 @@ function AssessmentRow({ r, act, pending }: { r: Row; act: (fn: () => Promise<R>
           </div>
         )}
       </td>
-      <td className="px-4 py-3">
+      <td className="px-4 py-3 max-md:block max-md:py-1">
         <form
           className="flex flex-wrap items-center gap-1"
           onSubmit={(e) => {

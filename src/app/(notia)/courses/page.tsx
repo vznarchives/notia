@@ -1,117 +1,122 @@
+import Link from "next/link";
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as t from "@/db/schema";
 import { requireUser } from "@/server/auth";
 import { courseGrades } from "@/server/grades";
-import { bandRank } from "@/domain/mastery";
-import { NotiaFaq } from "@/notia/faq";
-import { NotiaPricing } from "@/notia/pricing";
-import type { PricingTier } from "@/notia/types";
+import { NxButton, NxPage, NxTabs, PageHeader } from "@/notia/page-header";
+import { pct } from "@/notia/grade-text";
+import { nowMs } from "@/lib/format";
 
 export const metadata = { title: "My Courses" };
 
 const date = (d: Date) => d.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "America/Montreal" });
 
-/** My Courses, built from the template's Pricing (courses) and FAQ + Insights (help) sections. */
-export default async function CoursesPage() {
+/** My Courses: one list of courses (Active / Archived tabs). Purpose: find a course and open it. */
+export default async function CoursesPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const { view } = await searchParams;
   const user = await requireUser();
   const db = await getDb();
   const [active, archived] = await Promise.all([
     db.select().from(t.courses).where(and(eq(t.courses.userId, user.id), isNull(t.courses.archivedAt))).orderBy(asc(t.courses.code)),
     db.select().from(t.courses).where(and(eq(t.courses.userId, user.id), isNotNull(t.courses.archivedAt))).orderBy(asc(t.courses.code)),
   ]);
-  const all = [...active, ...archived];
-  const ids = all.map((c) => c.id);
-  const topics = ids.length ? await db.select().from(t.syllabusTopics).where(and(inArray(t.syllabusTopics.courseId, ids), eq(t.syllabusTopics.level, "topic"))) : [];
-  const leafIds = topics.map((x) => x.id);
-  const [coverage, mastery] = leafIds.length
-    ? await Promise.all([db.select().from(t.topicCoverage).where(inArray(t.topicCoverage.topicId, leafIds)), db.select().from(t.topicMastery).where(inArray(t.topicMastery.topicId, leafIds))])
-    : [[], []];
+  const showArchived = view === "archived";
+  const list = showArchived ? archived : active;
+  const ids = list.map((c) => c.id);
+  const topics = ids.length ? await db.select({ id: t.syllabusTopics.id, courseId: t.syllabusTopics.courseId }).from(t.syllabusTopics).where(and(inArray(t.syllabusTopics.courseId, ids), eq(t.syllabusTopics.level, "topic"))) : [];
+  const coverage = topics.length ? await db.select().from(t.topicCoverage).where(inArray(t.topicCoverage.topicId, topics.map((x) => x.id))) : [];
   const covBy = new Map(coverage.map((v) => [v.topicId, v.state]));
-  const bandBy = new Map(mastery.map((m) => [m.topicId, m.band]));
-  const now = new Date();
-
-  const tier = async (c: (typeof all)[number]): Promise<PricingTier> => {
-    const mine = topics.filter((x) => x.courseId === c.id);
-    const covered = mine.filter((x) => ["independently_tested", "completed"].includes(covBy.get(x.id) ?? "")).length;
-    const assessed = mine.filter((x) => (bandBy.get(x.id) ?? "not_enough_evidence") !== "not_enough_evidence").length;
-    const strong = mine.filter((x) => bandRank(bandBy.get(x.id) ?? "") >= bandRank("proficient")).length;
-    const g = await courseGrades(db, user.id, c.id);
-    const next = g.model.assessments.find((a) => a.dueAt && a.dueAt.getTime() >= now.getTime() && !g.model.resultBy.has(a.id));
-    return {
-      name: c.code,
-      figure: `${covered}/${mine.length}`,
-      unit: "",
-      caption: c.archivedAt ? `Topics covered · archived ${date(c.archivedAt)}` : "Topics covered so far",
-      summary: [c.title, c.instructor, c.semester].filter(Boolean).join(" · "),
-      cta: c.archivedAt ? "Restore" : "Open",
-      href: `/courses/${c.id}`,
-      points: [
-        g.analysis.gradedToDate == null ? "No grades recorded yet" : `Graded to date ${g.analysis.gradedToDate.toFixed(1)}%`,
-        g.target ? `Target ${g.target}%` : "No target set yet",
-        assessed ? `${strong} of ${mine.length} topics proficient or secure` : "Mastery not assessed yet",
-        next?.dueAt ? `Next: ${next.title}, ${date(next.dueAt)}` : "Nothing due soon",
-      ],
-    };
-  };
-
-  const addCard: PricingTier = {
-    name: "New course",
-    figure: "+",
-    unit: "",
-    caption: "Add by hand",
-    summary: "Add a course with its syllabus, assessments and grading scheme.",
-    cta: "Add course",
-    href: "/courses/new",
-    points: ["Code, title and instructor", "Syllabus topics, chapter by chapter", "Assessments and their weights", "A target grade and roadmap"],
-  };
-
-  const activeTiers = await Promise.all(active.slice(0, 4).map(tier));
-  const archivedTiers = await Promise.all(archived.slice(0, 4).map(tier));
-  const shown = activeTiers.length < 4 ? [...activeTiers, addCard] : activeTiers;
-  const hidden = active.length - Math.min(active.length, 4);
+  const now = nowMs();
+  const rows = await Promise.all(
+    list.map(async (c) => {
+      const mine = topics.filter((x) => x.courseId === c.id);
+      const started = mine.filter((x) => (covBy.get(x.id) ?? "not_started") !== "not_started").length;
+      const tested = mine.filter((x) => ["independently_tested", "completed"].includes(covBy.get(x.id) ?? "")).length;
+      const g = await courseGrades(db, user.id, c.id);
+      const next = g.model.assessments.filter((a) => a.dueAt && a.dueAt.getTime() >= now && !g.model.resultBy.has(a.id)).sort((a, b) => a.dueAt!.getTime() - b.dueAt!.getTime())[0];
+      return { c, total: mine.length, started, tested, graded: g.analysis.gradedToDate, target: g.target, next };
+    }),
+  );
 
   return (
-    <>
-      <NotiaPricing
-        c={{
-          heading: "Courses",
-          intro: active.length
-            ? `${active.length === 1 ? "One course" : `${active.length} courses`} this term${hidden ? ` (showing 4; ${hidden} more on Learning Progress)` : ""}. Coverage is what you've studied; mastery is what you've shown on your own.`
-            : "No courses yet. Add one, or import Fall 2026 from the Dashboard.",
-          switch: { left: "Active", right: "Archived", note: `(${archived.length})`, label: "Show archived courses" },
-          active: shown,
-          archived: archivedTiers,
-          news: `${active.length} active · ${archived.length} archived · ${topics.length} topics tracked across your courses.`,
-        }}
+    <NxPage
+      big="Courses"
+      header={
+        <PageHeader
+          big="Courses"
+          eyebrow="My Courses"
+          title="My Courses"
+          context={showArchived ? `${archived.length} archived course${archived.length === 1 ? "" : "s"}. Their records and plants are kept.` : active.length ? `${active.length} active course${active.length === 1 ? "" : "s"}. Open one for its syllabus, assessments and exam roadmap.` : "No courses yet. Add one, or import Fall 2026 from the Dashboard."}
+          actions={<NxButton href="/courses/new">Add a course</NxButton>}
+        />
+      }
+    >
+      <NxTabs
+        label="Which courses"
+        active={showArchived ? "archived" : "active"}
+        tabs={[
+          { key: "active", label: "Active", href: "/courses", count: active.length },
+          { key: "archived", label: "Archived", href: "/courses?view=archived", count: archived.length },
+        ]}
       />
-      <NotiaFaq
-        c={{
-          eyebrow: "COURSE HELP",
-          intro: "How courses, coverage, mastery and archiving work in Notia.",
-          title: "Everything you need to know about your courses.",
-          cta: { label: "Add a course", href: "/courses/new" },
-          faq: [
-            { q: "How do I add a course?", a: "Use “Add a course” in the list above. Enter its code and title, then add the syllabus, assessments and grading scheme on the course page. Fall 2026 courses can also be imported from the Dashboard." },
-            { q: "What's the difference between coverage and mastery?", a: "Coverage tracks what you've studied. Mastery only rises from problems you solve on your own, over time. A covered topic can still read “Not assessed”." },
-            { q: "Why does a course say “Not assessed”?", a: "Mastery needs at least three logged attempts on a topic. Until then Notia doesn't guess." },
-            { q: "How is a course grade calculated?", a: "From the grades you enter or confirm, weighted by the course's grading scheme, with dropped lowest scores and best-of rules applied. Practice exams never count." },
-            { q: "What does archiving a course do?", a: "Archiving hides a course from planning and the Dashboard but keeps its syllabus, grades and plant. Switch to “Archived” above to find it, then restore it from its course page." },
-            { q: "Can I delete a course?", a: "Yes, from Course details on the course page. Deleting removes its syllabus, grades and plant for good, so archiving is usually the better choice." },
-            { q: "Where do syllabus topics come from?", a: "Imported topics show their source. You can add, edit, reorder or remove any chapter, lesson or topic on the course page." },
-          ],
-          more: {
-            heading: "Keep going",
-            intro: "Your courses feed everything else: your progress, your practice, and the mistakes worth revisiting.",
-            cta: { label: "Progress", href: "/progress" },
-            items: [
-              { href: "/progress", tag: "Progress", title: "Learning Progress: coverage, confidence and mastery", text: "Every topic of every course, with what you've studied, how sure you feel and what you've shown.", where: "Learning Progress" },
-              { href: "/practice", tag: "Practice", title: "Practice exams, kept apart from your grades", text: "Log past papers and mock exams to see your trend without touching official grades.", where: "Practice exams" },
-              { href: "/archive", tag: "Review", title: "The mistake journal", text: "Mistakes come back on a spaced schedule until you solve a new one on your own.", where: "Mistake journal" },
-            ],
-          },
-        }}
-      />
-    </>
+      {rows.length ? (
+        <div className="nx-card overflow-hidden">
+          <div className="hidden grid-cols-[1.6fr_1fr_1fr_1.3fr_auto] gap-4 border-b border-[var(--border)] px-6 py-2.5 md:grid">
+            {["Course", "Topics", "Graded so far", "Next deadline", ""].map((h) => (
+              <span key={h} className="nx-mono text-[11px] text-[rgba(26,26,26,0.5)]">
+                {h}
+              </span>
+            ))}
+          </div>
+          <ul>
+            {rows.map(({ c, total, started, tested, graded, target, next }) => (
+              <li key={c.id} className="grid gap-x-4 gap-y-2 border-b border-[var(--border)] px-5 py-4 last:border-b-0 md:grid-cols-[1.6fr_1fr_1fr_1.3fr_auto] md:items-center md:px-6">
+                <div className="min-w-0">
+                  <Link href={`/courses/${c.id}`} className="text-[17px] font-medium tracking-[-0.02em] hover:underline">
+                    {c.code}
+                  </Link>
+                  <p className="truncate text-[14px] text-[rgba(26,26,26,0.65)]">{c.title}</p>
+                  <p className="truncate text-[12px] text-[rgba(26,26,26,0.5)]">{[c.instructor, c.semester, c.archivedAt && `archived ${date(c.archivedAt)}`].filter(Boolean).join(" · ")}</p>
+                </div>
+                <p className="text-[14px]">
+                  <span className="text-[rgba(26,26,26,0.55)] md:hidden">Topics: </span>
+                  {started} of {total} started
+                  <span className="block text-[12px] text-[rgba(26,26,26,0.5)]">{tested} tested on your own</span>
+                </p>
+                <p className="text-[14px]">
+                  <span className="text-[rgba(26,26,26,0.55)] md:hidden">Graded so far: </span>
+                  {graded == null ? <span className="text-[rgba(26,26,26,0.6)]">Nothing graded yet</span> : pct(graded)}
+                  <span className="block text-[12px] text-[rgba(26,26,26,0.5)]">target {target}%</span>
+                </p>
+                <p className="text-[14px]">
+                  <span className="text-[rgba(26,26,26,0.55)] md:hidden">Next: </span>
+                  {next?.dueAt ? (
+                    <>
+                      {next.title}
+                      <span className="block text-[12px] text-[rgba(26,26,26,0.5)]">{date(next.dueAt)}</span>
+                    </>
+                  ) : (
+                    <span className="text-[rgba(26,26,26,0.6)]">Nothing due soon</span>
+                  )}
+                </p>
+                <div className="flex gap-2">
+                  <Link href={`/courses/${c.id}`} className="inline-flex h-9 items-center rounded-[10px] bg-[#1a1a1a] px-3.5 text-[13px] text-white hover:opacity-90">
+                    {c.archivedAt ? "Open to restore" : "Open"}
+                  </Link>
+                  <Link href={`/grades/${c.id}`} className="inline-flex h-9 items-center rounded-[10px] border border-[var(--border)] bg-white px-3.5 text-[13px] hover:bg-[rgb(246,246,246)]">
+                    Grades
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div className="nx-card px-6 py-8 text-[15px] text-[rgba(26,26,26,0.7)]">
+          {showArchived ? "Nothing archived. Archive a finished course from its Details tab; its records and plant are kept." : "No active courses yet. Add one to start planning."}
+        </div>
+      )}
+    </NxPage>
   );
 }
