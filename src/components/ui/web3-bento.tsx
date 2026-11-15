@@ -198,7 +198,7 @@ export function BentoFrame({ surface = "light", backdrop, className, children }:
       : { background: "var(--background)" };
   return (
     <SurfaceCtx.Provider value={surface}>
-      <div className={cx("rounded-[30px] p-3 text-[color:var(--foreground)] sm:p-4", className)} style={{ ...vars, ...bg } as React.CSSProperties} data-surface={surface}>
+      <div className={cx("rounded-[24px] p-2 text-[color:var(--foreground)] sm:rounded-[30px] sm:p-4", className)} style={{ ...vars, ...bg } as React.CSSProperties} data-surface={surface}>
         {children}
       </div>
     </SurfaceCtx.Provider>
@@ -227,7 +227,7 @@ export function Tile({
   const surface = useSurface();
   return (
     <section
-      className={cx("relative flex min-w-0 flex-col overflow-hidden rounded-[26px] border border-border bg-card p-5 text-card-foreground", surface === "glass" && GLASS, className)}
+      className={cx("relative flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-border bg-card p-4 text-card-foreground sm:rounded-[26px] sm:p-5", surface === "glass" && GLASS, className)}
       style={style}
     >
       {(title || action) && (

@@ -121,7 +121,7 @@ export default async function Dashboard() {
                           <span>
                             {planned} of your {user.dailyStudyMinutes} minutes planned. Moving a task never costs you anything.
                           </span>
-                          <Link href="/plan" className="font-medium text-[#1a1a1a] underline-offset-2 hover:underline">
+                          <Link href="/plan" className="font-medium text-[#1a1a1a] underline-offset-2 hover:underline max-md:-my-2 max-md:py-2">
                             Open Study Plan
                           </Link>
                         </div>
@@ -194,7 +194,7 @@ export default async function Dashboard() {
                     title: "Study statistics",
                     summary: overview.proof[0] ?? "Not enough evidence yet: focus time, attempts and grades appear as you log them",
                     body: (
-                      <div className="space-y-3 p-3 md:p-4">
+                      <div className="space-y-3 p-1.5 md:p-4">
                         {overview.proof.length > 1 && (
                           <ul className="space-y-1.5 px-2 pt-1 text-[14px]">
                             {overview.proof.slice(1).map((p) => (

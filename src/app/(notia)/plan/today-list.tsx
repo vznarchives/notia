@@ -64,7 +64,7 @@ export function TodayList({ tasks, today, courses, group = false, hideAdd = fals
                     {t.course && !group && <span className="tag-pill">{t.course}</span>}
                     <span>{KIND[t.kind] ?? t.kind}</span>
                     {t.topic && t.topicId && (
-                      <TopicButton topicId={t.topicId} label={`Topic details: ${t.topic}`} className="underline decoration-[rgba(26,26,26,0.3)] underline-offset-2 hover:text-[#1a1a1a] hover:decoration-[#1a1a1a]">
+                      <TopicButton topicId={t.topicId} label={`Topic details: ${t.topic}`} className="underline decoration-[rgba(26,26,26,0.3)] underline-offset-2 hover:text-[#1a1a1a] hover:decoration-[#1a1a1a] max-md:-my-2 max-md:py-2">
                         · {t.label.includes(t.topic) ? "Topic details" : t.topic}
                       </TopicButton>
                     )}

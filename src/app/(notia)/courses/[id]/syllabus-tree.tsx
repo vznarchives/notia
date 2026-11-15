@@ -170,9 +170,9 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf, headless = fa
               {m && m.attempts > 0 && <span className="text-muted-foreground">{m.attempts} attempts</span>}
               <span className="flex items-center gap-1">
                 <ConfidenceDots rating={props.confidence[node.id]} />
-                <span className="ml-1 flex gap-0.5" role="group" aria-label="Rate confidence">
+                <span className="ml-1 flex gap-0.5 max-md:gap-1.5" role="group" aria-label="Rate confidence">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} onClick={() => act(() => rateConfidenceAction(node.id, n), `Confidence saved: ${CONFIDENCE_LABEL[n]}`)} className="h-5 w-5 rounded-full border border-border text-[10px] hover:bg-mauve-soft" title={`${n}: ${CONFIDENCE_LABEL[n]}`} aria-label={`Confidence ${n} of 5: ${CONFIDENCE_LABEL[n]}`}>
+                    <button key={n} onClick={() => act(() => rateConfidenceAction(node.id, n), `Confidence saved: ${CONFIDENCE_LABEL[n]}`)} className="h-5 w-5 rounded-full border border-border max-md:h-9 max-md:w-9 text-[10px] hover:bg-mauve-soft" title={`${n}: ${CONFIDENCE_LABEL[n]}`} aria-label={`Confidence ${n} of 5: ${CONFIDENCE_LABEL[n]}`}>
                       {n}
                     </button>
                   ))}
@@ -212,7 +212,7 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf, headless = fa
 
         <div className="flex items-center gap-0.5">
           {isTopic && (
-            <Link href={`/focus?topic=${node.id}`} className="rounded-md p-1.5 text-forest hover:bg-muted" title="Start a focus session on this topic" aria-label="Focus on this topic">
+            <Link href={`/focus?topic=${node.id}`} className="rounded-md p-1.5 text-forest hover:bg-muted max-md:p-2.5" title="Start a focus session on this topic" aria-label="Focus on this topic">
               <Play className="h-4 w-4" />
             </Link>
           )}
@@ -251,7 +251,7 @@ function NodeMenu({ node, act, onEdit, topics, labelOf }: { node: Node; act: Act
   const isTopic = node.level === "topic" || node.level === "subtopic";
   return (
     <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted" aria-label="Edit options">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted max-md:p-2.5" aria-label="Edit options">
         {open ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
       </button>
       {open && (

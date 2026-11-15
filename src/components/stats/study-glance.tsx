@@ -40,7 +40,7 @@ export function StudyGlance({ g }: { g: Glance }) {
     <BentoFrame surface={surface} backdrop={BACKDROP}>
       <style>{`@keyframes orbit-pop { 0% { transform: scaleY(0) } 100% { transform: scaleY(1) } }`}</style>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
-        <p className={cx("text-[13px] font-medium", surface === "glass" && "rounded-full bg-white/55 px-3 py-1 backdrop-blur-md")}>Your study at a glance · from logged work only</p>
+        <p className={cx("text-[13px] font-medium", surface === "glass" && "rounded-full bg-white/55 px-3 py-1 backdrop-blur-md")}>Your study at a glance<span className="max-sm:hidden"> · from logged work only</span></p>
         <div className={cx("flex items-center gap-2 text-[12px]", surface === "glass" && "rounded-full bg-white/55 py-0.5 pl-3 pr-0.5 backdrop-blur-md")}>
           <span className="text-muted-foreground">Background</span>
           <Pills label="Background" value={LABEL[surface]} options={["Glass", "Light", "Dark"]} onChange={(v) => set({ dashBento: SURFACES[v] })} />

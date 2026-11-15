@@ -113,14 +113,19 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         </div>
         <ul>
           {visible.map(({ x, course: c, m, band, conf, due, cov, attention }) => (
-            <li key={x.id} className="grid grid-cols-2 gap-x-3 gap-y-1.5 border-b border-[var(--border)] px-5 py-3 last:border-b-0 md:px-6 lg:grid-cols-[2fr_1fr_1fr_1.1fr_0.8fr_0.8fr_auto] lg:items-center">
-              <div className="col-span-2 min-w-0 lg:col-span-1">
-                <p className="text-[15px]">
+            <li key={x.id} className="grid grid-cols-1 items-start gap-x-3 gap-y-2 border-b border-[var(--border)] px-4 py-3 last:border-b-0 md:px-6 lg:grid-cols-[2fr_1fr_1fr_1.1fr_0.8fr_0.8fr_auto] lg:items-center">
+              <div className="min-w-0">
+                <p className="text-[15px] [overflow-wrap:anywhere]">
                   <span className="mr-1.5 font-mono text-[12px] text-[rgba(26,26,26,0.5)]">{c.code}</span>
                   {x.code && <span className="mr-1 text-[rgba(26,26,26,0.55)]">{x.code}</span>}
                   {x.title}
                 </p>
                 {attention.length > 0 && <p className="text-[12px] text-[rgba(26,26,26,0.6)]">{attention.join(" · ")}</p>}
+                {/* phones: the three records on one line instead of five labelled fields */}
+                <p className="mt-0.5 text-[13px] text-[rgba(26,26,26,0.62)] lg:hidden">
+                  {COVERAGE_LABEL[cov]} · {conf ? `confidence ${conf}` : "not rated"} · {BAND_LABEL[band]}
+                  {due && due <= today ? " · review due" : ""}
+                </p>
               </div>
               <Cell label="Coverage">{COVERAGE_LABEL[cov]}</Cell>
               <Cell label="Confidence">{conf ? `${conf} · ${CONFIDENCE_LABEL[conf]}` : <span className="text-[rgba(26,26,26,0.5)]">Not rated</span>}</Cell>
@@ -130,7 +135,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
               </Cell>
               <Cell label="Last assessed">{fmt(m?.lastEvidenceAt ?? null)}</Cell>
               <Cell label="Next review">{due ? (due <= today ? "Due now" : due) : "—"}</Cell>
-              <div className="col-span-2 flex gap-2 lg:col-span-1">
+              <div className="flex gap-2">
                 <Link href={`/focus?topic=${x.id}`} className="inline-flex h-8 items-center rounded-[9px] bg-[#1a1a1a] px-3 text-[13px] text-white hover:opacity-90">
                   Start
                 </Link>
@@ -170,7 +175,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
 
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <p className="text-[14px]">
+    <p className="text-[14px] max-lg:hidden">
       <span className="block text-[11px] text-[rgba(26,26,26,0.5)] lg:hidden">{label}</span>
       {children}
     </p>

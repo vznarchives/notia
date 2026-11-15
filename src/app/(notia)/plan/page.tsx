@@ -59,7 +59,7 @@ export default async function PlanPage() {
               <span>
                 {planned} of your {goal} minutes planned
               </span>
-              <Link href="/settings#profile" className="underline-offset-2 hover:text-[#1a1a1a] hover:underline">
+              <Link href="/settings#profile" className="underline-offset-2 hover:text-[#1a1a1a] hover:underline max-md:-my-2 max-md:py-2">
                 Change daily time
               </Link>
             </div>

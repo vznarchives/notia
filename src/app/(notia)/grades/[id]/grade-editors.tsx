@@ -439,14 +439,14 @@ function AssessmentRow({ r, act, pending }: { r: Row; act: (fn: () => Promise<R>
             act(() => saveResultAction(r.id, { score: Number(score), maxPoints: Number(max), status: "graded" }), "Grade saved");
           }}
         >
-          <input aria-label={`${r.title} score`} className="h-7 w-16 rounded-md border border-input bg-background px-1.5" type="number" step="0.01" min={0} value={score} onChange={(e) => setScore(e.target.value)} placeholder="Score" />
+          <input aria-label={`${r.title} score`} className="h-7 w-16 rounded-md max-md:h-10 max-md:w-20 max-md:text-[16px] border border-input bg-background px-1.5" type="number" step="0.01" min={0} value={score} onChange={(e) => setScore(e.target.value)} placeholder="Score" />
           <span className="text-muted-foreground">/</span>
-          <input aria-label={`${r.title} out of`} className="h-7 w-16 rounded-md border border-input bg-background px-1.5" type="number" step="0.01" min={0.01} value={max} onChange={(e) => setMax(e.target.value)} />
-          <Button size="xs" type="submit" disabled={pending || score === ""}>
+          <input aria-label={`${r.title} out of`} className="h-7 w-16 rounded-md max-md:h-10 max-md:w-20 max-md:text-[16px] border border-input bg-background px-1.5" type="number" step="0.01" min={0.01} value={max} onChange={(e) => setMax(e.target.value)} />
+          <Button size="xs" type="submit" disabled={pending || score === ""} className="max-md:h-10 max-md:px-4 max-md:text-[14px]">
             Save
           </Button>
         </form>
-        <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
+        <div className="mt-1 flex flex-wrap gap-1 text-[11px] max-md:gap-x-3 max-md:text-[13px] max-md:[&>button]:py-2">
           <button className="text-muted-foreground hover:underline" onClick={() => act(() => saveResultAction(r.id, { score: null, maxPoints: Number(max), status: "missed_zero" }), "Marked as missed (0)")}>
             Missed (0)
           </button>

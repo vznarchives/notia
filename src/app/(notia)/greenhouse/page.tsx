@@ -112,8 +112,8 @@ export default async function ConservatoryPage() {
                           {STAGES.map((st, i) => (
                             <figure key={st} className="w-14 shrink-0 text-center">
                               <PlantArt art={art} stage={i} id={`st-${d.slug}-${i}`} size={56} className="mx-auto" potColor="#9c7b62" title={`${d.scientificName}, ${st}`} />
-                              <figcaption className="text-[10px] leading-tight text-[rgba(26,26,26,0.6)]">{st}</figcaption>
-                              <figcaption className="text-[9px] text-[rgba(26,26,26,0.45)]">{STAGE_THRESHOLDS[i]} pts</figcaption>
+                              <figcaption className="text-[11px] leading-tight text-[rgba(26,26,26,0.65)]">{st}</figcaption>
+                              <figcaption className="text-[10px] text-[rgba(26,26,26,0.55)]">{STAGE_THRESHOLDS[i]} pts</figcaption>
                             </figure>
                           ))}
                         </div>

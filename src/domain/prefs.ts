@@ -55,7 +55,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   focusOverride: false,
   dashMinimal: false,
   dashCollapsed: [],
-  dashBento: "glass",
+  dashBento: "light",
 };
 
 const clamp = (n: unknown, lo: number, hi: number, d: number) => (typeof n === "number" && Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d);
