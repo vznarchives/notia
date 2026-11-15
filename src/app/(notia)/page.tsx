@@ -4,6 +4,7 @@ import { requireUser } from "@/server/auth";
 import { dashboardData } from "@/server/dashboard";
 import { checkDrive } from "@/server/import/fall2026";
 import { todayTasks } from "@/server/plan-view";
+import { studyGlance } from "@/server/glance";
 import { readinessOverview } from "@/server/readiness";
 import { studyStats } from "@/server/stats";
 import { greeting, courseColor } from "@/lib/format";
@@ -13,6 +14,7 @@ import { READINESS_LABEL, type ReadinessStatus } from "@/domain/readiness";
 import { STAGES } from "@/domain/greenhouse";
 import { ImportCard } from "@/components/import-card";
 import { PlantArt } from "@/components/plant-art";
+import { StudyGlance } from "@/components/stats/study-glance";
 import { NotiaHero } from "@/notia/hero";
 import { NxButton, NxPage, PageHeader } from "@/notia/page-header";
 import { cn } from "@/lib/utils";
@@ -62,7 +64,7 @@ export default async function Dashboard() {
   }
 
   const today = isoDayInTz(now, user.timezone);
-  const [{ items, courses }, overview, stats] = await Promise.all([todayTasks(db, user.id, now), readinessOverview(db, user.id, now), studyStats(db, user.id, now)]);
+  const [{ items, courses }, overview, stats, glance] = await Promise.all([todayTasks(db, user.id, now), readinessOverview(db, user.id, now), studyStats(db, user.id, now), studyGlance(db, user.id, now)]);
   const open = items.filter((x) => x.status === "planned");
   const focus = open[0] ?? null;
   const count = Math.min(open.length, 3);
@@ -181,25 +183,22 @@ export default async function Dashboard() {
                     ),
                   },
                   {
-                    key: "proof",
-                    title: "Proof of progress",
-                    summary: overview.proof[0] ?? "Not enough evidence yet",
+                    key: "stats",
+                    title: "Study statistics",
+                    summary: overview.proof[0] ?? "Not enough evidence yet: focus time, attempts and grades appear as you log them",
                     body: (
-                      <div className="px-5 py-4 md:px-6">
-                        {overview.proof.length ? (
-                          <ul className="space-y-2 text-[15px]">
-                            {overview.proof.map((p) => (
+                      <div className="space-y-3 p-3 md:p-4">
+                        {overview.proof.length > 1 && (
+                          <ul className="space-y-1.5 px-2 pt-1 text-[14px]">
+                            {overview.proof.slice(1).map((p) => (
                               <li key={p} className="flex gap-2.5">
                                 <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1a1a1a]" />
                                 {p}
                               </li>
                             ))}
                           </ul>
-                        ) : (
-                          <p className="text-[15px] text-[rgba(26,26,26,0.7)]">
-                            Not enough evidence yet. Progress shows up here once you log problems in a focus session, take a practice exam or resolve a mistake. Nothing is estimated.
-                          </p>
                         )}
+                        <StudyGlance g={glance} />
                       </div>
                     ),
                   },

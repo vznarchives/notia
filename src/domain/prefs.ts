@@ -30,6 +30,8 @@ export interface UiPrefs {
   dashMinimal: boolean;
   /** dashboard sections Nadia has collapsed (section keys) */
   dashCollapsed: string[];
+  /** background of the study bento: liquid glass or a solid colour */
+  dashBento: "glass" | "light" | "dark";
 }
 
 export const DEFAULT_PREFS: UiPrefs = {
@@ -53,6 +55,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   focusOverride: false,
   dashMinimal: false,
   dashCollapsed: [],
+  dashBento: "glass",
 };
 
 const clamp = (n: unknown, lo: number, hi: number, d: number) => (typeof n === "number" && Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d);
@@ -84,6 +87,7 @@ export function normalizePrefs(raw: unknown): UiPrefs {
     highContrast: bool(r.highContrast, d.highContrast),
     focusOverride: bool(r.focusOverride, d.focusOverride),
     dashMinimal: bool(r.dashMinimal, d.dashMinimal),
+    dashBento: oneOf(r.dashBento, ["glass", "light", "dark"] as const, d.dashBento),
     dashCollapsed: Array.isArray(r.dashCollapsed) ? r.dashCollapsed.filter((x): x is string => typeof x === "string" && x.length < 40).slice(0, 20) : d.dashCollapsed,
   };
 }
