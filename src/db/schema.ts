@@ -51,6 +51,8 @@ export const profiles = pgTable("profiles", {
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   /** Display mode + sensory settings (see src/domain/prefs.ts). Presentation only — never academic data. */
   uiPrefs: jsonb("ui_prefs").$type<Record<string, unknown>>().notNull().default({}),
+  /** The day today's study plan was generated (once per day; done tasks are not refilled the same day). */
+  planGeneratedOn: date("plan_generated_on"),
   createdAt: createdAt(),
 });
 

@@ -240,6 +240,29 @@ describe("planner + grades services", () => {
     expect(plan2.map((p) => p.id).sort()).toEqual(plan1.map((p) => p.id).sort());
   });
 
+  it("marking a task done does not refill the day; tomorrow is planned fresh", async () => {
+    const day = new Date("2026-11-20T15:00:00Z");
+    const before = await buildTodayPlan(db, userId, day);
+    const open = before.filter((x) => x.status === "planned");
+    expect(open.length).toBeGreaterThan(0);
+    // Done, then reload the plan twice the same day: nothing new is added.
+    await db.update(t.studyTasks).set({ status: "done" }).where(eq(t.studyTasks.id, open[0].id));
+    const after = await buildTodayPlan(db, userId, new Date("2026-11-20T16:00:00Z"));
+    const again = await buildTodayPlan(db, userId, new Date("2026-11-20T17:00:00Z"));
+    expect(after.map((x) => x.id).sort()).toEqual(before.map((x) => x.id).sort());
+    expect(again.map((x) => x.id).sort()).toEqual(before.map((x) => x.id).sort());
+    // Undo restores exactly the original day, with no overflow pushed to tomorrow.
+    await db.update(t.studyTasks).set({ status: "planned" }).where(eq(t.studyTasks.id, open[0].id));
+    const undone = await buildTodayPlan(db, userId, new Date("2026-11-20T18:00:00Z"));
+    expect(undone.filter((x) => x.status === "planned").map((x) => x.id).sort()).toEqual(open.map((x) => x.id).sort());
+    // The next day gets a fresh plan.
+    const [p] = await db.select().from(t.profiles).where(eq(t.profiles.id, userId));
+    expect(p.planGeneratedOn).toBe("2026-11-20");
+    await buildTodayPlan(db, userId, new Date("2026-11-21T15:00:00Z"));
+    const [p2] = await db.select().from(t.profiles).where(eq(t.profiles.id, userId));
+    expect(p2.planGeneratedOn).toBe("2026-11-21");
+  });
+
   it("missed tasks roll forward without penalty", async () => {
     const plan = await buildTodayPlan(db, userId, new Date("2026-11-13T15:00:00Z"));
     const next = await buildTodayPlan(db, userId, new Date("2026-11-15T15:00:00Z"));

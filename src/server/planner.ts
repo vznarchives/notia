@@ -117,12 +117,15 @@ export async function buildTodayPlan(db: Db, userId: string, now = new Date()) {
     await db.update(t.studyTasks).set({ plannedFor: tomorrow, rescheduledCount: m.rescheduledCount + 1 }).where(eq(t.studyTasks.id, m.id));
   }
 
-  // 2. Generate once per day
+  // 2. Generate once per day. The marker is set even when nothing was added (a day already full of
+  //    carried-over work), so marking a task done or setting it aside never refills the freed time
+  //    the same day: that time is planned again tomorrow. "Re-plan today" is the explicit way to refill.
   const todays = await db.select().from(t.studyTasks).where(and(eq(t.studyTasks.userId, userId), eq(t.studyTasks.plannedFor, today)));
-  const generatedToday = todays.some((x) => x.source === "planner" && x.originalDate === today);
+  const generatedToday = profile?.planGeneratedOn === today || todays.some((x) => x.source === "planner" && x.originalDate === today);
   if (!generatedToday) {
     await generateInto(db, userId, today, dailyMinutes, todays);
   }
+  if (profile && profile.planGeneratedOn !== today) await db.update(t.profiles).set({ planGeneratedOn: today }).where(eq(t.profiles.id, userId));
 
   // 3. Safeguard: one planned task per deadline. Later planner-made copies go; pinned and own tasks always stay.
   const deadlines = await db
@@ -160,10 +163,7 @@ async function generateInto(db: Db, userId: string, today: string, dailyMinutes:
     alreadyPlannedAssessmentIds: [...open, ...ahead].filter((x) => x.kind === "deadline").map((x) => x.assessmentId).filter((x): x is string => !!x),
     alreadyPlannedMinutes: open.filter((x) => x.status === "planned").reduce((a, x) => a + x.durationMin, 0),
   });
-  if (!plan.length) {
-    // Leave a marker so we don't regenerate on every page load.
-    return;
-  }
+  if (!plan.length) return; // the once-per-day marker lives on the profile (see buildTodayPlan)
   await db.insert(t.studyTasks).values(
     plan.map((p) => ({
       userId,
@@ -190,6 +190,7 @@ export async function regenerateToday(db: Db, userId: string, now = new Date()) 
     .where(and(eq(t.studyTasks.userId, userId), eq(t.studyTasks.plannedFor, today), eq(t.studyTasks.source, "planner"), eq(t.studyTasks.status, "planned"), eq(t.studyTasks.pinned, false)));
   const remaining = await db.select().from(t.studyTasks).where(and(eq(t.studyTasks.userId, userId), eq(t.studyTasks.plannedFor, today)));
   await generateInto(db, userId, today, profile?.dailyStudyMinutes ?? 120, remaining);
+  await db.update(t.profiles).set({ planGeneratedOn: today }).where(eq(t.profiles.id, userId));
   return listTasksFor(db, userId, today);
 }
 
