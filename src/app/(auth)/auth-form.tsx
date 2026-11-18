@@ -34,14 +34,29 @@ export function AuthForm({ mode, supabase }: { mode: "login" | "signup"; supabas
                 <Input id="displayName" name="displayName" defaultValue="Nadia" autoComplete="given-name" className="h-11 rounded-xl" />
               </div>
             )}
-            <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" required autoComplete="email" className="h-11 rounded-xl" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" required minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"} className="h-11 rounded-xl" />
-            </div>
+            {mode === "signup" ? (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="email">Email</Label>
+                  <Input id="email" name="email" type="email" required autoComplete="email" className="h-11 rounded-xl" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="password">Password</Label>
+                  <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" className="h-11 rounded-xl" />
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="passcode">Passcode</Label>
+                  <Input id="passcode" name="passcode" type="password" required maxLength={256} autoComplete="current-password" autoCapitalize="none" spellCheck={false} className="h-11 rounded-xl" />
+                </div>
+                <label htmlFor="rememberDevice" className="flex cursor-pointer items-center gap-2.5 py-1 text-sm text-foreground/80">
+                  <input id="rememberDevice" name="rememberDevice" type="checkbox" className="h-4 w-4 rounded border-input accent-primary" />
+                  Remember on this device
+                </label>
+              </>
+            )}
             {state?.error && (
               <p role="alert" className="rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">
                 {state.error}
@@ -50,18 +65,14 @@ export function AuthForm({ mode, supabase }: { mode: "login" | "signup"; supabas
             <Button type="submit" className="h-12 w-full rounded-2xl text-[15px]" disabled={pending}>
               {pending ? "One moment…" : mode === "login" ? "Sign in" : "Create account"}
             </Button>
-            <p className="text-center text-sm font-light text-muted-foreground">
-              {mode === "login" ? (
-                <>
-                  New here? <Link className="text-foreground underline underline-offset-4" href="/signup">Create an account</Link>
-                </>
-              ) : (
-                <>
+            {mode === "signup" && (
+              <>
+                <p className="text-center text-sm font-light text-muted-foreground">
                   Already have one? <Link className="text-foreground underline underline-offset-4" href="/login">Sign in</Link>
-                </>
-              )}
-            </p>
-            <p className="mono-label text-center text-muted-foreground">{supabase ? "Signed in with Supabase Auth" : "Local account, stored only on this computer"}</p>
+                </p>
+                <p className="mono-label text-center text-muted-foreground">{supabase ? "Signed in with Supabase Auth" : "Local account, stored only on this computer"}</p>
+              </>
+            )}
           </form>
         </div>
       </div>

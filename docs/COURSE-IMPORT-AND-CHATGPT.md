@@ -48,3 +48,10 @@ A repeated eventId with identical content returns the previous result; a differe
 ## Existing local academic data
 
 This feature does **not** transfer `.data/pglite` or existing local sign-in credentials. Establish the student's Supabase Auth account first, export an inventory/backup of her local rows, map its old profile ID to the new auth user ID, migrate owned academic tables transactionally, and compare row counts and sample records before switching usage. Never migrate the bundled development/test account or local password hashes. The original local database must remain intact until migration is verified.
+
+
+## Passcode-only sign-in
+
+The sign-in form contains only a passcode and an unchecked “Remember on this device” box. It uses the selected student's existing account password as the passcode, with the account email resolved server-side from `NOTIA_STUDENT_EMAIL`. No email address, service key, or shared passcode is bundled into the frontend. Set `NOTIA_STUDENT_EMAIL` to an **existing** local/Supabase account; this change does not create an account or change its password. Public signup is disabled when that account is configured. Never use a service-role key as a passcode.
+
+With Remember off, auth cookies are browser-session cookies (and local signed tokens expire after 12 hours). With Remember on, auth cookies persist for 30 days and the preference is honored during Supabase token refresh. Browser session-restore behavior can retain session cookies; signing out always clears authentication. The passcode itself is never stored in a cookie. Failed attempts are subject to the database-backed 30-attempt hourly login budget, in addition to Supabase's own protection. Hosted sign-in requires migration 0006 for that budget table.

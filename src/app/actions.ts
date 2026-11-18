@@ -10,7 +10,7 @@ import type { ResultStatus } from "@/domain/grades";
 import type { CoverageState } from "@/domain/mastery";
 import { normalizePrefs, PREFS_COOKIE } from "@/domain/prefs";
 import type { CareResource } from "@/domain/rewards";
-import { requireUser, signIn, signOut, signUp } from "@/server/auth";
+import { requireUser, signInWithPasscode, signOut, signUp } from "@/server/auth";
 import * as grades from "@/server/grades";
 import * as gh from "@/server/greenhouse";
 import * as journal from "@/server/journal";
@@ -53,7 +53,7 @@ export async function signUpAction(_: unknown, f: FormData): Promise<{ error?: s
 
 export async function signInAction(_: unknown, f: FormData): Promise<{ error?: string }> {
   try {
-    await signIn({ email: str(f, "email"), password: String(f.get("password") ?? "") });
+    await signInWithPasscode({ passcode: String(f.get("passcode") ?? ""), remember: f.get("rememberDevice") === "on" });
   } catch (e) {
     return { error: (e as Error).message };
   }

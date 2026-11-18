@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as t from "@/db/schema";
+import { authCookieOptions, REMEMBER_COOKIE, REMEMBER_SECONDS, SESSION_SECONDS } from "@/domain/session";
+import { rateBudget } from "@/server/connect/oauth";
 
 /**
  * Auth has two modes:
@@ -18,7 +20,7 @@ import * as t from "@/db/schema";
 export const supabaseAuthEnabled = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 const COOKIE = "notia_session";
-const MAX_AGE = 60 * 60 * 24 * 30;
+
 
 function secret(): string {
   if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET;
@@ -37,8 +39,8 @@ function sign(payload: string) {
   return crypto.createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
-function makeToken(userId: string) {
-  const payload = `${userId}.${Math.floor(Date.now() / 1000) + MAX_AGE}`;
+function makeToken(userId: string, remember: boolean) {
+  const payload = `${userId}.${Math.floor(Date.now() / 1000) + (remember ? REMEMBER_SECONDS : SESSION_SECONDS)}`;
   return `${payload}.${sign(payload)}`;
 }
 
@@ -49,7 +51,7 @@ function readToken(token: string | undefined): string | null {
   const [uid, exp, sig] = parts;
   const expected = sign(`${uid}.${exp}`);
   if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
-  if (Number(exp) < Date.now() / 1000) return null;
+  if (!Number.isFinite(Number(exp)) || Number(exp) < Date.now() / 1000) return null;
   return uid;
 }
 
@@ -66,15 +68,16 @@ function verifyPassword(pw: string, stored: string) {
   return hash.length === expected.length && crypto.timingSafeEqual(hash, expected);
 }
 
-export async function supabaseServer() {
+export async function supabaseServer(rememberOverride?: boolean) {
   const { createServerClient } = await import("@supabase/ssr");
   const store = await cookies();
+  const remember = rememberOverride ?? store.get(REMEMBER_COOKIE)?.value === "1";
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {
         try {
-          for (const c of list) store.set(c.name, c.value, c.options);
+          for (const c of list) store.set(c.name, c.value, authCookieOptions(c.options, remember));
         } catch {
           /* called from a Server Component — the proxy refreshes cookies */
         }
@@ -109,6 +112,7 @@ export async function requireUser() {
 }
 
 export async function signUp(input: { email: string; password: string; displayName: string }) {
+  if (process.env.NOTIA_STUDENT_EMAIL) throw new Error("Account creation is managed by the owner.");
   const email = input.email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Enter a valid email");
   if (input.password.length < 8) throw new Error("Use at least 8 characters for the password");
@@ -131,10 +135,10 @@ export async function signUp(input: { email: string; password: string; displayNa
   await setSessionCookie(userId);
 }
 
-export async function signIn(input: { email: string; password: string }) {
+export async function signIn(input: { email: string; password: string; remember?: boolean }) {
   const email = input.email.trim().toLowerCase();
   if (supabaseAuthEnabled()) {
-    const sb = await supabaseServer();
+    const sb = await supabaseServer(input.remember ?? false);
     const { error } = await sb.auth.signInWithPassword({ email, password: input.password });
     if (error) throw new Error(error.message);
     return;
@@ -142,10 +146,26 @@ export async function signIn(input: { email: string; password: string }) {
   const db = await getDb();
   const [cred] = await db.select().from(t.localAuthCredentials).where(eq(t.localAuthCredentials.email, email));
   if (!cred || !verifyPassword(input.password, cred.passwordHash)) throw new Error("Email or password doesn't match");
-  await setSessionCookie(cred.userId);
+  await setSessionCookie(cred.userId, input.remember ?? false);
+}
+
+/** The account email stays server-side; the form submits only its passcode and preference. */
+export async function signInWithPasscode(input: { passcode: string; remember: boolean }) {
+  const email = process.env.NOTIA_STUDENT_EMAIL?.trim().toLowerCase();
+  if (!email) throw new Error("Passcode sign-in has not been configured yet.");
+  if (!input.passcode || input.passcode.length > 256) throw new Error("Enter your passcode.");
+  const db = await getDb();
+  await rateBudget(db, "passcode-login", 30);
+  try {
+    await signIn({ email, password: input.passcode, remember: input.remember });
+  } catch {
+    throw new Error("That passcode didn't match. Please try again.");
+  }
+  (await cookies()).set(REMEMBER_COOKIE, input.remember ? "1" : "0", authCookieOptions({}, input.remember));
 }
 
 export async function signOut() {
+  (await cookies()).delete(REMEMBER_COOKIE);
   if (supabaseAuthEnabled()) {
     const sb = await supabaseServer();
     await sb.auth.signOut();
@@ -154,12 +174,12 @@ export async function signOut() {
   (await cookies()).delete(COOKIE);
 }
 
-async function setSessionCookie(userId: string) {
-  (await cookies()).set(COOKIE, makeToken(userId), {
+async function setSessionCookie(userId: string, remember = false) {
+  (await cookies()).set(COOKIE, makeToken(userId, remember), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: MAX_AGE,
+    ...(remember ? { maxAge: REMEMBER_SECONDS } : {}),
   });
 }
