@@ -710,3 +710,31 @@ export const quickNotes = pgTable("quick_notes", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   createdAt: createdAt(),
 });
+
+/** Private course imports and explicit external learning updates. */
+export const courseImports = pgTable("course_imports", {
+  id: id(), userId: userId(), draft: jsonb("draft").notNull(),
+  courseId: uuid("course_id").references(() => courses.id, { onDelete: "set null" }),
+  createdAt: createdAt(), confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+});
+export const learningEvents = pgTable("learning_events", {
+  id: id(), userId: userId(), eventKey: text("event_key").notNull(),
+  courseId: uuid("course_id").notNull().references(() => courses.id, { onDelete: "cascade" }),
+  payload: jsonb("payload").notNull(), result: jsonb("result"), createdAt: createdAt(),
+}, t => [uniqueIndex("learning_events_user_key_uq").on(t.userId, t.eventKey)]);
+export const connectionClients = pgTable("connection_clients", {
+  id: text("id").primaryKey(), name: text("name").notNull(),
+  redirectUris: jsonb("redirect_uris").$type<string[]>().notNull(), createdAt: createdAt(),
+});
+export const connectionGrants = pgTable("connection_grants", {
+  hash: text("hash").primaryKey(), clientId: text("client_id").notNull(), userId: userId(),
+  redirectUri: text("redirect_uri").notNull(), challenge: text("challenge").notNull(),
+  resource: text("resource").notNull(), expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+export const connectionTokens = pgTable("connection_tokens", {
+  id: id(), userId: userId(), clientId: text("client_id").notNull(),
+  accessHash: text("access_hash").notNull().unique(), refreshHash: text("refresh_hash").notNull().unique(),
+  resource: text("resource").notNull(), expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  refreshExpiresAt: timestamp("refresh_expires_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }), createdAt: createdAt(),
+});

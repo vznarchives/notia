@@ -9,8 +9,8 @@ export async function GET() {
   try {
     const db = await getDb();
     await ping(db);
-    return NextResponse.json({ ok: true, db: process.env.DATABASE_URL ? "postgres" : "pglite", ms: Date.now() - t0 });
-  } catch (e) {
-    return NextResponse.json({ ok: false, error: (e as Error).message }, { status: 500 });
+    return NextResponse.json({ ok: true, db: (process.env.DATABASE_URL || process.env.POSTGRES_URL) ? "postgres" : "pglite", ms: Date.now() - t0 });
+  } catch {
+    return NextResponse.json({ ok: false, error: "Database unavailable. Check configuration and migrations." }, { status: 500 });
   }
 }

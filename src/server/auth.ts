@@ -66,7 +66,7 @@ function verifyPassword(pw: string, stored: string) {
   return hash.length === expected.length && crypto.timingSafeEqual(hash, expected);
 }
 
-async function supabaseServer() {
+export async function supabaseServer() {
   const { createServerClient } = await import("@supabase/ssr");
   const store = await cookies();
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {

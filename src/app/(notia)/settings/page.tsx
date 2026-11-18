@@ -58,7 +58,7 @@ export default async function SettingsPage() {
               <p className="text-[rgba(26,26,26,0.65)]">
                 {local ? "Your data is stored only on this computer, in the app's own database. Nothing is sent anywhere." : "Your data is stored in Supabase and protected by row-level security, so only you can read it."}
               </p>
-              <SignOutButton />
+              <p><a className="underline" href="/settings/connections">ChatGPT connection and study-record imports</a></p><SignOutButton />
             </div>
           </Group>
         </div>

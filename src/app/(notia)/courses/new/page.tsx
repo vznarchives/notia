@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as t from "@/db/schema";
@@ -24,7 +25,7 @@ export default async function NewCoursePage() {
     >
       <div className="mx-auto max-w-2xl space-y-3">
         <section className="nx-card p-5 md:p-6" aria-label="Course details">
-          <CourseForm />
+          <p className="mb-4 text-sm"><Link className="underline" href="/courses/import">Import a ZIP, folder or syllabus files instead</Link></p><CourseForm />
         </section>
         <p className="px-1 text-[13px] text-[rgba(26,26,26,0.6)]">
           Next, the course opens so you can add its syllabus (chapters, lessons, topics) and its assessments with their weights, from the outline. Nothing is filled in for you, so nothing is invented. The Study Plan starts

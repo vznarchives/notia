@@ -231,7 +231,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
               <ul className="mt-1 space-y-1">
                 {tree.docs.map((d) => (
                   <li key={d.id}>
-                    {d.title} <span className="break-all text-[rgba(26,26,26,0.45)]">{d.sourcePath}</span>
+                    {d.storagePath ? <a className="underline" href={`/api/materials/${d.id}`}>{d.title}</a> : d.title} <span className="break-all text-[rgba(26,26,26,0.45)]">{d.sourcePath}</span>
                   </li>
                 ))}
               </ul>

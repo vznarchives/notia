@@ -48,7 +48,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
           eyebrow="My Courses"
           title="My Courses"
           context={showArchived ? `${archived.length} archived course${archived.length === 1 ? "" : "s"}. Their records and plants are kept.` : active.length ? `${active.length} active course${active.length === 1 ? "" : "s"}. Open one for its syllabus, assessments and exam roadmap.` : "No courses yet. Add one, or import Fall 2026 from the Dashboard."}
-          actions={<NxButton href="/courses/new">Add a course</NxButton>}
+          actions={<div className="flex gap-2"><NxButton href="/courses/import">Import materials</NxButton><NxButton href="/courses/new">Add a course</NxButton></div>}
         />
       }
     >

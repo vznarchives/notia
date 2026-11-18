@@ -1,6 +1,7 @@
 import "@/template/spartan.css";
 import "@/template/isolation.css";
 import "@/notia/notia.css";
+import { LearningRefresh } from "@/components/learning-refresh";
 import { FloatingTools } from "@/components/floating-tools";
 import { PrefsProvider } from "@/components/prefs-provider";
 import { normalizePrefs } from "@/domain/prefs";
@@ -19,6 +20,7 @@ export default async function NotiaLayout({ children }: { children: React.ReactN
       <div id="main" className="spartan">
         <NotiaFrame>{children}</NotiaFrame>
       </div>
+      <LearningRefresh />
       <SvgSprite />
       <FloatingTools docked={false} />
     </PrefsProvider>
