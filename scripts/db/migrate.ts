@@ -3,6 +3,7 @@ import { loadEnvConfig } from "@next/env";
 import fs from "node:fs/promises";
 import path from "node:path";
 import postgres from "postgres";
+async function migrate() {
 loadEnvConfig(process.cwd());
 const connection = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 if (!connection) {
@@ -39,3 +40,6 @@ try {
   console.error("Migration not completed. Check database access and schema state. If tables were created without this tracker, review and baseline them before applying; do not rerun initial migrations over an existing schema.");
   process.exitCode = 1;
 } finally { await client?.end(); }
+
+}
+void migrate();
