@@ -7,7 +7,7 @@ import { courseContext, saveLearningEvent } from "@/server/connect/events";
 import { authorizeParams, exchange, hash, issueCode, pkce, resource, bearerUser, validRedirect, rateBudget } from "@/server/connect/oauth";
 import { expandUploads, unzip, extract } from "@/server/materials/extract";
 import { confirmImport, previewImport, readMaterial } from "@/server/materials/import";
-vi.mock("@/server/auth", () => ({ supabaseAuthEnabled: () => false, supabaseServer: () => { throw new Error("Not used in tests"); } }));
+vi.mock("@/server/auth", () => ({ supabaseStorageConfigured: () => false, supabaseStorageClient: () => { throw new Error("Not used in tests"); } }));
 let db: Db, userId: string, other: string, courseId: string, topicId: string, otherTopic: string;
 beforeAll(async () => {
     process.env.NOTIA_PUBLIC_URL = "https://notia.example.test";

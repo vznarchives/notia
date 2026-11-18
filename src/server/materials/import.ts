@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
 import { createCourse } from "@/server/syllabus";
-import { supabaseAuthEnabled, supabaseServer } from "@/server/auth";
+import { supabaseStorageConfigured, supabaseStorageClient } from "@/server/auth";
 import { expandUploads } from "./extract";
 const source = z.string().min(1).max(240);
 export const courseDraftSchema = z.object({
@@ -27,8 +27,8 @@ export interface StoredDraft {
 }
 const localRoot = () => path.resolve(process.env.NOTIA_ROOT ?? process.cwd(), ".data", "materials");
 export async function storeMaterial(userId: string, key: string, data: Buffer) {
-    if (supabaseAuthEnabled()) {
-        const sb = await supabaseServer();
+    if (supabaseStorageConfigured()) {
+        const sb = await supabaseStorageClient();
         const { error } = await sb.storage.from("course-materials").upload(`${userId}/${key}`, data, { contentType: "application/octet-stream", upsert: false });
         if (error)
             throw new Error("Could not save course material. Check the private course-materials bucket and migration 0006.");
@@ -42,8 +42,8 @@ export async function storeMaterial(userId: string, key: string, data: Buffer) {
 export async function readMaterial(userId: string, key: string) {
     if (!/^[a-f0-9-]{36}\/\d+$/.test(key))
         throw new Error("Invalid material path");
-    if (supabaseAuthEnabled()) {
-        const sb = await supabaseServer();
+    if (supabaseStorageConfigured()) {
+        const sb = await supabaseStorageClient();
         const { data, error } = await sb.storage.from("course-materials").download(`${userId}/${key}`);
         if (error || !data)
             throw new Error("Material unavailable");

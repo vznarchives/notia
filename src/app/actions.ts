@@ -10,7 +10,7 @@ import type { ResultStatus } from "@/domain/grades";
 import type { CoverageState } from "@/domain/mastery";
 import { normalizePrefs, PREFS_COOKIE } from "@/domain/prefs";
 import type { CareResource } from "@/domain/rewards";
-import { requireUser, signInWithPasscode, signOut, signUp } from "@/server/auth";
+import { requireUser, signInWithPasscode, signOut } from "@/server/auth";
 import * as grades from "@/server/grades";
 import * as gh from "@/server/greenhouse";
 import * as journal from "@/server/journal";
@@ -41,15 +41,6 @@ const numOrNull = (v: unknown) => {
 };
 
 /* ─────────────── Auth ─────────────── */
-
-export async function signUpAction(_: unknown, f: FormData): Promise<{ error?: string }> {
-  try {
-    await signUp({ email: str(f, "email"), password: String(f.get("password") ?? ""), displayName: str(f, "displayName") });
-  } catch (e) {
-    return { error: (e as Error).message };
-  }
-  redirect("/");
-}
 
 export async function signInAction(_: unknown, f: FormData): Promise<{ error?: string }> {
   try {

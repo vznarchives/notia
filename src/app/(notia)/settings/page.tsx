@@ -1,4 +1,4 @@
-import { requireUser, supabaseAuthEnabled } from "@/server/auth";
+import { requireUser } from "@/server/auth";
 import { NxPage, PageHeader } from "@/notia/page-header";
 import { DashboardSettings, MotionSettings, ProfileForm, ReadabilitySettings, SignOutButton, SoundSettings } from "./settings-form";
 
@@ -18,7 +18,7 @@ const GROUPS = [
  */
 export default async function SettingsPage() {
   const user = await requireUser();
-  const local = !supabaseAuthEnabled();
+  const local = !(process.env.DATABASE_URL || process.env.POSTGRES_URL);
   return (
     <NxPage header={<PageHeader eyebrow="Settings" title="Settings" context="Changes apply straight away and are saved to your account. None of them touch your grades, mastery or plants." />}>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
@@ -54,9 +54,9 @@ export default async function SettingsPage() {
           </Group>
           <Group id="account" title="Account and data">
             <div className="space-y-3 py-4 text-[15px]">
-              <p>Signed in as {user.email}.</p>
+              <p>Your private study space.</p>
               <p className="text-[rgba(26,26,26,0.65)]">
-                {local ? "Your data is stored only on this computer, in the app's own database. Nothing is sent anywhere." : "Your data is stored in Supabase and protected by row-level security, so only you can read it."}
+                {local ? "Your data is stored only on this computer, in the app's own database. Nothing is sent anywhere." : "Your data is stored in your private Supabase database and accessed through your signed-in Notia session."}
               </p>
               <p><a className="underline" href="/settings/connections">ChatGPT connection and study-record imports</a></p><SignOutButton />
             </div>
