@@ -3,6 +3,10 @@ import { loadEnvConfig } from "@next/env";
 import fs from "node:fs/promises";
 import path from "node:path";
 import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+import * as schema from "../../src/db/schema";
+import { seedCatalogue } from "../../src/db/catalogue";
+import type { Db } from "../../src/db/create";
 async function migrate() {
 loadEnvConfig(process.cwd());
 const connection = process.env.DATABASE_URL || process.env.POSTGRES_URL;
@@ -12,7 +16,7 @@ if (!connection) {
 }
 let client: ReturnType<typeof postgres> | undefined;
 try {
-  client = postgres(connection, { prepare: false, max: 1, connect_timeout: 10 });
+  client = postgres(connection, { prepare: false, max: 1, max_pipeline: 1, connect_timeout: 10 });
   const dir = path.join(process.cwd(), "supabase", "migrations");
   const files = (await fs.readdir(dir)).filter(f => /^\d+_.*\.sql$/.test(f)).sort();
   const [state] = await client`select to_regclass('public._notia_migrations') as tracker, to_regclass('public.profiles') as profiles`;
@@ -34,7 +38,8 @@ try {
         await tx`insert into public._notia_migrations(name) values (${file})`;
       }
     });
-    console.info("Migrations applied successfully.");
+    await seedCatalogue(drizzle(client, { schema }) as unknown as Db);
+    console.info("Migrations and catalogue setup completed successfully.");
   } else console.info("Review the pending list. To apply to this database, run npm run db:migrate -- --apply.");
 } catch {
   console.error("Migration not completed. Check database access and schema state. If tables were created without this tracker, review and baseline them before applying; do not rerun initial migrations over an existing schema.");

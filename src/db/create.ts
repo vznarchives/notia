@@ -42,9 +42,13 @@ export async function createDb(opts: { databaseUrl?: string; pgliteDir?: string;
   if (opts.databaseUrl) {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
-    const client = postgres(opts.databaseUrl, { prepare: false, max: 5 });
+    // Supavisor transaction pooling can stall when multiple queries are pipelined
+    // on one connection. The dashboard issues concurrent queries, so serialize
+    // each connection while retaining parallelism across the small pool.
+    const client = postgres(opts.databaseUrl, { prepare: false, max: 2, max_pipeline: 1, idle_timeout: 10, connect_timeout: 10, query_timeout: 15, queue_timeout: 15 });
     const db = drizzle(client, { schema }) as unknown as Db;
-    await seedCatalogue(db);
+    // Hosted catalogues are initialized during database setup, not on each
+    // serverless cold start: concurrent requests must not contend on seed writes.
     return db;
   }
   const log = (m: string) => process.env.NOTIA_DEBUG_DB && console.log(`[notia-db] ${m}`);
