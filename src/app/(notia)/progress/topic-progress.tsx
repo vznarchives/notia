@@ -40,9 +40,9 @@ export function TopicProgressRow({ topic, timezone }: { topic: ProgressTopic; ti
         {topic.openMistakes > 0 ? <p className={"np-topicNote"}>{topic.openMistakes} unresolved mistake{topic.openMistakes === 1 ? "" : "s"} · Rework without hints</p> : topic.reviewDue ? <p className={"np-topicNote"}>Scheduled review ready</p> : null}
       </div>
       <div>
-        <div className={"np-meterLabel"}><span>Coverage</span><strong>{coverage}%</strong></div>
-        <PercentBar value={coverage} label={`Study coverage for ${topic.title}`} color="notia-coverage-fill" />
-        <p className={"np-meterNote"}>{COVERAGE_LABEL[topic.coverage]}</p>
+        <div className={"np-meterLabel"}><span>Coverage stage</span><strong>{COVERAGE_LABEL[topic.coverage]}</strong></div>
+        <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full notia-coverage-fill" style={{ width: `${coverage}%` }} /></div>
+        <p className={"np-meterNote"}>Study stage, not percentage of the topic completed</p>
       </div>
       <div title={topicNextStep(topic)}>
         <div className={"np-meterLabel"}><span>Mastery</span><strong>{mastery === null ? (topic.attempts ? "More evidence needed" : "Not assessed") : `${mastery}%`}</strong></div>
