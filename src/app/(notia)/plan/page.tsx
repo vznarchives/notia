@@ -1,136 +1,33 @@
+import { assessmentCompletionMarks } from "@/server/assessment-completion";
 import Link from "next/link";
+import { and, asc, eq, gte, isNull } from "drizzle-orm";
 import { getDb } from "@/db/client";
+import * as t from "@/db/schema";
 import { requireUser } from "@/server/auth";
-import { dashboardData } from "@/server/dashboard";
 import { todayTasks } from "@/server/plan-view";
 import { upcomingTasks } from "@/server/planner";
 import { studyStats } from "@/server/stats";
 import { formatDay, isoDayInTz } from "@/domain/dates";
 import { NxButton, NxPage, PageHeader } from "@/notia/page-header";
+import { DueDate } from "@/components/due-date";
 import { ReplanButton } from "./replan-button";
-import { TodayList } from "./today-list";
-
-export const metadata = { title: "Study Plan" };
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-/**
- * Study Plan: one ordered list for today (start, done, move, pin, edit, add), with the next days and
- * the deadlines the plan works toward beside it. Purpose: know what to do now, and change it easily.
- */
-export default async function PlanPage() {
-  const user = await requireUser();
-  const db = await getDb();
-  const now = new Date();
-  const today = isoDayInTz(now, user.timezone);
-  const { items, courses, codeOf } = await todayTasks(db, user.id, now);
-  const [upcoming, stats, d] = await Promise.all([upcomingTasks(db, user.id, today, 7), studyStats(db, user.id, now), dashboardData(db, user.id, now)]);
-  const open = items.filter((x) => x.status === "planned");
-  const planned = open.reduce((s, x) => s + x.durationMin, 0);
-  const goal = user.dailyStudyMinutes;
-  const exam = d.empty ? null : (d.exams[0] ?? null);
-  const byDay = new Map<string, typeof upcoming>();
-  for (const u of upcoming) byDay.set(u.plannedFor, [...(byDay.get(u.plannedFor) ?? []), u]);
-  const courseIdByCode = new Map(courses.map((c) => [c.code, c.id]));
-
-  return (
-    <NxPage
-      big="Today"
-      header={
-        <PageHeader
-          eyebrow={`Study Plan · ${formatDay(today, { weekday: "long", month: "long", day: "numeric" })}`}
-          big="Today"
-          title="Today's plan"
-          context={
-            <>
-              {open.length ? `${plural(open.length, "task")}, in order of priority. ` : "Nothing left for today. "}
-              {exam ? `${exam.course} ${exam.title} ${exam.days == null ? "date to be announced" : exam.days === 0 ? "is today" : `in ${plural(exam.days, "day")}`}.` : ""}
-            </>
-          }
-          actions={
-            <>
-              {open[0] && <NxButton href={`/focus?task=${open[0].id}`}>Start the first task</NxButton>}
-              <ReplanButton />
-            </>
-          }
-        >
-          <div className="mt-6 max-w-xl">
-            <div className="flex justify-between text-[13px] text-[rgba(26,26,26,0.6)]">
-              <span>
-                {planned} of your {goal} minutes planned
-              </span>
-              <Link href="/settings#profile" className="underline-offset-2 hover:text-[#1a1a1a] hover:underline max-md:-my-2 max-md:py-2">
-                Change daily time
-              </Link>
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[rgba(26,26,26,0.1)]" role="img" aria-label={`${planned} of ${goal} minutes planned`}>
-              <div className="h-full rounded-full bg-[#1a1a1a]" style={{ width: `${Math.min(100, Math.round((planned / Math.max(1, goal)) * 100))}%` }} />
-            </div>
-          </div>
-        </PageHeader>
-      }
-    >
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section aria-label="Today">
-          <TodayList tasks={items} today={today} courses={courses.map((c) => ({ id: c.id, code: c.code }))} />
-          <p className="mt-3 px-1 text-[13px] text-[rgba(26,26,26,0.55)]">
-            The plan never fills more than your daily time. Moving or skipping a task never costs you anything; pinned and your own tasks stay put when you re-plan.
-          </p>
-        </section>
-
-        <aside className="space-y-6">
-          <section aria-labelledby="next-days" className="nx-card p-5">
-            <h2 id="next-days" className="nx-mono text-[rgba(26,26,26,0.55)]">
-              Next 7 days
-            </h2>
-            {byDay.size ? (
-              <ul className="mt-3 divide-y divide-[var(--border)]">
-                {[...byDay.entries()].map(([day, xs]) => (
-                  <li key={day} className="py-3">
-                    <p className="flex justify-between text-[14px] font-medium">
-                      {formatDay(day, { weekday: "long", month: "short", day: "numeric" })}
-                      <span className="font-normal text-[rgba(26,26,26,0.55)]">{xs.reduce((s, x) => s + x.durationMin, 0)} min</span>
-                    </p>
-                    <ul className="mt-1 space-y-0.5 text-[13px] text-[rgba(26,26,26,0.65)]">
-                      {xs.map((x) => (
-                        <li key={x.id}>
-                          {x.title}
-                          {x.courseId && !x.title.startsWith(codeOf(x.courseId) ?? "~") ? ` · ${codeOf(x.courseId)}` : ""}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-[14px] text-[rgba(26,26,26,0.65)]">Nothing planned ahead yet. New tasks are planned each morning from your deadlines and evidence.</p>
-            )}
-          </section>
-
-          <section aria-labelledby="deadlines" className="nx-card p-5">
-            <h2 id="deadlines" className="nx-mono text-[rgba(26,26,26,0.55)]">
-              Deadlines ahead
-            </h2>
-            {stats.deadlines.length ? (
-              <ul className="mt-3 divide-y divide-[var(--border)]">
-                {stats.deadlines.slice(0, 5).map((x) => (
-                  <li key={`${x.course}-${x.title}`} className="py-2.5">
-                    <Link href={courseIdByCode.has(x.course) ? `/grades/${courseIdByCode.get(x.course)}` : "/grades"} className="flex items-baseline justify-between gap-3 text-[14px] hover:underline">
-                      <span>
-                        <span className="font-medium">{x.course}</span> {x.title}
-                      </span>
-                      <span className="shrink-0 text-[13px] text-[rgba(26,26,26,0.55)]">{x.days === 0 ? "today" : `in ${plural(x.days, "day")}`}</span>
-                    </Link>
-                    <p className="text-[12px] text-[rgba(26,26,26,0.5)]">{x.when}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-3 text-[14px] text-[rgba(26,26,26,0.65)]">No dated assessments yet. Add them on a course&apos;s Grades page.</p>
-            )}
-          </section>
-        </aside>
-      </div>
-    </NxPage>
-  );
+import { PlanWorkspace } from "./plan-workspace";
+export const metadata={title:"Today's plan"};
+export default async function PlanPage(){
+ const user=await requireUser(),db=await getDb(),now=new Date(),today=isoDayInTz(now,user.timezone);
+ const {items,courses,codeOf}=await todayTasks(db,user.id,now);
+ const [upcoming,stats,assessments,marks,results]=await Promise.all([
+   upcomingTasks(db,user.id,today,7),studyStats(db,user.id,now),
+   db.select({a:t.assessments,code:t.courses.code}).from(t.assessments).innerJoin(t.courses,eq(t.courses.id,t.assessments.courseId)).where(and(eq(t.assessments.userId,user.id),eq(t.courses.userId,user.id),isNull(t.courses.archivedAt),gte(t.assessments.dueAt,now))).orderBy(asc(t.assessments.dueAt)),
+   assessmentCompletionMarks(db,user.id),db.select().from(t.assessmentResults).where(eq(t.assessmentResults.userId,user.id)),
+ ]);
+ const logged=new Set([...marks.map(m=>m.assessmentId),...results.map(r=>r.assessmentId)]),deadlines=assessments.filter(x=>!logged.has(x.a.id)).slice(0,6);
+ const open=items.filter(x=>x.status==="planned"),done=items.filter(x=>x.status==="done"),planned=open.reduce((sum,x)=>sum+x.durationMin,0);
+ const byDay=new Map<string,typeof upcoming>();for(const task of upcoming)byDay.set(task.plannedFor,[...(byDay.get(task.plannedFor)??[]),task]);
+ return <NxPage header={<PageHeader eyebrow={formatDay(today,{weekday:"long",month:"long",day:"numeric"})} title="Today's plan" context="One clear next step, with room to adjust your day." actions={<><NxButton href={open[0] ? `/focus?task=${open[0].id}` : "/ai-study"}>{open[0] ? "Start next task" : "Choose topic practice"}</NxButton><ReplanButton/></>}/>}>
+   <div className="notia-plan-overview"><div><span>Tasks left</span><strong>{open.length}</strong><small>{done.length} completed today</small></div><div><span>Time planned</span><strong>{planned} <small>min</small></strong><small>Daily budget {user.dailyStudyMinutes} min · <Link href="/settings#profile">Adjust</Link></small></div><div><span>Focused today</span><strong>{stats.today.minutes} <small>min</small></strong><progress value={Math.min(stats.today.minutes,user.dailyStudyMinutes)} max={Math.max(1,user.dailyStudyMinutes)} aria-label="Today's focus time against daily goal"/></div></div>
+   <div className="notia-plan-layout"><section aria-labelledby="today-tasks"><div className="notia-section-heading"><h2 id="today-tasks">Your tasks</h2><span>Start, move, edit, or mark complete</span></div><PlanWorkspace tasks={items} today={today} courses={courses.map(c=>({id:c.id,code:c.code}))}/><p className="notia-plan-note">Re-planning keeps pinned tasks. Moving a task has no penalty.</p></section>
+   <aside className="notia-plan-sidebar"><section className="nx-card"><h2>Coming up</h2>{deadlines.length ? <ul className="notia-plan-deadlines">{deadlines.map(({a,code})=><li key={a.id}><Link href={`/courses/${a.courseId}?tab=assessments`}><span>{code}</span><strong>{a.title}</strong></Link><DueDate today={today} deadline={{day:a.dueAt ? isoDayInTz(a.dueAt,user.timezone) : null,confirmed:a.dateStatus==="confirmed",pastTime:false,time:a.dueAt && !a.sourceRef?.includes("date-only import") ? a.dueAt.toLocaleTimeString("en-CA",{hour:"numeric",minute:"2-digit",timeZone:user.timezone}) : null}}/></li>)}</ul> : <p>No upcoming deadlines.</p>}</section>
+   <section className="nx-card"><h2>Next 7 days</h2>{byDay.size ? [...byDay.entries()].map(([day,tasks])=><details key={day} className="notia-plan-day"><summary><span>{formatDay(day,{weekday:"short",month:"short",day:"numeric"})}</span><span>{tasks.length} tasks · {tasks.reduce((s,t)=>s+t.durationMin,0)} min</span></summary><ul>{tasks.map(t=><li key={t.id}><Link href={`/focus?task=${t.id}`}>{t.title}</Link><span>{codeOf(t.courseId)}</span></li>)}</ul></details>) : <p>Nothing planned ahead yet.</p>}</section></aside></div>
+ </NxPage>;
 }

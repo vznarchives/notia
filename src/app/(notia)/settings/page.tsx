@@ -20,9 +20,9 @@ export default async function SettingsPage() {
   const user = await requireUser();
   const local = !(process.env.DATABASE_URL || process.env.POSTGRES_URL);
   return (
-    <NxPage header={<PageHeader eyebrow="Settings" title="Settings" context="Changes apply straight away and are saved to your account. None of them touch your grades, mastery or plants." />}>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav aria-label="Settings categories" className="lg:sticky lg:top-28">
+    <NxPage header={<PageHeader eyebrow="Settings" title="Settings" context="Adjust your study time and reading preferences." />}>
+      <div className="notia-settings-layout">
+        <nav aria-label="Settings categories" className="notia-settings-nav">
           <ul className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-0.5 lg:overflow-visible">
             {GROUPS.map((g) => (
               <li key={g.id} className="shrink-0">
@@ -34,9 +34,9 @@ export default async function SettingsPage() {
           </ul>
         </nav>
 
-        <div className="max-w-3xl space-y-6">
-          <Group id="profile" title="Profile and study time" note="Your daily study time is the most the Study Plan will ever fill in a day.">
-            <div className="py-4">
+        <div className="notia-settings-sections">
+          <Group id="profile" title="Profile and study time" note="Set the time you can realistically study each day.">
+            <div>
               <ProfileForm initial={{ displayName: user.displayName, dailyStudyMinutes: user.dailyStudyMinutes }} />
             </div>
           </Group>
@@ -49,14 +49,14 @@ export default async function SettingsPage() {
               <ReadabilitySettings />
             </div>
           </Group>
-          <Group id="dashboard" title="Dashboard" note="Each Dashboard section can also be collapsed on the Dashboard itself; that is remembered too.">
+          <Group id="dashboard" title="Dashboard" note="Choose how much to show on your dashboard.">
             <DashboardSettings />
           </Group>
           <Group id="account" title="Account and data">
             <div className="space-y-3 py-4 text-[15px]">
               <p>Your private study space.</p>
               <p className="text-[rgba(26,26,26,0.65)]">
-                {local ? "Your data is stored only on this computer, in the app's own database. Nothing is sent anywhere." : "Your data is stored in your private Supabase database and accessed through your signed-in Notia session."}
+                {local ? "Your study records are stored on this Mac. Study sends the question and your submitted answer or attachment to your configured AI provider for feedback." : "Your study records are stored in your private Supabase database. Study uses your configured AI provider for feedback."}
               </p>
               <p><a className="underline" href="/settings/connections">ChatGPT connection and study-record imports</a></p><SignOutButton />
             </div>
@@ -69,12 +69,12 @@ export default async function SettingsPage() {
 
 function Group({ id, title, note, children }: { id: string; title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="nx-card scroll-mt-28 px-5 pt-5 md:px-6">
+    <section id={id} aria-labelledby={`${id}-h`} className="nx-card notia-settings-group scroll-mt-28">
       <h2 id={`${id}-h`} className="text-[18px] font-medium tracking-[-0.02em]">
         {title}
       </h2>
       {note && <p className="mt-1 text-[13px] text-[rgba(26,26,26,0.6)]">{note}</p>}
-      <div className="mt-2 pb-2">{children}</div>
+      <div className="mt-4">{children}</div>
     </section>
   );
 }

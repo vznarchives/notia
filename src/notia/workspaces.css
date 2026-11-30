@@ -1,0 +1,164 @@
+/* Shared workspace rhythm, with enough contrast to separate sections from the olive canvas. */
+.notia-section-heading { display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px; }
+.notia-section-heading h2 { font-size:23px;font-weight:600;line-height:1.4; }
+.notia-section-heading>span { font-size:14px;color:#55604e; }
+.notia-course-list { border:1px solid #ccd7c0;border-radius:18px;background:white;overflow:hidden; }
+.notia-course-list-head,.notia-course-list-row { display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(145px,1fr) minmax(135px,.8fr) minmax(160px,1fr) 132px;gap:24px;padding:24px;align-items:center; }
+.notia-course-list-head { background:#edf2e4;font-size:14px;font-weight:600;color:#475739;padding-top:16px;padding-bottom:16px;border-bottom:1px solid #ccd7c0; }
+.notia-course-list-row { border-bottom:1px solid #dce3d3; }
+.notia-course-list-row:last-child { border:0; }
+.notia-course-list-name>a { font-size:22px;font-weight:600;line-height:1.4;text-decoration:none; }
+.notia-course-list-name>a:hover { text-decoration:underline; }
+.notia-course-list-name p { font-size:16px;line-height:1.6;margin:6px 0;color:#47513f;overflow-wrap:anywhere; }
+.notia-course-list-name>span,.notia-course-list-progress>span,.notia-course-list-grade>span { font-size:14px;color:#55604e;line-height:1.6; }
+.notia-course-list-progress,.notia-course-list-grade { display:grid;gap:10px;align-content:center; }
+.notia-course-list-row strong { font-size:16px;font-weight:500;line-height:1.5; }
+.notia-course-list-row progress,.notia-plan-overview progress { width:100%;height:8px;accent-color:#6c8050;border-radius:8px;overflow:hidden; }
+.notia-course-list-actions { display:flex;flex-direction:column;align-items:stretch;gap:10px; }
+.notia-course-list-actions a { padding:10px 14px;min-height:42px;justify-content:center;font-size:15px;text-align:center; }
+.notia-course-list-row .notia-due-date { border:0;padding:0;margin-top:8px;background:transparent;min-width:0; }
+.notia-course-list-row .notia-due-date time { font-size:25px; }
+.notia-course-list-row .notia-due-label { font-size:13px; }
+.notia-course-list .notia-row-label { display:none; }
+.notia-grades-overview { display:grid;gap:28px; }
+.notia-grade-course { border:1px solid #ccd7c0;border-radius:18px;background:#fff;padding:28px; }
+.notia-grade-course>header { display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap; }
+.notia-grade-course h2 { font-size:25px;font-weight:600;line-height:1.4; }
+.notia-grade-course>header p { font-size:16px;color:#55604e;margin-top:6px; }
+.notia-grade-course>header a { min-height:44px;padding:10px 16px; }
+.notia-grade-summary { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0 28px; }
+.notia-grade-summary>div { padding:18px 20px;border:1px solid #dce3d3;border-radius:12px;background:#f7f9f3; }
+.notia-grade-summary dt { font-size:14px;color:#55604e;margin-bottom:8px;line-height:1.5; }
+.notia-grade-summary dd { font-size:24px;line-height:1.5;font-weight:500; }
+.notia-exam-grade-groups { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px; }
+.notia-exam-grade-groups>section>h3 { font-size:19px;font-weight:600;margin:0 0 14px; }
+.notia-exam-grade { padding:22px;border:1px solid #ccd7c0;border-radius:12px;background:#fff;margin-top:12px;scroll-margin-top:110px; }
+.notia-exam-grade-groups>section { min-width:0; }
+.notia-exam-grade-heading { display:grid;gap:6px;margin-bottom:16px; }
+.notia-exam-grade-heading h4 { font-size:17px;font-weight:500; }
+.notia-exam-grade-heading span { font-size:14px;color:#55604e; }
+.notia-exam-grade-score { font-size:25px;line-height:1.5;font-weight:600;margin:0 0 6px; }
+.notia-exam-grade>p:not(.notia-exam-grade-score) { font-size:14px;color:#55604e;line-height:1.6; }
+.notia-exam-grade>button { margin-top:18px;min-height:42px;padding:9px 16px;font-size:15px; }
+.notia-exam-grade form { display:grid;gap:16px;margin-top:18px; }
+.notia-exam-grade form>div { display:flex;gap:12px;flex-wrap:wrap; }
+.notia-exam-grade label { display:grid;gap:7px;font-size:14px;color:#475739; }
+.notia-exam-grade input { width:105px;min-height:44px;border:1px solid #bcc9ae;border-radius:8px;padding:9px 12px;background:#fff;font-size:16px; }
+.notia-exam-grade form button { min-height:42px;padding:9px 14px;font-size:15px; }
+.notia-exam-grade-empty { padding:22px;border:1px dashed #bcc9ae;border-radius:12px;font-size:15px;color:#55604e;line-height:1.7; }
+.notia-plan-overview { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:28px; }
+.notia-plan-overview>div { display:grid;align-content:start;gap:10px;padding:24px;border:1px solid #ccd7c0;border-radius:16px;background:#fff; }
+.notia-plan-overview>div>span { font-size:15px;color:#55604e; }
+.notia-plan-overview strong { font-size:34px;line-height:1.2;font-weight:600; }
+.notia-plan-overview small { font-size:14px;line-height:1.6;color:#55604e; }
+.notia-plan-overview strong small { font-size:19px;font-weight:400; }
+.notia-plan-overview a { text-decoration:underline;text-underline-offset:3px; }
+.notia-plan-layout { display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start; }
+.notia-plan-filters { border:1px solid #ccd7c0;background:#fff;border-radius:14px;padding:16px;margin-bottom:18px;display:grid;gap:12px; }
+.notia-plan-filters>div { display:flex;flex-wrap:wrap;gap:8px; }
+.notia-plan-filters>div+div { padding-top:12px;border-top:1px solid #dce3d3; }
+.notia-plan-filters button { padding:8px 12px;min-height:40px;border:1px solid #dce3d3;border-radius:8px;font-size:14px;background:#fff;color:#475739; }
+.notia-plan-filters button[aria-pressed=true] { border-color:#8ea573;background:#eaf0df;color:#344526; }
+.notia-plan-workspace .notia-focus-task { grid-template-columns:minmax(0,1fr) 155px;gap:20px;padding:24px; }
+.notia-plan-workspace .notia-focus-task-actions { grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;padding-top:0; }
+.notia-plan-workspace .notia-focus-task-copy>p:first-child { font-size:19px;line-height:1.5; }
+.notia-plan-workspace .notia-focus-task-actions :is(button,a) { height:auto;min-height:42px;padding:10px 13px;font-size:14px; }
+.notia-plan-workspace .notia-focus-task-copy .tag-pill { border:1px solid #d5dfcb;background:#f0f4e8;color:#475739;padding:3px 8px; }
+.notia-plan-note { margin-top:16px;font-size:14px;color:#55604e;line-height:1.7; }
+.notia-plan-sidebar { display:grid;gap:24px; }
+.notia-plan-sidebar>.nx-card { padding:24px; }
+.notia-plan-sidebar h2 { font-size:20px;font-weight:600;margin-bottom:20px; }
+.notia-plan-sidebar p { font-size:15px;line-height:1.7;color:#55604e; }
+.notia-plan-deadlines { list-style:none;padding:0;margin:0; }
+.notia-plan-deadlines li { padding:20px 0;border-top:1px solid #dce3d3; }
+.notia-plan-deadlines li:first-child { border:0;padding-top:0; }
+.notia-plan-deadlines a { display:grid;gap:5px;text-decoration:none; }
+.notia-plan-deadlines a:hover strong { text-decoration:underline; }
+.notia-plan-deadlines a>span { font-size:13px;color:#55604e; }
+.notia-plan-deadlines a>strong { font-size:17px;font-weight:500; }
+.notia-plan-deadlines .notia-due-date { padding:0;margin-top:12px;background:transparent;border:0; }
+.notia-plan-deadlines .notia-due-date time { font-size:27px; }
+.notia-plan-day { border-top:1px solid #dce3d3; }
+.notia-plan-day summary { display:grid;gap:5px;padding:16px 0;cursor:pointer; }
+.notia-plan-day summary>span:first-child { font-size:16px;font-weight:500; }
+.notia-plan-day summary>span:last-child { font-size:14px;color:#55604e; }
+.notia-plan-day li { padding:10px 0;font-size:15px;line-height:1.6; }
+.notia-plan-day li>span { display:block;font-size:13px;color:#55604e; }
+.np-courseList { background:transparent;border:0; }
+.np-courseHeading { background:#fff;border:1px solid #ccd7c0;border-radius:14px;margin-bottom:16px; }
+.np-group { background:#fff;border:1px solid #c6d2b8;border-radius:12px;margin:14px 0;overflow:hidden;box-shadow:0 2px 6px #35462208; }
+.np-group:last-child { border-bottom:1px solid #c6d2b8; }
+.np-group>summary { padding:19px 24px;background:#e6edda;color:#344526;font-size:16px;font-weight:600;border-left:5px solid #718653; }
+.np-group[open]>summary { border-bottom:1px solid #c6d2b8;background:#dce6cc; }
+.np-group>summary:hover { background:#dce6cc; }
+.notia-settings-layout { display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start; }
+.notia-settings-nav { position:sticky;top:110px;border:1px solid #d5dfcb;border-radius:14px;padding:12px;background:#fff; }
+.notia-settings-nav ul { display:grid;gap:5px; }
+.notia-settings-nav a { white-space:normal;font-size:15px;line-height:1.6;min-height:44px;padding:10px 12px; }
+.notia-settings-sections { display:grid;gap:24px;max-width:850px; }
+.notia-settings-sections .notia-settings-group { padding:28px; }
+.notia-settings-group h2 { font-size:21px;font-weight:600;line-height:1.4; }
+.notia-settings-group>p { font-size:15px;line-height:1.7; }
+.notia-settings-group>div { margin-top:20px; }
+.notia-settings-group [role=radiogroup] { padding:4px;gap:3px;flex-wrap:wrap;border-radius:10px; }
+.notia-settings-group [role=radio] { min-height:38px;padding:8px 13px;border-radius:7px;font-size:14px; }
+.notia-settings-group [role=switch] { margin-top:4px; }
+.notia-settings-group input { min-height:44px;font-size:16px; }
+.notia-settings-group .text-muted-foreground { font-size:14px;line-height:1.7;max-width:490px; }
+.notia-settings-group .text-\[15px\] { font-size:16px;line-height:1.6; }
+.notia-plants-workspace { display:grid;gap:24px; }
+.notia-plants-workspace .notia-plan-overview { margin-bottom:0; }
+.notia-plants-workspace h2 { font-size:23px;font-weight:600; }
+.notia-growing-plant { padding:24px;display:flex;flex-direction:column; }
+.notia-growing-plant>div:first-child { height:200px;background:#edf2e4;border:1px solid #d5dfcb; }
+.notia-growing-plant>p:nth-of-type(1) { font-size:21px;font-weight:500;font-style:normal;margin-top:20px;line-height:1.5; }
+.notia-growing-plant>p:nth-of-type(2) { font-size:15px;line-height:1.7;margin-top:6px; }
+.notia-growing-plant>p:nth-of-type(3) { font-size:14px;line-height:1.7;margin-top:12px; }
+.notia-collection-plant { display:flex;flex-direction:column;padding:22px; }
+.notia-collection-plant>p { line-height:1.7;font-size:15px; }
+.notia-collection-plant>p:nth-of-type(1) { font-size:18px;font-style:normal;font-weight:500; }
+.notia-collection-plant summary { font-size:14px;min-height:40px;padding-top:10px; }
+.notia-plants-activity>.nx-card { padding:24px; }
+.notia-plants-activity h2 { font-size:21px; }
+.notia-plants-activity li { padding-top:14px;padding-bottom:14px;font-size:16px;line-height:1.7; }
+@media(max-width:1150px) { .notia-course-list-head { display:none; } .notia-course-list-row { grid-template-columns:repeat(3,minmax(0,1fr));gap:22px; } .notia-course-list-name { grid-column:1/-1; } .notia-course-list-actions { grid-column:1/-1;flex-direction:row; } .notia-course-list .notia-row-label { display:block;font-size:13px;font-weight:500;color:#55604e; } .notia-plan-layout { grid-template-columns:minmax(0,1fr); } .notia-plan-sidebar { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:850px) { .notia-settings-layout { grid-template-columns:1fr; } .notia-settings-nav { position:static; } .notia-settings-nav ul { display:flex;flex-wrap:wrap;overflow:visible; } .notia-settings-sections { max-width:none; } }
+@media(max-width:700px) { .notia-course-list-row { padding:22px;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px; } .notia-course-list-due { grid-column:1/-1; } .notia-course-list-name>a { font-size:22px; } .notia-grade-course { padding:22px; } .notia-grade-summary { grid-template-columns:1fr;gap:12px; } .notia-grade-summary>div { padding:16px; } .notia-grade-summary dd { font-size:23px; } .notia-exam-grade-groups { grid-template-columns:1fr;gap:24px; } .notia-plan-overview { grid-template-columns:1fr;gap:12px; } .notia-plan-overview>div { padding:20px; } .notia-plan-sidebar { grid-template-columns:1fr; } .notia-plan-workspace .notia-focus-task { grid-template-columns:1fr;padding:22px; } .notia-settings-sections .notia-settings-group { padding:22px; } }
+.notia-course-list-row progress::-webkit-progress-bar,.notia-plan-overview progress::-webkit-progress-bar { background:#e6ecde;border-radius:8px; }
+.notia-course-list-row progress::-webkit-progress-value,.notia-plan-overview progress::-webkit-progress-value { background:#6c8050;border-radius:8px; }
+.notia-course-list-row progress::-moz-progress-bar,.notia-plan-overview progress::-moz-progress-bar { background:#6c8050;border-radius:8px; }
+.notia-settings-group form { max-width:600px; }
+.notia-settings-group input[name=displayName] { max-width:none; }
+/* Keep Plan actions beside their task, rather than below a tall deadline box. */
+.notia-plan-workspace .notia-focus-task { grid-template-columns:minmax(0,1fr) 200px;grid-template-rows:auto auto;gap:12px 24px;padding:20px; }
+.notia-plan-workspace .notia-focus-task-copy { grid-column:1;grid-row:1; }
+.notia-plan-workspace .notia-focus-task-actions { grid-column:1;grid-row:2;align-self:start;gap:8px; }
+.notia-plan-workspace .notia-focus-task>.notia-due-date { grid-column:2;grid-row:1 / 3;align-self:start;padding:12px 14px;gap:4px; }
+.notia-plan-workspace .notia-due-date time { font-size:27px; }
+.notia-plan-workspace .notia-due-date>span:last-child { font-size:12px;white-space:normal; }
+.notia-plan-workspace .notia-due-label { font-size:13px; }
+.notia-plan-workspace .notia-focus-task-actions :is(button,a) { min-height:38px;padding:8px 11px;font-size:13px; }
+.notia-plan-workspace .notia-focus-tasks>ol>li { padding:0; }
+.notia-plan-filters { padding:12px 14px;gap:8px;margin-bottom:14px; }
+.notia-plan-filters>div+div { padding-top:8px; }
+@media(max-width:700px){.notia-plan-workspace .notia-focus-task{grid-template-columns:1fr;gap:14px;padding:18px}.notia-plan-workspace .notia-focus-task>.notia-due-date{grid-column:1;grid-row:2}.notia-plan-workspace .notia-focus-task-actions{grid-row:3}}
+
+.notia-plan-workspace .notia-focus-task:not(:has(>.notia-due-date)) { grid-template-columns:1fr; }
+
+/* Upcoming deadlines use the same compact reading rhythm as task cards. */
+.notia-plan-sidebar>.nx-card { padding:18px; }
+.notia-plan-sidebar h2 { margin:0 0 12px;font-size:18px; }
+.notia-plan-sidebar .nx-card ul.notia-plan-deadlines>li { padding:12px 0; }
+.notia-plan-sidebar .nx-card ul.notia-plan-deadlines>li:first-child { padding-top:0; }
+.notia-plan-deadlines a { gap:3px; }
+.notia-plan-deadlines a>span { font-size:12px; }
+.notia-plan-deadlines a>strong { font-size:16px; }
+.notia-plan-deadlines .notia-due-date { margin-top:7px;gap:3px; }
+.notia-plan-deadlines .notia-due-label { font-size:13px; }
+.notia-plan-deadlines .notia-due-date time { font-size:25px; }
+.notia-plan-deadlines .notia-due-date>span:last-child { font-size:12px; }
+.notia-exam-practice-grade{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:18px 20px;margin-top:18px;border:1px solid #d6e0cc;border-radius:10px;background:#f8faf4;}
+.notia-exam-practice-grade h3{font-size:17px;font-weight:500;margin:0 0 5px;}
+.notia-exam-practice-grade p{font-size:12px;color:#617054;line-height:1.6;margin:0;}
+.notia-exam-practice-grade strong{font-size:24px;color:#405c2e;font-weight:600;}
+.notia-exam-practice-grade a{display:inline-flex;align-items:center;font-size:14px;}

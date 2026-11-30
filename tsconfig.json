@@ -38,6 +38,7 @@
   ],
   "exclude": [
     "node_modules",
-    "ui examples"
+    "ui examples",
+    ".next/**/* 2.ts"
   ]
 }

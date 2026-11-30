@@ -100,9 +100,10 @@ export function SoundSettings() {
 }
 
 export function DashboardSettings() {
-  const { prefs, p } = usePref();
+  const { prefs, p, set } = usePref();
   return (
     <div className="divide-y divide-border">
+      <Segmented label="Dashboard card appearance" hint="Choose the background for your study-stat cards." value={prefs.dashBento} options={[{value:"light",label:"Light"},{value:"glass",label:"Glass"},{value:"dark",label:"Dark"}]} onChange={value=>set({dashBento:value})} />
       <Toggle label="Minimal Dashboard" hint="Show only today's first task, today's plan and the next exam. Other sections stay one click away." checked={prefs.dashMinimal} onChange={p("dashMinimal")} />
     </div>
   );

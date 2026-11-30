@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import * as t from "@/db/schema";
-import { isoDayInTz } from "@/domain/dates";
+import { daysBetween, isoDayInTz } from "@/domain/dates";
 import { readiness, type Readiness } from "@/domain/readiness";
 import { practicePct } from "@/domain/review";
 
@@ -84,7 +84,7 @@ export async function readinessOverview(db: Db, userId: string, now = new Date()
         ? {
             title: upcoming.title,
             date: upcoming.dueAt && upcoming.dateStatus !== "tba" ? upcoming.dueAt.toLocaleDateString("en-CA", { month: "long", day: "numeric", timeZone: tz }) : null,
-            days: upcoming.dueAt && upcoming.dateStatus !== "tba" ? Math.max(0, Math.ceil((upcoming.dueAt.getTime() - now.getTime()) / DAY)) : null,
+            days: upcoming.dueAt && upcoming.dateStatus !== "tba" ? Math.max(0, daysBetween(today, isoDayInTz(upcoming.dueAt,tz))) : null,
           }
         : null,
       topics: ts.length,

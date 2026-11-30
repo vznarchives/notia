@@ -1,0 +1,271 @@
+/* Soft olive: one quiet accent, clear type, and status colours only where useful. */
+#main.spartan {
+  --notia-ink: #2d3529;
+  --notia-secondary: #55604e;
+  --notia-olive: #596b3e;
+  --notia-soft: #eef2e7;
+  --notia-line: #dce3d3;
+}
+.nx, .nx-panel-root {
+  --background: #f7f9f3;
+  --foreground: #2d3529;
+  --card: #fff;
+  --card-foreground: #2d3529;
+  --primary: #596b3e;
+  --primary-foreground: #fff;
+  --secondary: #eef2e7;
+  --muted: #f0f3eb;
+  --muted-foreground: #55604e;
+  --border: #dce3d3;
+  --input: #cbd5bd;
+  --ring: #788b5d;
+  font-family: var(--font-readable), sans-serif;
+  color: #2d3529;
+  background: #f7f9f3;
+}
+.nx :is(h1, h2, h3, h4), .notia-heading-copy h1 { font-family: var(--font-readable), sans-serif; letter-spacing: -.025em; }
+.notia-heading-copy h1 { font-size: clamp(30px, 3.3vw, 42px); font-weight: 600; }
+.notia-page-description { font-size: 17px; color: #55604e; }
+.notia-primary-action { border-color: #596b3e; background: #596b3e; }
+.notia-primary-action:hover { background: #465830; }
+.notia-secondary-action { color: #3f5031; border-color: #dce3d3; }
+.nx-card, .np-metric, .np-subject, .np-filters, .np-courseList { border-color: #dce3d3; border-radius: 16px; background: #fff; }
+.nx :is([class~="bg-[#1a1a1a]"], [class~="bg-stone-900"]) { background: #596b3e; }
+.nx :is([class~="text-[#1a1a1a]"], .text-stone-900) { color: #2d3529; }
+.nx :is(.text-stone-500, .text-stone-600, .text-muted-foreground) { color: #55604e; }
+.nx [class*="text-[rgba(26,26,26,0."] { color: #55604e; }
+.np-filter { font-size: 15px; color: #55604e; }
+.np-filter[aria-current] { color: #3f5031; border-color: #d5dfc8; background: #eef2e7; }
+.np-filter:hover { background: #f0f3eb; }
+.np-sectionHeading h2 { font-size: 25px; }
+.np-sectionHeading p, .np-metricDetail, .np-metricLabel, .np-resultCount, .np-meterLabel, .np-meterNote { color: #55604e; font-size: 15px; line-height: 1.6; }
+.np-topicTitle { font-size: 17px; line-height: 1.55; }
+.np-topicMeta { font-size: 14px; }
+.np-meterLabel strong { color: #2d3529; }
+.np-group > summary { background: #f3f6ef; color: #475739; font-size: 15px; }
+.np-topicLayout { gap: 32px; }
+.np-subject { transition: border-color 150ms, box-shadow 150ms; }
+a:hover > .np-subject { border-color: #9bac84; box-shadow: 0 3px 12px #43572b0b; }
+.notia-mastery-fill { background: #6c8050; }
+.notia-coverage-fill { background: #adb99a; }
+.notia-mastered-label { color: #4c6834; }
+.notia-growing-label { color: #876725; }
+.notia-simple-footer { background: #f7f9f3; border-color: #dce3d3; color: #55604e; }
+#main.spartan .framer-styles-preset-g3iomj { font-family: var(--font-readable), sans-serif !important; font-size: 15px !important; letter-spacing: 0 !important; }
+#main.spartan .framer-1dk65z8[aria-current="page"] { border-radius: 8px; background: #eef2e7; }
+/* The deadline is an explicit date, never an inferred planning date. */
+.nx.notia-page .notia-focus-tasks { border: 0; background: transparent; overflow: visible; }
+.notia-focus-tasks > ol { display: flex; flex-direction: column; gap: 20px; }
+.notia-focus-tasks > ol > li { background: #fff; border: 1px solid #dce3d3; border-radius: 16px; overflow: hidden; }
+.notia-focus-task { display: grid; grid-template-columns: minmax(0,1fr) minmax(190px,230px) auto; align-items: start; gap: 24px; padding: 24px; }
+.notia-focus-task-copy > p:first-child { font-size: 20px; line-height: 1.4; font-weight: 600; }
+.notia-focus-task-copy .tag-pill { background: #eef2e7; border: 0; color: #475739; padding: 4px 9px; border-radius: 6px; }
+.notia-focus-task-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+.notia-focus-task-actions > a, .notia-focus-task-actions > button { height: 42px; border-radius: 8px; }
+.notia-focus-task:not(:has(.notia-due-date)) { grid-template-columns: minmax(0,1fr) auto; }
+.notia-due-date { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 12px; padding: 14px 16px; background: #f3f6ef; color: #475739; }
+.notia-due-date .notia-due-label { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.notia-due-date time { font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -.03em; }
+.notia-due-date > span:last-child { font-size: 14px; line-height: 1.5; }
+.notia-due-urgent { background: #fff0ee; color: #a12c24; border: 1px solid #f2cac5; }
+.notia-due-soon { background: #fff8e8; color: #7c5919; border: 1px solid #eee0bd; }
+.notia-due-unknown { background: #f2f4f5; color: #55616b; }
+@media (max-width: 1050px) {
+ .notia-focus-task { grid-template-columns: minmax(0,1fr) minmax(185px,220px); gap: 24px; }
+ .notia-focus-task-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+ .notia-focus-task, .notia-focus-task:not(:has(.notia-due-date)) { grid-template-columns: 1fr; gap: 20px; padding: 22px; }
+ .notia-due-date { width: 100%; }
+ .notia-due-date time { font-size: 32px; }
+ .np-topicLayout { gap: 24px; }
+}
+.notia-topic-picker { display: grid; grid-template-columns: 170px minmax(0,1fr) auto; align-items: end; gap: 20px; }
+.notia-topic-picker label { display: grid; gap: 8px; font-size: 15px; color: #55604e; min-width: 0; }
+.notia-topic-picker select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #cbd5bd; border-radius: 8px; padding: 9px 12px; background: #fff; color: #2d3529; font-size: 16px; }
+@media (max-width: 700px) { .notia-topic-picker { grid-template-columns: 1fr; gap: 16px; } }
+.notia-course-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 18px 22px; border: 1px solid #dce3d3; border-radius: 12px; background: #eef2e7; font-size: 16px; color: #475739; }
+.notia-course-summary strong { font-weight: 600; }
+.notia-course-outline { display: flex; flex-direction: column; gap: 16px; }
+.notia-course-chapter { overflow: hidden; }
+.notia-course-chapter > summary { display: grid; grid-template-columns: minmax(0,1fr) 120px 20px; align-items: center; gap: 24px; list-style: none; cursor: pointer; padding: 24px; }
+.notia-course-chapter > summary::-webkit-details-marker { display: none; }
+.notia-course-chapter summary h2 { font-size: 20px; line-height: 1.4; font-weight: 500; margin: 0; }
+.notia-course-chapter summary h2 > span { color: #667456; font-size: 15px; }
+.notia-course-chapter summary p { margin: 8px 0 0; font-size: 15px; color: #55604e; }
+.notia-chapter-progress { display: flex; flex-direction: column; gap: 10px; font-size: 15px; text-align: right; font-weight: 500; }
+.notia-chapter-chevron { color: #687957; font-size: 22px; transition: transform 150ms; }
+.notia-course-chapter[open] > summary { background: #f4f6ef; border-bottom: 1px solid #dce3d3; }
+.notia-course-chapter[open] > summary .notia-chapter-chevron { transform: rotate(180deg); }
+.notia-course-topic { display: grid; grid-template-columns: minmax(0,1fr) 190px auto; align-items: center; gap: 28px; padding: 22px 24px; border-bottom: 1px solid #e8ecdf; }
+.notia-course-topic h4 { margin: 0; font-size: 17px; line-height: 1.5; font-weight: 500; }
+.notia-course-topic h4 > span { margin-right: 10px; color: #667456; font-size: 15px; }
+.notia-course-mastery { display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+.notia-course-mastery > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: #55604e; }
+.notia-course-topic-actions { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.notia-course-lesson > h3 { margin: 0; padding: 16px 24px; font-size: 16px; font-weight: 500; background: #f7f9f3; color: #475739; }
+@media (max-width: 800px) {
+ .notia-course-chapter > summary { grid-template-columns: minmax(0,1fr) 70px 16px; gap: 16px; padding: 20px; }
+ .notia-course-topic { grid-template-columns: minmax(0,1fr) auto; gap: 18px; padding: 22px 20px; }
+ .notia-course-topic > div:first-child { grid-column: 1 / -1; }
+ .notia-course-mastery { min-width: 0; }
+ .notia-course-lesson > h3 { padding: 16px 20px; }
+}
+.notia-term-switcher { margin-bottom: 24px; }
+.notia-term-switcher > p { color: #55604e; font-size: 14px; margin: 0 0 10px; }
+.notia-term-switcher nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.notia-term-switcher a { display: inline-flex; align-items: center; min-height: 46px; padding: 10px 20px; border: 1px solid #dce3d3; border-radius: 10px; background: white; font-size: 16px; font-weight: 500; }
+.notia-term-switcher a[aria-current="page"] { background: #596b3e; border-color: #596b3e; color: white; }
+.notia-term-switcher a:hover { box-shadow: 0 0 0 2px #dce3d3; }
+.notia-overview-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; }
+.notia-stat-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 22px; background: white; border: 1px solid #dce3d3; border-radius: 16px; color: #2d3529; }
+.notia-stat-card > p { margin: 0; font-size: 15px; color: #55604e; }
+.notia-stat-card > strong { font-size: 34px; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.notia-stat-card > strong > small { font-size: 21px; }
+.notia-stat-card > span { color: #55604e; font-size: 14px; line-height: 1.5; }
+.notia-stat-card progress { appearance: none; width: 100%; height: 7px; margin-top: auto; border: 0; border-radius: 9px; overflow: hidden; background: #e9eedf; }
+.notia-stat-card progress::-webkit-progress-bar { background: #e9eedf; }
+.notia-stat-card progress::-webkit-progress-value { background: #6c8050; border-radius: 9px; }
+.notia-stat-card progress::-moz-progress-bar { background: #6c8050; border-radius: 9px; }
+.notia-next-exam { color: #55604e; font-size: 16px; }
+.notia-topic-panel { font-family: var(--font-readable), sans-serif; color: #2d3529; }
+.notia-topic-panel a[class*="bg-[#1a1a1a]"], .notia-topic-panel button[aria-pressed="true"] { background: #596b3e; border-color: #596b3e; }
+.notia-topic-panel header h2 { font-size: 23px; }
+.notia-topic-panel header button { min-width: 44px; min-height: 44px; }
+.notia-topic-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.notia-topic-stats .notia-stat-card { padding: 18px; gap: 8px; background: #f8faf5; }
+.notia-topic-stats .notia-stat-card > strong { font-size: 24px; }
+.notia-topic-controls { border: 1px solid #dce3d3; padding: 16px; border-radius: 12px; }
+.notia-topic-controls summary { cursor: pointer; font-size: 16px; font-weight: 500; }
+.notia-topic-explainer { font-size: 14px; line-height: 1.6; color: #55604e; }
+@media(max-width:900px) { .notia-overview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px) { .notia-overview-grid { gap: 12px; } .notia-stat-card { padding: 16px; } .notia-stat-card > strong { font-size: 29px; } .notia-term-switcher a { padding: 10px 14px; } }
+.notia-exam-overview { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 24px; border: 1px solid #dce3d3; border-radius: 16px; background: white; }
+.notia-exam-overview h2 { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
+.notia-exam-overview p { font-size: 18px; margin: 0 0 6px; }
+.notia-exam-overview > div > span { font-size: 14px; color: #55604e; }
+.notia-course-deadlines { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.notia-course-deadlines .notia-exam-overview { align-items: start; align-content: start; }
+.notia-upcoming-work { padding: 22px 24px; min-width: 0; }
+.notia-upcoming-work > header { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.notia-upcoming-work h2 { font-size: 20px; font-weight: 600; margin: 0; }
+.notia-upcoming-work header a { font-size: 14px; color: #475739; text-decoration: underline; text-underline-offset: 3px; }
+.notia-upcoming-work-row { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 16px 0; }
+.notia-upcoming-work-row + .notia-upcoming-work-row { border-top: 1px solid #e8ecdf; }
+.notia-upcoming-work-row > div:first-child { min-width: 0; }
+.notia-upcoming-work-row p { margin: 0 0 6px; font-size: 14px; color: #55604e; }
+.notia-upcoming-work-row h3 { font-size: 17px; font-weight: 500; line-height: 1.5; margin: 0; }
+.notia-upcoming-work-row > div > span { color: #55604e; font-size: 15px; }
+.notia-upcoming-work-row .notia-due-date { flex-shrink: 0; min-width: 148px; padding: 10px 12px; gap: 4px; }
+.notia-upcoming-work-row .notia-due-date time { font-size: 24px; }
+.notia-upcoming-work-row .notia-due-label, .notia-upcoming-work-row .notia-due-date > span:last-child { font-size: 13px; }
+@media(max-width:1000px) { .notia-course-deadlines { grid-template-columns: 1fr; } }
+@media(max-width:480px) { .notia-upcoming-work { padding: 20px; } .notia-upcoming-work-row { flex-wrap: wrap; } }
+.notia-outline-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; font-size: 16px; }
+.notia-outline-controls > div { display: flex; gap: 8px; }
+.notia-outline-controls button { min-height: 40px; padding: 8px 12px; background: white; border: 1px solid #dce3d3; border-radius: 8px; font-size: 14px; }
+.notia-topic-scope { margin: 8px 0 0; font-size: 14px; color: #775a21; }
+.notia-topic-materials { margin-top: 16px; font-size: 15px; line-height: 1.6; }
+.notia-topic-materials h3 { margin-top: 14px; font-weight: 600; }
+.notia-topic-materials ul { list-style: disc; padding-left: 20px; }
+.notia-topic-materials li { margin: 8px 0; }
+.notia-syllabus-scope, .notia-topic-review { color: #55604e; font-size: 15px; line-height: 1.6; }
+.notia-topic-review { margin: 6px 0 0; }
+.notia-help:has(.notia-syllabus-editor) { padding: 0; background: white; border: 1px solid #dce3d3; border-radius: 16px; }
+.notia-help:has(.notia-syllabus-editor) > summary { padding: 20px 24px; font-size: 17px; }
+.notia-help:has(.notia-syllabus-editor)[open] > summary { border-bottom: 1px solid #dce3d3; }
+.notia-help:has(.notia-syllabus-editor) > div { padding: 20px; }
+.notia-syllabus-editor { font-size: 16px; }
+.notia-syllabus-editor > div { border: 1px solid #dce3d3; border-radius: 12px; }
+.notia-editor-toggle { display: flex; align-items: center; justify-content: center; width: 36px; min-height: 40px; color: #55604e; border-radius: 8px; }
+.notia-editor-row-actions { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; }
+.notia-editor-metadata { margin-top: 10px; font-size: 14px; color: #55604e; }
+.notia-editor-metadata summary { cursor: pointer; min-height: 32px; }
+.notia-editor-metadata > div { margin-top: 10px; display: grid; gap: 12px; }
+.notia-editor-source { overflow-wrap: anywhere; line-height: 1.6; }
+.notia-editor-more { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; color: #55604e; }
+.notia-editor-options { margin-top: 10px; background: #f7f9f3; border: 1px solid #dce3d3; border-radius: 12px; padding: 18px; }
+.notia-syllabus-editor .notia-editor-options button { min-height: 40px; }
+.notia-topic-panel { background: transparent; z-index: 1000; }
+@media(max-width:600px) { .notia-editor-row-actions { width: 100%; padding-left: 36px; } .notia-help:has(.notia-syllabus-editor) > div { padding: 12px; } }
+.notia-completion-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; font-size: 14px; }
+.notia-completion-controls > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.notia-completion-controls button { min-height: 40px; padding: 7px 12px; border: 1px solid #cbd5bd; border-radius: 8px; background: white; color: #475739; }
+.notia-completion-controls button[aria-pressed="true"] { background: #596b3e; color: white; border-color: #596b3e; }
+.notia-completion-controls button:disabled { opacity: .6; cursor: wait; }
+.notia-completion-status { font-weight: 500; color: #55604e; }
+.notia-completion-done { color: #47652e; }
+.notia-completion-missed, .notia-completion-closed { color: #9e382e; }
+.notia-completion-note { font-size: 15px; line-height: 1.6; padding: 20px 24px; color: #55604e; border-bottom: 1px solid #dce3d3; }
+.notia-closed-work { font-size: 14px; border-top: 1px solid #dce3d3; padding-top: 14px; }
+.notia-closed-work summary { cursor: pointer; min-height: 40px; color: #7c4d37; }
+.notia-closed-work li { padding: 14px 0; }
+.notia-closed-work > a { text-decoration: underline; text-underline-offset: 3px; }
+.notia-home-stats { margin-bottom: 32px; }
+/* Template pages are direct children of a flex shell; retain the banner's full-width sizing. */
+.notia-home-hero { width: 100%; min-width: 0; flex: none; }
+.notia-home-hero { padding: 120px 32px 28px; background: #f7f9f3; }
+.notia-home-banner { position: relative; isolation: isolate; max-width: 1280px; min-height: 430px; margin: 0 auto; border-radius: 20px; overflow: hidden; padding: 34px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; font-family: var(--font-readable), sans-serif; }
+.notia-home-art { object-fit: cover; object-position: center; z-index: -2; }
+.notia-home-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg,#ffffff48 0%,transparent 30%,#14220ae6 100%); z-index: -1; pointer-events: none; }
+.notia-home-banner-copy > p { font-size: 20px; font-weight: 400; color: #46513d; margin: 0 0 8px; }
+.notia-home-banner h1 { max-width: 700px; font-size: clamp(30px,4vw,48px); font-weight: 600; line-height: 1.18; letter-spacing: -.025em; margin: 0 0 24px; color: #2d3529; }
+.notia-home-banner .notia-primary-action { min-height: 46px; padding: 12px 22px; font-size: 16px; border-radius: 10px; }
+.notia-home-banner-proof { color: white; }
+.notia-home-banner-proof > p { font-size: 15px; line-height: 1.6; margin: 0 0 14px; max-width: 650px; }
+.notia-home-banner-proof ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.notia-home-banner-proof li { padding: 7px 12px; border: 1px solid #ffffff4d; border-radius: 8px; background: #1f301c80; font-size: 14px; line-height: 1.5; }
+.notia-home-stats, .notia-home-stats :is(p,span,button,a,h2,h3,dt,dd) { font-family: var(--font-readable), sans-serif !important; font-style: normal; }
+.notia-home-stats [class*="text-[10px]"], .notia-home-stats [class*="text-[11px]"], .notia-home-stats [class*="text-[12px]"] { font-size: 14px; line-height: 1.5; }
+.notia-home-stats [class*="text-[13px]"] { font-size: 15px; line-height: 1.5; }
+@media(max-width:700px) { .notia-home-hero { padding: 104px 20px 24px; } .notia-home-banner { padding: 24px; min-height: 430px; } .notia-home-banner-copy > p { font-size: 17px; } }
+#main.spartan .notia-nav-start { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 20px; border: 1px solid #596b3e; border-radius: 10px; background: #596b3e; color: white; font-family: var(--font-readable), sans-serif; font-size: 15px; line-height: 1.4; white-space: nowrap; text-decoration: none; }
+#main.spartan .notia-nav-start .nl-cta { color: white; font: inherit; }
+.notia-course-card-heading { display: inline-flex; align-items: center; gap: 10px; }
+.notia-course-count { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 8px; background: #eef2e7; color: #475739; font-size: 14px; line-height: 1; font-weight: 600; }
+.notia-course-stack .notia-course-open { opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
+.notia-course-stack:hover .notia-course-open, .notia-course-stack:has(:focus-visible) .notia-course-open { opacity: 1; pointer-events: auto; }
+@media(hover:none) { .notia-course-stack .notia-course-open { opacity: 1; pointer-events: auto; } }
+.notia-dashboard-settings-link { display: inline-flex; align-items: center; min-height: 40px; color: #475739; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.notia-home-banner-proof { padding: 0; background: transparent; color: #fff; text-shadow: 0 2px 8px #14220a; }
+.notia-home-banner-proof > p { font-size: 17px; font-weight: 500; line-height: 1.6; margin-bottom: 12px; }
+.notia-home-banner-proof li { background: #20301999; border-color: #ffffff66; color: #fff; font-size: 14px; }
+.notia-home-plan { padding: 20px; background: #f7f9f3; }
+.notia-home-plan .notia-focus-task { grid-template-columns: minmax(0,1fr) 190px; gap: 20px; padding: 22px; }
+.notia-home-plan .notia-focus-task-actions { grid-column: 1 / -1; padding-top: 0; }
+.notia-home-plan .notia-focus-task-copy > p:first-child { font-size: 18px; }
+.notia-home-plan .notia-focus-task-copy .tag-pill { padding: 4px 9px; background: #eef2e7; color: #475739; }
+.notia-home-plan .notia-focus-task-copy button[aria-haspopup="dialog"] { display: inline-flex; align-items: center; padding: 6px 9px; border: 1px solid #cbd5bd; border-radius: 7px; background: white; color: #344526; text-decoration: none; }
+.notia-home-plan .notia-due-date time { font-size: 27px; }
+.notia-attempt-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 18px 0; }
+.notia-attempt-summary > div { padding: 14px; border: 1px solid #dce3d3; border-radius: 10px; background: #f7f9f3; }
+.notia-attempt-summary dt { color: #55604e; font-size: 14px; line-height: 1.5; }
+.notia-attempt-summary dd { margin-top: 8px; font-size: 25px; font-weight: 600; }
+.notia-recent-answers { margin: 0 0 12px; padding: 0; list-style: none; }
+.notia-recent-answers li { display: grid; gap: 10px; padding: 16px 0; border-top: 1px solid #dce3d3; }
+.notia-answer-course { color: #55604e; font-size: 14px; }
+.notia-recent-answers h4 { margin: 4px 0 0; font-size: 17px; font-weight: 500; line-height: 1.5; }
+.notia-answer-question { margin-top: 8px; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.notia-answer-outcome { justify-self: start; font-size: 14px; padding: 5px 9px; border-radius: 7px; }
+.notia-answer-correct { background: #eef2e7; color: #3e592b; }
+.notia-answer-retry { background: #fff0ee; color: #9e382e; }
+.notia-answer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: #55604e; font-size: 14px; }
+.notia-answer-meta a { color: #475739; text-decoration: underline; text-underline-offset: 4px; }
+.notia-practice-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 0 8px; }
+.notia-practice-empty p { font-size: 18px; font-weight: 500; }
+.notia-practice-empty > span { font-size: 15px; line-height: 1.6; color: #55604e; max-width: 550px; }
+.notia-practice-empty a { margin-top: 4px; min-height: 44px; font-size: 15px; }
+@media(max-width:700px) { .notia-home-plan { padding: 14px; } .notia-home-plan .notia-focus-task { grid-template-columns: 1fr; padding: 20px; } .notia-attempt-summary { grid-template-columns: 1fr; } .notia-home-banner-proof { padding: 0; } }
+
+.notia-attempt-summary dd { color: #2d3529; }
+.notia-home-stats [data-surface="dark"] :is(.notia-dashboard-settings-link,.notia-answer-meta a) { color: #e0e8d7; }
+.notia-home-stats [data-surface="dark"] :is(.text-muted-foreground,.notia-answer-course,.notia-answer-meta,.notia-practice-empty > span) { color: #c6d0bc; }
+
+.notia-home-ai-link { display: inline-flex; margin-left: 16px; padding: 10px 0; min-height: 44px; color: #293623; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+
+/* Home uses the full content width, with the same gutters as its image banner. */
+.notia-home-page { width:100%;min-width:0; }
+.notia-home-page .nx-wrap { width:100%;max-width:none; }
+.notia-home-page .notia-home-banner { max-width:none; }
+.notia-home-stats>[data-surface]:not([data-surface="dark"]) { background:#fff!important;background-image:none!important;border:1px solid #dce3d5;border-radius:16px; }
+.notia-home-stats>[data-surface]:not([data-surface="dark"]) .bg-card { background:#fff;border-color:#dce3d5;backdrop-filter:none; }

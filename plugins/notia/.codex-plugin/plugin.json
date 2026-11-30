@@ -1,0 +1,21 @@
+{
+  "interface": {
+    "category": "Productivity",
+    "developerName": "Nadia",
+    "displayName": "Notia",
+    "shortDescription": "Connect to Notia",
+    "longDescription": "Connect to the Notia MCP server using OAuth.",
+    "capabilities": [],
+    "defaultPrompt": null
+  },
+  "name": "notia",
+  "version": "0.2.0",
+  "description": "Save graded practice quizzes, mock tests, answer evidence and learning progress directly to the student's Notia website through OAuth.",
+  "author": {
+    "name": "Nadia",
+    "email": "ladyfx44@gmail.com"
+  },
+  "keywords": [],
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/"
+}

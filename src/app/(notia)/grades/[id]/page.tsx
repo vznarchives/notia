@@ -1,3 +1,5 @@
+import {examPracticeScores} from "@/server/exam-practice";
+import {ExamPracticeGrade} from "@/components/exam-practice-grade";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
@@ -8,6 +10,7 @@ import { courseGrades } from "@/server/grades";
 import { fmtDateTime, nowMs } from "@/lib/format";
 import { NxGhost, NxPage, PageHeader } from "@/notia/page-header";
 import { neededLong, pathToAText, pct } from "@/notia/grade-text";
+import { ExamGradeSection } from "@/components/exam-grade-section";
 import { AssessmentTable, SchemeEditor, TargetControl } from "./grade-editors";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -33,6 +36,7 @@ export default async function CourseGradesPage({ params }: { params: Promise<{ i
   } catch {
     notFound();
   }
+  const practice=await examPracticeScores(db,user.id);
   const { model, analysis } = g;
   const c = model.course;
   const scale = c.letterScale ?? [];
@@ -74,6 +78,8 @@ export default async function CourseGradesPage({ params }: { params: Promise<{ i
             </div>
           ))}
         </section>
+
+        <ExamGradeSection model={model} timezone={user.timezone}/><ExamPracticeGrade score={practice[id]} courseId={id}/>
 
         {warnings.length > 0 && (
           <section aria-label="Things to check" className="rounded-[16px] border border-[rgba(26,26,26,0.15)] bg-white px-5 py-3 text-[14px]">

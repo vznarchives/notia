@@ -104,7 +104,20 @@ html[data-focus-override="true"] .fpb .fpb-c::before{display:none}
 .fpb .tip b{font:500 12px var(--font-mono),monospace}
 .fpb .empty{position:absolute;left:24px;right:24px;bottom:22px;font-size:12px;color:var(--t3)}
 html[data-reduced-motion="true"] .fpb .card{transition:none}
-@media (prefers-reduced-motion: reduce){.fpb .card{transition:none}}`;
+@media (prefers-reduced-motion: reduce){.fpb .card{transition:none}}
+.fpb{font-family:var(--font-readable),sans-serif;--acc:#596b3e;--t1:#2d3529;--t2:#56654b;--t3:#6a785f;--hair:#dce4d4;--tick-off:#dfe6d6;--line:#e4eadc;--tile:#f0f4e9;color:var(--t1)}
+.fpb .orbs,.fpb .core,.fpb .g,.fpb .rim,.fpb .fpb-c::before{display:none}
+.fpb .fpb-c,html.dark .fpb .fpb-c{background:#fff;border:1px solid #dce4d4;border-radius:14px;box-shadow:none;backdrop-filter:none}
+.fpb .card,.fpb .glass{background:#fff;border:1px solid #dce4d4;border-radius:12px;backdrop-filter:none}
+.fpb .seg{background:#f0f4e9;border-color:#dce4d4;border-radius:9px}
+.fpb .seg button{font-family:var(--font-readable),sans-serif;border-radius:6px}
+.fpb .seg button[aria-pressed="true"]{background:#596b3e;color:#fff}
+.fpb .chip{background:#edf2e5;color:#435b31}
+.fpb .top h2{font-family:var(--font-readable),sans-serif;font-size:23px;font-weight:600}
+.fpb .cap,.fpb .mono{font-family:var(--font-readable),sans-serif;letter-spacing:0;text-transform:none}
+.fpb .tip{background:#fff;color:#2d3529;border:1px solid #cbd6bf;box-shadow:0 6px 20px #263a1920}
+.fpb .tip .t,.fpb .tip .r span{color:#56654b}
+`;
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -127,7 +140,7 @@ const markup = (o) => `<div class="orbs" aria-hidden="true"><i></i><i></i><i></i
     </div>
 <div class="tip" id="tip"></div>`;
 
-const COURSE_COL = ["#FFFFFF", "#C9D7B4", "#E7CBA6", "#C8BCE4", "#A9C7D9", "#E2B7C2"];
+const COURSE_COL = ["#596b3e", "#6c8490", "#b08c50", "#8d7a9e", "#739588", "#b57869"];
 
 function mount(root, data, onNavigate) {
   let alive = true;
@@ -135,7 +148,7 @@ function mount(root, data, onNavigate) {
   const RAF = (cb) => { if (!alive) return 0; const id = requestAnimationFrame((t) => { frames.delete(id); if (alive) cb(t); }); frames.add(id); return id; };
   const $id = (id) => root.querySelector("#" + id);
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.getAttribute("data-reduced-motion") === "true";
-  const ACC = "#D7EC8B", T2 = "rgba(255,255,255,.58)", T3 = "rgba(255,255,255,.4)", HAIR = "rgba(255,255,255,.14)";
+  const ACC = "#596b3e", T2 = "#56654b", T3 = "#6a785f", HAIR = "#dce4d4";
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   const NS = "http://www.w3.org/2000/svg";
   const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
@@ -150,7 +163,7 @@ function mount(root, data, onNavigate) {
   }
 
   function bg({ top, base, bottom, core }) {
-    return `<div class="g" style="background:linear-gradient(180deg,${top} 0%,${base} 36%,${base} 74%,${bottom} 100%)"></div><div class="core" style="background:${core}"></div>`;
+    return "";
   }
   // Notia palette: graphite-sage, graphite, dusty mauve, sand, moss, soft lime.
   const GR = {
@@ -189,7 +202,7 @@ function mount(root, data, onNavigate) {
   function DotNumber(host, pitch) {
     const cols = 48, svg = el("svg", { class: "dots", "aria-hidden": "true" }, host), cells = [];
     for (let c = 0; c < cols; c++) for (let r = 0; r < 7; r++) {
-      const ci = el("circle", { cx: c * pitch + pitch / 2, cy: r * pitch + pitch / 2, r: pitch * 0.36, fill: "#fff", opacity: 0 }, svg);
+      const ci = el("circle", { cx: c * pitch + pitch / 2, cy: r * pitch + pitch / 2, r: pitch * 0.36, fill: "#596b3e", opacity: 0 }, svg);
       ci.style.transitionDelay = c * 7 + "ms";
       cells.push([c, r, ci]);
     }
@@ -259,14 +272,14 @@ function mount(root, data, onNavigate) {
     const band = (k) => { const T = D.map((_, i) => [X(i), mid - lay[i][k]]), B = D.map((_, i) => [X(i), mid + lay[i][k]]).reverse(); return smoothPath(T) + smoothPath(B, false) + "Z"; };
     const marks = n > 2 ? [Math.round((n - 1) * 0.2), Math.round((n - 1) * 0.6), n - 1] : [n - 1];
     svg.innerHTML = `
-    <defs><linearGradient id="nwf" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    <defs><linearGradient id="nwf" x1="0" x2="1"><stop offset="0" stop-color="#596b3e" stop-opacity="0"/><stop offset=".22" stop-color="#596b3e" stop-opacity="1"/></linearGradient>
       <mask id="nwm"><rect width="${W}" height="${Hh}" fill="url(#nwf)"/></mask></defs>
     <g mask="url(#nwm)">${C.map((c, k) => C.length - 1 - k).map((k) => `<path d="${band(k)}" fill="${C[k].col}" opacity=".95"/>`).join("")}</g>
     ${marks.map((i, k) => { const x = Math.min(W - 40, Math.max(40, X(i))); return `<g style="opacity:${g > 0.6 ? 1 : 0};transition:opacity .4s ${k * 0.08}s">
       <line x1="${x}" x2="${x}" y1="${top - 4}" y2="${Hh - bot + 4}" stroke="rgba(0,0,0,.5)" stroke-width="1.5"/>
-      <rect x="${x - 36}" y="${top - 14}" width="72" height="22" rx="11" fill="#000"/><text x="${x}" y="${top + 1}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" font-family="var(--font-mono)">${fmtMin(tots[i])}</text>
-      <rect x="${x - 32}" y="${Hh - bot - 8}" width="64" height="22" rx="11" fill="#000"/><text x="${x}" y="${Hh - bot + 7}" text-anchor="middle" font-size="10.5" font-weight="500" fill="rgba(255,255,255,.7)" font-family="var(--font-mono)">${esc(D[i].label)}</text></g>`; }).join("")}
-    <line class="hl" y1="${top}" y2="${Hh - bot}" stroke="#fff" stroke-width="1.5" opacity="0"/>
+      <rect x="${x - 36}" y="${top - 14}" width="72" height="22" rx="11" fill="#edf2e5"/><text x="${x}" y="${top + 1}" text-anchor="middle" font-size="11" font-weight="600" fill="#435b31" font-family="var(--font-mono)">${fmtMin(tots[i])}</text>
+      <rect x="${x - 32}" y="${Hh - bot - 8}" width="64" height="22" rx="11" fill="#edf2e5"/><text x="${x}" y="${Hh - bot + 7}" text-anchor="middle" font-size="10.5" font-weight="500" fill="#56654b" font-family="var(--font-mono)">${esc(D[i].label)}</text></g>`; }).join("")}
+    <line class="hl" y1="${top}" y2="${Hh - bot}" stroke="#596b3e" stroke-width="1.5" opacity="0"/>
     <rect width="${W}" height="${Hh}" fill="transparent" class="hit"/>`;
     const hit = svg.querySelector(".hit"), hl = svg.querySelector(".hl");
     hit.onpointermove = (e) => {
@@ -297,7 +310,7 @@ function mount(root, data, onNavigate) {
   const al = $id("alloc");
   const covTotal = sum(data.coverage.map((c) => c.total)), covDone = sum(data.coverage.map((c) => c.covered));
   al.innerHTML = `${bg(GR.graph)}<div class="in-c">
-  <div class="row" style="justify-content:space-between"><div class="ttl">Syllabus coverage</div><span class="chip" style="background:rgba(255,255,255,.12)">practised+</span></div>
+  <div class="row" style="justify-content:space-between"><div class="ttl">Syllabus coverage</div><span class="chip" style="background:rgba(89,107,62,.12)">practised+</span></div>
   <svg class="alg" width="300" height="168" viewBox="-150 -150 300 168" style="position:absolute;left:50%;margin-left:-150px;top:66px" aria-hidden="true"></svg>
   <div class="all" style="position:absolute;left:24px;right:24px;bottom:18px"></div></div><div class="rim"></div>`;
   function updateAlloc() {
@@ -312,14 +325,14 @@ function mount(root, data, onNavigate) {
       const b = bounds.find(([lo, hi]) => f >= lo && f <= hi + 1e-9) || [0, 1, 0, 0];
       const within = b[1] > b[0] ? (f - b[0]) / (b[1] - b[0]) : 0;
       const lit = within <= b[2] && b[2] > 0;
-      const col = C[b[3]]?.col ?? "#fff";
+      const col = C[b[3]]?.col ?? "#596b3e";
       const [x1, y1] = P2(136, a), [x2, y2] = P2(i % 7 === 0 ? 112 : 118, a);
       s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-opacity="${lit ? 1 : 0.22}" stroke-width="3.2" stroke-linecap="round" style="opacity:0;animation:tk .4s ${reduce ? 0 : i * 12}ms forwards"/>`;
     }
     const pct = covTotal ? Math.round((covDone / covTotal) * 100) : 0;
-    s += `<text y="-22" text-anchor="middle" font-family="var(--font-sans)" font-weight="300" font-size="52" fill="#fff" letter-spacing="-2">${pct}<tspan font-size="17" dy="-24" fill="${T2}">%</tspan></text><text y="0" text-anchor="middle" font-size="12" font-weight="500" fill="${T3}" font-family="var(--font-sans)">${covDone} of ${covTotal} topics</text>`;
+    s += `<text y="-22" text-anchor="middle" font-family="var(--font-sans)" font-weight="300" font-size="52" fill="#435b31" letter-spacing="-2">${pct}<tspan font-size="17" dy="-24" fill="${T2}">%</tspan></text><text y="0" text-anchor="middle" font-size="12" font-weight="500" fill="${T3}" font-family="var(--font-sans)">${covDone} of ${covTotal} topics</text>`;
     svg.innerHTML = `<style>@keyframes tk{to{opacity:1}}</style>` + s;
-    al.querySelector(".all").innerHTML = data.coverage.map((c, i) => `<div class="row" style="height:30px;${i ? "border-top:1px solid rgba(255,255,255,.1)" : ""}"><i style="width:8px;height:8px;border-radius:50%;background:${C[i]?.col}"></i><span style="flex:1;font-size:13px;font-weight:500">${esc(c.code)}</span><span class="mono muted" style="width:52px;text-align:right">${c.total ? Math.round((c.covered / c.total) * 100) : 0}%</span><span class="mono" style="width:56px;text-align:right;font-size:13px">${c.covered}/${c.total}</span></div>`).join("");
+    al.querySelector(".all").innerHTML = data.coverage.map((c, i) => `<div class="row" style="height:30px;${i ? "border-top:1px solid rgba(89,107,62,.1)" : ""}"><i style="width:8px;height:8px;border-radius:50%;background:${C[i]?.col}"></i><span style="flex:1;font-size:13px;font-weight:500">${esc(c.code)}</span><span class="mono muted" style="width:52px;text-align:right">${c.total ? Math.round((c.covered / c.total) * 100) : 0}%</span><span class="mono" style="width:56px;text-align:right;font-size:13px">${c.covered}/${c.total}</span></div>`).join("");
   }
 
   /* ---- KPI: XP (solid accent tile) ---- */
@@ -372,7 +385,7 @@ function mount(root, data, onNavigate) {
   const totalInd = sum(AT.independent);
   flow.innerHTML = `${bg(GR.mauve)}<div class="in-c">
   <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="ttl">Problem solving</div><div class="muted" style="margin-top:4px"><span class="mono" style="color:${ACC}">${totalInd}</span> solved on your own · 6 weeks</div></div>
-    <div class="legend" style="flex-direction:column;gap:4px;align-items:flex-end"><span><i style="background:#fff"></i>Solved</span><span><i style="background:rgba(255,255,255,.5)"></i>On your own</span><span><i style="background:#FFD0DC"></i>Not yet</span></div></div>
+    <div class="legend" style="flex-direction:column;gap:4px;align-items:flex-end"><span><i style="background:#596b3e"></i>Solved</span><span><i style="background:rgba(89,107,62,.5)"></i>On your own</span><span><i style="background:#b57869"></i>Not yet</span></div></div>
   <svg class="fls" style="position:absolute;left:0;bottom:12px" aria-hidden="true"></svg></div><div class="rim"></div>`;
   let flowRaf = 0;
   function updateFlow(instant) {
@@ -393,18 +406,18 @@ function mount(root, data, onNavigate) {
         s += `<line x1="${L}" x2="${R}" y1="${yT}" y2="${yT}" stroke="${HAIR}"/><line x1="${L}" x2="${R}" y1="${yB}" y2="${yB}" stroke="${HAIR}"/>
         <text x="${L - 10}" y="${yT + 3.5}" text-anchor="end" font-size="10" fill="${T3}" font-family="var(--font-mono)">${v}</text><text x="${L - 10}" y="${yB + 3.5}" text-anchor="end" font-size="10" fill="${T3}" font-family="var(--font-mono)">${v}</text>`;
       });
-      AT.labels.forEach((m, i) => (s += `<text x="${X(i)}" y="${mid + 4}" text-anchor="middle" font-size="10" font-weight="500" fill="rgba(255,255,255,.75)" font-family="var(--font-mono)">${esc(m)}</text>`));
-      s += `<path d="${path(AT.independent, -1)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>`;
-      s += `<path d="${path(AT.solved, -1)}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
-      s += `<path d="${path(AT.notYet, 1)}" fill="none" stroke="#FFD0DC" stroke-width="2.4" stroke-linecap="round"/>`;
-      s += `<line class="hl" y1="10" y2="${Hh - 10}" stroke="#fff" stroke-opacity=".5" opacity="0"/><rect class="hit" x="${L - 10}" width="${R - L + 20}" height="${Hh}" fill="transparent"/>`;
+      AT.labels.forEach((m, i) => (s += `<text x="${X(i)}" y="${mid + 4}" text-anchor="middle" font-size="10" font-weight="500" fill="rgba(89,107,62,.75)" font-family="var(--font-mono)">${esc(m)}</text>`));
+      s += `<path d="${path(AT.independent, -1)}" fill="none" stroke="#596b3e" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>`;
+      s += `<path d="${path(AT.solved, -1)}" fill="none" stroke="#596b3e" stroke-width="2.4" stroke-linecap="round"/>`;
+      s += `<path d="${path(AT.notYet, 1)}" fill="none" stroke="#b57869" stroke-width="2.4" stroke-linecap="round"/>`;
+      s += `<line class="hl" y1="10" y2="${Hh - 10}" stroke="#596b3e" stroke-opacity=".5" opacity="0"/><rect class="hit" x="${L - 10}" width="${R - L + 20}" height="${Hh}" fill="transparent"/>`;
       svg.innerHTML = s;
       const hit = svg.querySelector(".hit"), hl = svg.querySelector(".hl");
       hit.onpointermove = (e) => {
         const r = svg.getBoundingClientRect(), z = r.width / W, x = (e.clientX - r.left) / z, n = AT.labels.length - 1;
         const i = Math.max(0, Math.min(n, Math.round(((x - L) / (R - L)) * n)));
         hl.setAttribute("x1", X(i)); hl.setAttribute("x2", X(i)); hl.setAttribute("opacity", 1);
-        showTip(r.left + X(i) * z, r.top + (mid - lab - (AT.solved[i] / max) * amp) * z, "Week of " + AT.labels[i], [["Solved", String(AT.solved[i]), "#fff"], ["On your own", String(AT.independent[i]), "rgba(255,255,255,.5)"], ["Not yet", String(AT.notYet[i]), "#FFD0DC"]]);
+        showTip(r.left + X(i) * z, r.top + (mid - lab - (AT.solved[i] / max) * amp) * z, "Week of " + AT.labels[i], [["Solved", String(AT.solved[i]), "#596b3e"], ["On your own", String(AT.independent[i]), "rgba(89,107,62,.5)"], ["Not yet", String(AT.notYet[i]), "#b57869"]]);
       };
       hit.onpointerleave = () => { hl.setAttribute("opacity", 0); hideTip(); };
       if (g < 1) flowRaf = RAF(frame);
@@ -422,9 +435,9 @@ function mount(root, data, onNavigate) {
   function spark(arr, i) {
     const W = 84, H = 28, mx = Math.max(1, ...arr), Y = (v) => H - 3 - (v / mx) * (H - 6);
     const P = arr.map((v, k) => [2 + (k / (arr.length - 1)) * (W - 6), Y(v)]), e = P[P.length - 1], gid = "sg" + i + Math.random().toString(36).slice(2, 6);
-    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-    <path d="${smoothPath(P)}L${e[0]},${H}L${P[0][0]},${H}Z" fill="url(#${gid})"/><path d="${smoothPath(P)}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="${e[0]}" cy="${e[1]}" r="3" fill="${arr[arr.length - 1] > 0 ? ACC : "#fff"}" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`;
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#596b3e" stop-opacity=".16"/><stop offset="1" stop-color="#596b3e" stop-opacity="0"/></linearGradient></defs>
+    <path d="${smoothPath(P)}L${e[0]},${H}L${P[0][0]},${H}Z" fill="url(#${gid})"/><path d="${smoothPath(P)}" fill="none" stroke="#596b3e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${e[0]}" cy="${e[1]}" r="3" fill="${arr[arr.length - 1] > 0 ? ACC : "#596b3e"}" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`;
   }
   function updateCrypto() {
     tween(cr.querySelector(".crv"), strong, (x) => String(Math.round(x)));
@@ -432,11 +445,11 @@ function mount(root, data, onNavigate) {
     const B = order.map((k) => M.bands.find((b) => b.key === k)).filter((b) => b && b.count > 0);
     const tone = { secure: 0.95, proficient: 0.75, developing: 0.55, emerging: 0.38, not_enough_evidence: 0.16 };
     cr.querySelector(".crb").innerHTML = mTotal
-      ? `<div style="display:flex;gap:3px;height:6px">${B.map((b, i) => `<div class="crs" style="flex:0 0 calc(${(b.count / mTotal) * 100}% - 2px);border-radius:3px;background:rgba(255,255,255,${tone[b.key]});transform-origin:left;transform:scaleX(${reduce ? 1 : 0});transition:transform .8s var(--ease) ${0.1 + i * 0.08}s"></div>`).join("")}</div>
+      ? `<div style="display:flex;gap:3px;height:6px">${B.map((b, i) => `<div class="crs" style="flex:0 0 calc(${(b.count / mTotal) * 100}% - 2px);border-radius:3px;background:rgba(89,107,62,${tone[b.key]});transform-origin:left;transform:scaleX(${reduce ? 1 : 0});transition:transform .8s var(--ease) ${0.1 + i * 0.08}s"></div>`).join("")}</div>
     <div class="mono muted" style="margin-top:7px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${B.map((b) => `${b.label.replace("Not enough evidence", "No evidence")} ${b.count}`).join(" · ")}</div>`
       : "";
     RAF(() => RAF(() => cr.querySelectorAll(".crs").forEach((b) => (b.style.transform = "scaleX(1)"))));
-    cr.querySelector(".crl").innerHTML = M.perCourse.slice(0, 3).map((c, i) => `<div class="row" style="height:46px;${i ? "border-top:1px solid rgba(255,255,255,.1)" : ""}">
+    cr.querySelector(".crl").innerHTML = M.perCourse.slice(0, 3).map((c, i) => `<div class="row" style="height:46px;${i ? "border-top:1px solid rgba(89,107,62,.1)" : ""}">
     <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:500">${esc(c.code)}</div><div class="mono muted" style="font-size:10.5px">problems · 7 wks</div></div>${spark(c.trend, i)}
     <div style="width:96px;text-align:right;white-space:nowrap"><div class="mono" style="font-size:13px">${c.strong}/${c.total}</div><div class="mono" style="font-size:10.5px;color:${T3}">${c.evidenced} evidenced</div></div></div>`).join("");
   }
@@ -457,13 +470,13 @@ function mount(root, data, onNavigate) {
     WV.forEach((x, i) => {
       const X0 = 30 + i * (bw + gap), today = i === data.week.todayIndex;
       s += `<rect x="${X0}" y="${Y(max)}" width="${bw}" height="${Hh - pb - Y(max)}" rx="${bw / 2}" fill="rgba(0,0,0,.28)"/>
-      <rect class="sb" x="${X0}" y="${Hh - pb}" width="${bw}" height="0" rx="${bw / 2}" fill="${today ? ACC : "#fff"}" data-y="${Y(x)}" data-h="${Hh - pb - Y(x)}" style="transition:y .8s var(--ease) ${i * 70}ms,height .8s var(--ease) ${i * 70}ms"/>
-      <text x="${X0 + bw / 2}" y="${Hh - 3}" text-anchor="middle" font-size="9.5" fill="${today ? "#fff" : T3}" font-family="var(--font-mono)">${WK[i].slice(0, 2)}</text>
+      <rect class="sb" x="${X0}" y="${Hh - pb}" width="${bw}" height="0" rx="${bw / 2}" fill="${today ? ACC : "#596b3e"}" data-y="${Y(x)}" data-h="${Hh - pb - Y(x)}" style="transition:y .8s var(--ease) ${i * 70}ms,height .8s var(--ease) ${i * 70}ms"/>
+      <text x="${X0 + bw / 2}" y="${Hh - 3}" text-anchor="middle" font-size="9.5" fill="${today ? "#596b3e" : T3}" font-family="var(--font-mono)">${WK[i].slice(0, 2)}</text>
       <rect class="hit" x="${X0 - 4}" y="0" width="${bw + 8}" height="${Hh}" fill="transparent" data-i="${i}"/>`;
     });
     svg.innerHTML = s;
     RAF(() => RAF(() => svg.querySelectorAll(".sb").forEach((b) => { b.setAttribute("y", b.dataset.y); b.setAttribute("height", b.dataset.h); })));
-    svg.querySelectorAll(".hit").forEach((h) => { h.onpointermove = (e) => { const i = +h.dataset.i; showTip(e.clientX, e.clientY, WK[i], [["Focused", fmtMin(WV[i]), "#fff"]]); }; h.onpointerleave = hideTip; });
+    svg.querySelectorAll(".hit").forEach((h) => { h.onpointermove = (e) => { const i = +h.dataset.i; showTip(e.clientX, e.clientY, WK[i], [["Focused", fmtMin(WV[i]), "#596b3e"]]); }; h.onpointerleave = hideTip; });
   }
 
   /* ---------- controls + clicks through to the real pages ---------- */

@@ -394,6 +394,9 @@ const MATH203: CourseDef = {
       title: "Functions (review)",
       source: `${M3.outline} — Chapter 1 review; ${M3.readme} (mock-final coverage: "Ch. 1–2 (functions, limits, continuity)")`,
       topics: [
+        t3("1.1", "Functions and their graphs", 1, null, [], {
+          source: "MATH203/02_Lecture_Notes_and_Slides/Wk01_Review_Chapter_1_slides.pdf — Section 1.1; MATH203/README.md — Week 1 review",
+        }),
         t3("1.2", "Combining functions; shifting and scaling graphs", 1, "p.18", ["1", "3", "5", "7", "9", "15", "17", "19", "21", "23", "25"]),
         t3("1.3", "Trigonometric functions", 1, "p.27", ["7", "9", "11", "15", "19", "25", "29", "37", "47", "49"]),
         t3("1.5", "Exponential functions", 1, "p.37", ["3", "7", "9", "11", "13", "15", "21", "25", "27", "33"]),
@@ -408,6 +411,10 @@ const MATH203: CourseDef = {
       topics: [
         t3("2.1", "Rates of change and tangent lines", 2, "p.106", ["1", "3", "5", "23", "25"]),
         t3("2.2", "Limit of a function and limit laws", 3, "p.71", ["3", "5", "13", "15", "19", "25", "27", "37", "55", "65"]),
+        t3("2.3", "The precise definition of a limit", 3, null, [], {
+          status: "unverified", examinable: false,
+          source: "MATH203/02_Lecture_Notes_and_Slides/Wk02_Slides_Chapter_2.pdf — Section 2.3. Present in lecture slides; not listed in the Section 01 outline. Confirm exam scope.",
+        }),
         t3("2.4", "One-sided limits", 3, "p.88", ["3", "7", "9", "15", "17", "19", "33", "37"]),
         t3("2.6", "Limits involving infinity; asymptotes", 3, "p.112", ["1", "9", "11", "21", "27", "35", "41", "71", "87", "89"]),
         t3("2.5", "Continuity", 4, "p.100", ["5", "13", "19", "29", "31", "41", "45", "49", "61"]),
@@ -441,7 +448,8 @@ const MATH203: CourseDef = {
         t3("4.1", "Extreme values of functions", 9, "p.227", ["5", "17", "23", "31", "37", "39", "53", "63", "69", "89"]),
         t3("4.2", "Mean Value Theorem (Rolle's theorem)", 9, null, [], {
           status: "unverified",
-          source: `${M3.readme} — the unofficial mock finals include a 5-mark MVT/Rolle bonus; 4.2 is not listed in the Section 01 outline. Confirm with the instructor.`,
+          examinable: false,
+          source: "MATH203/02_Lecture_Notes_and_Slides/Wk09_Slides_Chapter_4.pdf — Section 4.2. Present in lecture slides; not listed in the Section 01 outline. Confirm exam scope.",
         }),
         t3("4.3", "Monotonic functions", 10, "p.241", ["5", "7", "19", "27", "29", "54", "57", "61"]),
         t3("4.4", "Concavity and curve sketching", 10, "p.251", ["5", "9", "13", "17", "31", "37", "43", "81", "85", "99"]),

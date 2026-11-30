@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import { addMistakeAction, rateConfidenceAction, setCoverageAction, topicSummaryAction } from "@/app/actions";
 import { BAND_LABEL, CONFIDENCE_LABEL, COVERAGE_LABEL, COVERAGE_ORDER, type CoverageState, type MasteryBand } from "@/domain/mastery";
+import { coveragePercentage, masteryPercentage } from "@/domain/progress";
+import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { MistakeForm } from "./archive/journal";
 
@@ -19,6 +21,7 @@ type Summary = NonNullable<Extract<Awaited<ReturnType<typeof topicSummaryAction>
 export function TopicButton({ topicId, children, className, label }: { topicId: string; children: React.ReactNode; className?: string; label?: string }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => { setOpen(false); trigger.current?.focus(); }, []);
   return (
     <>
       <button ref={trigger} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={label} className={className}>
@@ -28,10 +31,7 @@ export function TopicButton({ topicId, children, className, label }: { topicId: 
         createPortal(
           <TopicPanel
             topicId={topicId}
-            onClose={() => {
-              setOpen(false);
-              trigger.current?.focus();
-            }}
+            onClose={close}
           />,
           document.body,
         )}
@@ -45,6 +45,7 @@ function TopicPanel({ topicId, onClose }: { topicId: string; onClose: () => void
   const [recording, setRecording] = useState(false);
   const [pending, start] = useTransition();
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -52,9 +53,18 @@ function TopicPanel({ topicId, onClose }: { topicId: string; onClose: () => void
       if (!live) return;
       if (r.ok) setS(r.data ?? null);
       else setError(r.error);
+    }).catch(() => {
+      if (live) setError("Could not load this topic. Refresh the page and try again.");
     });
     closeBtn.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key !== "Tab") return;
+      const focusable = Array.from(dialog.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), summary, [tabindex="0"]') ?? []).filter(el => el.getClientRects().length);
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       live = false;
@@ -87,13 +97,14 @@ function TopicPanel({ topicId, onClose }: { topicId: string; onClose: () => void
 
   const band = (s?.band ?? "not_enough_evidence") as MasteryBand;
   return (
-    <div className="nx-panel-root fixed inset-0 z-40 flex items-end justify-end sm:items-stretch">
+    <div className="nx-panel-root notia-topic-panel fixed inset-0 z-40 flex items-end justify-end sm:items-stretch">
       <button type="button" aria-label="Close topic panel" onClick={onClose} className="absolute inset-0 cursor-default bg-[rgba(26,26,26,0.18)]" tabIndex={-1} />
       <aside
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby="topic-panel-h"
-        className="relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[20px] bg-white text-[#1a1a1a] shadow-[0_-8px_40px_rgba(0,0,0,0.12)] sm:max-h-none sm:w-[440px] sm:rounded-none sm:rounded-l-[20px]"
+        className="relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[20px] bg-white text-[#1a1a1a] shadow-[0_-8px_40px_rgba(0,0,0,0.12)] sm:max-h-none sm:w-[560px] sm:rounded-none sm:rounded-l-[20px]"
       >
         <header className="flex items-start justify-between gap-3 border-b border-[rgba(26,26,26,0.1)] px-5 py-4">
           <div className="min-w-0">
@@ -108,15 +119,17 @@ function TopicPanel({ topicId, onClose }: { topicId: string; onClose: () => void
         </header>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+          {!s && !error && <p role="status">Loading topic details…</p>}
           {error && <p className="text-[14px] text-[#b42318]">{error}</p>}
           {s && (
             <>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/focus?topic=${s.id}`} className="inline-flex h-10 items-center rounded-[10px] bg-[#1a1a1a] px-4 text-[14px] text-white hover:opacity-90">
-                  Start a focus session
+                  Start practice
                 </Link>
+                <Link href={`/ai-study?topic=${s.id}`} className="notia-secondary-action inline-flex items-center px-4 text-[14px]">Assess this topic</Link>
                 <button type="button" onClick={() => setRecording((v) => !v)} aria-expanded={recording} className="inline-flex h-10 items-center rounded-[10px] border border-[rgba(26,26,26,0.16)] px-4 text-[14px] hover:bg-[rgb(246,246,246)]">
-                  Record a mistake
+                  Add mistake
                 </button>
               </div>
 
@@ -135,12 +148,19 @@ function TopicPanel({ topicId, onClose }: { topicId: string; onClose: () => void
                 </div>
               )}
 
-              <section aria-labelledby="tp-records" className="space-y-4">
-                <h3 id="tp-records" className="sr-only">
-                  Three separate records
-                </h3>
+              <section className="notia-topic-stats" aria-label="Topic overview">
+                <TopicStat label="Mastery" value={masteryPercentage({ band, score: s.score }) === null ? "Not assessed" : `${masteryPercentage({ band, score: s.score })}%`} detail={band === "not_enough_evidence" ? "More answers needed" : BAND_LABEL[band]} progress={masteryPercentage({ band, score: s.score })} />
+                <TopicStat label="Coverage" value={`${coveragePercentage(s.coverage)}%`} detail={COVERAGE_LABEL[s.coverage]} progress={coveragePercentage(s.coverage)} />
+                <TopicStat label="Answers logged" value={String(s.attempts)} detail={s.lastEvidence ? `Last: ${fmtDate(s.lastEvidence)}` : "No answers yet"} />
+                <TopicStat label="Confidence" value={s.confidence ? `${s.confidence} / 5` : "Not rated"} detail={s.confidence ? CONFIDENCE_LABEL[s.confidence] : "Your own rating"} />
+                <TopicStat label="Next review" value={s.nextReview ? fmtDate(s.nextReview) : "Not scheduled"} detail="Spaced practice" />
+                <TopicStat label="Open mistakes" value={String(s.openMistakes)} detail={s.openMistakes ? "Answers to revisit" : "No open mistakes"} />
+              </section>
+              <details className="notia-topic-controls">
+                <summary>Update coverage &amp; confidence</summary>
+                <div className="space-y-4 pt-4">
                 <label className="block space-y-1.5">
-                  <span className="block text-[13px] text-[rgba(26,26,26,0.6)]">Coverage: where this topic is in the syllabus for you</span>
+                  <span className="block text-[13px] text-[rgba(26,26,26,0.6)]">Coverage stage</span>
                   <select value={s.coverage} disabled={pending} onChange={(e) => setCoverage(e.target.value as CoverageState)} className="h-10 w-full rounded-[10px] border border-[rgba(26,26,26,0.18)] bg-white px-3 text-[14px]">
                     {COVERAGE_ORDER.map((c) => (
                       <option key={c} value={c}>
@@ -150,7 +170,7 @@ function TopicPanel({ topicId, onClose }: { topicId: string; onClose: () => void
                   </select>
                 </label>
                 <fieldset>
-                  <legend className="mb-1.5 text-[13px] text-[rgba(26,26,26,0.6)]">Confidence: how you feel (kept separate from mastery)</legend>
+                  <legend className="mb-1.5 text-[13px] text-[rgba(26,26,26,0.6)]">How confident do you feel?</legend>
                   <div className="flex gap-2">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
@@ -168,49 +188,31 @@ function TopicPanel({ topicId, onClose }: { topicId: string; onClose: () => void
                   </div>
                   <p className="mt-1 text-[12px] text-[rgba(26,26,26,0.55)]">{s.confidence ? CONFIDENCE_LABEL[s.confidence] : "Not rated yet"}</p>
                 </fieldset>
-                <div className="rounded-[14px] bg-[rgb(248,248,248)] p-3">
-                  <p className="text-[13px] text-[rgba(26,26,26,0.6)]">Demonstrated mastery: what the evidence shows</p>
-                  <p className="mt-0.5 text-[17px] font-medium">
-                    {BAND_LABEL[band]}
-                    {s.score != null && band !== "not_enough_evidence" && <span className="ml-2 text-[13px] font-normal text-[rgba(26,26,26,0.6)]">{Math.round(s.score * 100)}%</span>}
-                  </p>
-                  <p className="text-[12px] text-[rgba(26,26,26,0.55)]">
-                    {s.attempts} logged attempt{s.attempts === 1 ? "" : "s"}
-                    {s.lastEvidence ? ` · last ${new Date(s.lastEvidence).toLocaleDateString("en-CA", { month: "short", day: "numeric" })}` : ""}
-                    {band === "not_enough_evidence" ? " · needs at least 3 attempts to judge" : ""}
-                  </p>
                 </div>
-              </section>
-
-              <dl className="grid grid-cols-2 gap-3 text-[14px]">
-                <div>
-                  <dt className="text-[12px] text-[rgba(26,26,26,0.55)]">Next review</dt>
-                  <dd>{s.nextReview ?? "Not scheduled"}</dd>
-                </div>
-                <div>
-                  <dt className="text-[12px] text-[rgba(26,26,26,0.55)]">Open mistakes</dt>
-                  <dd>
-                    {s.openMistakes ? (
-                      <Link href="/archive" className="underline underline-offset-2">
-                        {s.openMistakes}
-                      </Link>
-                    ) : (
-                      "None"
-                    )}
-                  </dd>
-                </div>
-              </dl>
+              </details>
+              <details className="notia-topic-controls"><summary>Syllabus &amp; practice material</summary><div className="notia-topic-materials">
+                {s.week && <p>Teaching week {s.week}</p>}
+                {s.scopeStatus !== "confirmed" && <p>Extra study material · Confirm exam scope with your instructor.</p>}
+                {s.objectives.length > 0 && <section><h3>Learning objectives</h3><ul>{s.objectives.map(o => <li key={o.id}>{o.title}</li>)}</ul></section>}
+                {s.questions.length > 0 && <section><h3>Recommended problems</h3><ul>{s.questions.map(q => <li key={q.id}>{q.prompt}</li>)}</ul></section>}
+                {s.sourceRef && <p className="break-words">Source: {s.sourceRef}</p>}
+              </div></details>
+              <p className="notia-topic-explainer">Coverage tracks your syllabus stage. Mastery comes from your logged answers.</p>
 
               {s.course && (
                 <Link href={`/courses/${s.course.id}`} className="inline-block text-[14px] text-[rgba(26,26,26,0.7)] underline-offset-2 hover:text-[#1a1a1a] hover:underline">
                   Open in the {s.course.code} syllabus
                 </Link>
               )}
-              <p className="text-[12px] text-[rgba(26,26,26,0.5)]">The calculator and timer stay in the bottom-right corner while this is open.</p>
+
             </>
           )}
         </div>
       </aside>
     </div>
   );
+}
+
+function TopicStat({ label, value, detail, progress }: { label: string; value: string; detail: string; progress?: number | null }) {
+  return <div className="notia-stat-card"><p>{label}</p><strong>{value}</strong><span>{detail}</span>{progress != null && <progress aria-label={label} value={progress} max={100} />}</div>;
 }

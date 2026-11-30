@@ -5,15 +5,24 @@ import * as t from "@/db/schema";
 import { addPracticeExam, addMistake } from "@/server/journal";
 import { recomputeMastery } from "@/server/study";
 import { autoAdvanceCoverage, COVERAGE_ORDER, type CoverageState } from "@/domain/mastery";
+import {studyDiagramSchema,validateStudyDiagram} from "@/domain/study-diagram";
+import { workingReviewSchema } from "@/domain/ai-study";
 const uuid = z.string().uuid();
 export const learningEventSchema = z.object({
     eventId: uuid, courseId: uuid, kind: z.enum(["lesson", "mock_exam"]), title: z.string().trim().min(1).max(200),
     occurredAt: z.string().datetime({ offset: true }), source: z.string().trim().min(1).max(500),
+    studyMode:z.enum(["diagnostic","review","exam"]).optional(),
     minutes: z.number().int().min(0).max(600).default(0),
     coverage: z.array(z.object({ topicId: uuid, state: z.enum(["introduced", "learning", "practised"]) }).strict()).max(100).default([]),
-    attempts: z.array(z.object({ topicId: uuid, question: z.string().min(1).max(4000), studentAnswer: z.string().min(1).max(4000), correctAnswer: z.string().min(1).max(4000), correct: z.boolean(), difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]), hintLevel: z.enum(["none", "hint", "solution"]), explanation: z.string().max(2000).optional() }).strict()).max(100).default([]),
+    attempts: z.array(z.object({ topicId: uuid, question: z.string().min(1).max(4000), studentAnswer: z.string().min(1).max(4000), correctAnswer: z.string().min(1).max(4000), correct: z.boolean(), difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]), hintLevel: z.enum(["none", "hint", "solution"]), explanation: z.string().max(2000).optional(), marks:z.number().min(0).max(100000).optional(), totalMarks:z.number().positive().max(100000).optional(), workingReview:workingReviewSchema.optional(), diagram:studyDiagramSchema.optional(), notesUsed:z.boolean().optional(), responseKind:z.enum(["answer","dont_know"]).optional() }).strict()).max(100).default([]),
     exam: z.object({ marks: z.number().min(0), totalMarks: z.number().positive(), difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]).default(2) }).strict().optional(),
 }).strict().superRefine((e, ctx) => {
+    for(const attempt of e.attempts) if((attempt.marks===undefined)!==(attempt.totalMarks===undefined) || (attempt.marks!==undefined && attempt.totalMarks!==undefined && attempt.marks>attempt.totalMarks)) ctx.addIssue({code:"custom",message:"Practice marks need a valid score and total"});
+    for(const attempt of e.attempts) {
+      if(attempt.diagram)try{validateStudyDiagram(attempt.diagram);}catch{ctx.addIssue({code:"custom",message:"Invalid question diagram"});}
+      if(attempt.notesUsed && attempt.hintLevel==="none") ctx.addIssue({code:"custom",message:"Notes-assisted answers cannot count as independent"});
+      if(attempt.responseKind==="dont_know" && (attempt.correct || (attempt.marks ?? 0)>0)) ctx.addIssue({code:"custom",message:"Unanswered questions cannot earn marks"});
+    }
     if (e.kind === "mock_exam" && !e.exam)
         ctx.addIssue({ code: "custom", message: "Mock exams need marks and total marks" });
     if (e.kind === "lesson" && e.exam)
@@ -60,7 +69,8 @@ export async function saveLearningEvent(db: Db, userId: string, raw: unknown) {
             examId = exam.id;
         }
         for (const a of event.attempts) {
-            await tx.insert(t.questionAttempts).values({ userId, topicId: a.topicId, correct: a.correct, difficulty: a.difficulty, hintLevel: a.hintLevel, attemptedAt: when });
+            const [question] = await tx.insert(t.practiceQuestions).values({ userId, courseId: event.courseId, topicId: a.topicId, prompt: a.question, difficulty: a.difficulty, origin: "ai_generated", status: "confirmed", sourceRef: event.source }).returning({ id: t.practiceQuestions.id });
+            await tx.insert(t.questionAttempts).values({ userId, topicId: a.topicId, questionId: question.id, correct: a.correct, difficulty: a.difficulty, hintLevel: a.hintLevel, attemptedAt: when });
             if (!a.correct)
                 await addMistake(tx as unknown as Db, userId, { topicId: a.topicId, question: a.question, studentAnswer: a.studentAnswer, correctAnswer: a.correctAnswer, explanation: a.explanation, category: "other" });
         }

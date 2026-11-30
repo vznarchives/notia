@@ -1,12 +1,17 @@
+import { FALL_2026_FINALS, finalScheduleSource } from "./fall2026-finals";
+import { reconcileLectureTopics } from "./reconcile-lecture-topics";
 import fs from "node:fs";
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
-import { CROSS_COURSE_PREREQS, DRIVE_ROOT, FALL_2026_COURSES, TERM } from "./fall2026-data";
+import { CROSS_COURSE_PREREQS, DRIVE_ROOT as ORIGINAL_DRIVE_ROOT, FALL_2026_COURSES, TERM } from "./fall2026-data";
 import { ensureGreenhouse } from "../greenhouse";
 import { teachingWeek } from "../planner";
 import { isoDayInTz } from "@/domain/dates";
+
+// Keep the original source provenance while allowing a different local mount.
+const DRIVE_ROOT = process.env.NOTIA_COURSE_ROOT || ORIGINAL_DRIVE_ROOT;
 
 export interface ImportReport {
   driveReadable: boolean;
@@ -98,6 +103,7 @@ export async function importFall2026(db: Db, userId: string, opts: { includeReco
         .where(and(eq(t.courses.userId, userId), eq(t.courses.code, c.code), eq(t.courses.termId, term.id)));
       if (existing.length) {
         report.coursesSkipped.push(c.code);
+        report.topics += (await reconcileLectureTopics(tx, userId, existing[0].id)).length;
         const topics = await tx.select().from(t.syllabusTopics).where(eq(t.syllabusTopics.courseId, existing[0].id));
         for (const tp of topics) if (tp.code) topicIdByCourseKey.set(`${c.code}:${tp.level === "topic" && c.code === "PHYS204" ? `L${tp.code}` : tp.code}`, tp.id);
         continue;
@@ -224,6 +230,7 @@ export async function importFall2026(db: Db, userId: string, opts: { includeReco
       // Assessments (+ exam coverage, + recorded results)
       const courseTopics = await tx.select().from(t.syllabusTopics).where(and(eq(t.syllabusTopics.courseId, course.id), eq(t.syllabusTopics.level, "topic")));
       for (const a of c.assessments) {
+        const confirmedFinal = a.kind === "final" ? FALL_2026_FINALS[c.code.replace(/\s/g, "")] : undefined;
         const [row] = await tx
           .insert(t.assessments)
           .values({
@@ -232,10 +239,10 @@ export async function importFall2026(db: Db, userId: string, opts: { includeReco
             categoryKey: a.categoryKey,
             title: a.title,
             kind: a.kind,
-            dueAt: a.dueAt ? new Date(a.dueAt) : null,
-            dateStatus: a.dueAt ? "confirmed" : "tba",
+            dueAt: confirmedFinal ? new Date(confirmedFinal.startsAt) : a.dueAt ? new Date(a.dueAt) : null,
+            dateStatus: confirmedFinal || a.dueAt ? "confirmed" : "tba",
             maxPoints: a.maxPoints,
-            sourceRef: [a.source, a.dateNote].filter(Boolean).join(" · "),
+            sourceRef: confirmedFinal ? [a.source, finalScheduleSource(confirmedFinal)].join(" · ") : [a.source, a.dateNote].filter(Boolean).join(" · "),
           })
           .returning();
         report.assessments++;

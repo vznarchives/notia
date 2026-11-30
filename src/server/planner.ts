@@ -1,3 +1,4 @@
+import { assessmentCompletionMarks,setAssessmentCompletion } from "./assessment-completion";
 import { and, asc, eq, gte, inArray, isNull, lt, ne } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
@@ -55,6 +56,7 @@ export async function loadPlannerContext(db: Db, userId: string, today: string) 
       prerequisiteIds: prereqs.filter((p) => p.topicId === tp.id).map((p) => p.prerequisiteTopicId),
     }));
 
+  const completedIds=new Set((await assessmentCompletionMarks(db,userId)).map(m=>m.assessmentId));
   const resultBy = new Map(results.map((r) => [r.assessmentId, r]));
   const exams: PlannerExam[] = [];
   const deadlines: { id: string; courseId: string; courseCode: string; title: string; dueOn: string; hasResult: boolean }[] = [];
@@ -78,7 +80,7 @@ export async function loadPlannerContext(db: Db, userId: string, today: string) 
         topicIds: aTopics.filter((x) => x.assessmentId === a.id).map((x) => x.topicId),
       });
     } else if (due) {
-      deadlines.push({ id: a.id, courseId: a.courseId, courseCode: c.code, title: a.title, dueOn: due, hasResult: resultBy.has(a.id) });
+      deadlines.push({ id: a.id, courseId: a.courseId, courseCode: c.code, title: a.title, dueOn: due, hasResult: resultBy.has(a.id) || completedIds.has(a.id) });
     }
   }
   const currentWeekByCourse: Record<string, number | null> = {};
@@ -225,7 +227,7 @@ export async function rescheduleTask(db: Db, userId: string, taskId: string, toD
 }
 
 export async function updateTask(db: Db, userId: string, taskId: string, patch: { title?: string; durationMin?: number; pinned?: boolean; status?: "planned" | "done" | "skipped" }) {
-  await ownTask(db, userId, taskId);
+  const task=await ownTask(db, userId, taskId);
   const set: Partial<typeof t.studyTasks.$inferInsert> = {};
   if (patch.title != null) set.title = patch.title.slice(0, 200);
   if (patch.durationMin != null) set.durationMin = Math.max(5, Math.min(240, Math.round(patch.durationMin)));
@@ -234,7 +236,13 @@ export async function updateTask(db: Db, userId: string, taskId: string, patch: 
     set.status = patch.status;
     set.completedAt = patch.status === "done" ? new Date() : null;
   }
-  await db.update(t.studyTasks).set(set).where(eq(t.studyTasks.id, taskId));
+  await db.transaction(async tx=>{
+    await tx.update(t.studyTasks).set(set).where(and(eq(t.studyTasks.id,taskId),eq(t.studyTasks.userId,userId)));
+    if(task.kind==="deadline" && task.assessmentId && (patch.status==="done" || (patch.status==="planned" && task.status==="done"))){
+      const [assessment]=await tx.select().from(t.assessments).where(and(eq(t.assessments.id,task.assessmentId),eq(t.assessments.userId,userId)));
+      if(assessment && ["quiz","assignment"].includes(assessment.kind))await setAssessmentCompletion(tx as unknown as Db,userId,task.assessmentId,patch.status==="done" ? "done" : null);
+    }
+  });
 }
 
 export async function addCustomTask(

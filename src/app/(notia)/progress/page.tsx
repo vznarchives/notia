@@ -1,183 +1,175 @@
+import { phys204Category } from "@/domain/phys204-syllabus";
 import Link from "next/link";
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, count, max } from "drizzle-orm";
+import { Search, BookOpen } from "lucide-react";
 import { getDb } from "@/db/client";
 import * as t from "@/db/schema";
 import { requireUser } from "@/server/auth";
+import { studyPracticeScores } from "@/server/ai-study";
 import { studyStats } from "@/server/stats";
 import { isoDayInTz } from "@/domain/dates";
-import { BAND_LABEL, CONFIDENCE_LABEL, COVERAGE_LABEL, type CoverageState, type MasteryBand } from "@/domain/mastery";
+import { type CoverageState, type MasteryBand } from "@/domain/mastery";
+import { isMastered, percentage, progressSummary } from "@/domain/progress";
 import { StudyBento } from "@/components/stats/study-bento";
-import { cn } from "@/lib/utils";
-import { TopicButton } from "../topic-panel";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
 import { ProgressFrame } from "./frame";
+import { PercentBar, TopicProgressRow, type ProgressTopic } from "./topic-progress";
 
 export const metadata = { title: "Learning Progress" };
+const FILTERS = [
+  { key: "all", label: "All topics" },
+  { key: "not_mastered", label: "Not yet mastered" },
+  { key: "unassessed", label: "Not assessed" },
+  { key: "mastered", label: "Mastered" },
+  { key: "attention", label: "Needs review" },
+] as const;
+type Filter = (typeof FILTERS)[number]["key"];
+const needsReview = (topic: ProgressTopic) => topic.reviewDue || topic.openMistakes > 0 || topic.band === "emerging" || topic.band === "developing";
 
-const fmt = (d: Date | null) => (d ? d.toLocaleDateString("en-CA", { month: "short", day: "numeric" }) : "—");
-const SHOWS = ["attention", "unassessed", "all"] as const;
-
-/**
- * Learning Progress, Topics tab: one row per topic with coverage, confidence and demonstrated mastery kept
- * apart. Filters answer "what needs attention?" first. Each row can start a focus session on that topic.
- */
-export default async function ProgressPage({ searchParams }: { searchParams: Promise<{ show?: string; course?: string }> }) {
+export default async function ProgressPage({ searchParams }: { searchParams: Promise<{ show?: string; course?: string; q?: string }> }) {
   const sp = await searchParams;
   const user = await requireUser();
   const db = await getDb();
-  const today = isoDayInTz(new Date(), user.timezone ?? "America/Montreal");
-  const [courses, topics, coverage, mastery, ratings, reviews, mistakes, stats] = await Promise.all([
+  const timezone = user.timezone ?? "America/Montreal";
+  const today = isoDayInTz(new Date(), timezone);
+  const [courses, nodes, coverage, mastery, ratings, reviews, mistakes, stats, aiScores, evidence] = await Promise.all([
     db.select().from(t.courses).where(and(eq(t.courses.userId, user.id), isNull(t.courses.archivedAt))).orderBy(asc(t.courses.code)),
-    db.select().from(t.syllabusTopics).where(and(eq(t.syllabusTopics.userId, user.id), eq(t.syllabusTopics.level, "topic"))).orderBy(asc(t.syllabusTopics.position)),
+    db.select().from(t.syllabusTopics).where(eq(t.syllabusTopics.userId, user.id)).orderBy(asc(t.syllabusTopics.position), asc(t.syllabusTopics.title)),
     db.select().from(t.topicCoverage).where(eq(t.topicCoverage.userId, user.id)),
     db.select().from(t.topicMastery).where(eq(t.topicMastery.userId, user.id)),
     db.select().from(t.confidenceRatings).where(eq(t.confidenceRatings.userId, user.id)).orderBy(desc(t.confidenceRatings.createdAt)),
     db.select().from(t.reviewSchedules).where(eq(t.reviewSchedules.userId, user.id)),
-    db.select({ topicId: t.mistakeRecords.topicId, resolved: t.mistakeRecords.resolved }).from(t.mistakeRecords).where(eq(t.mistakeRecords.userId, user.id)),
+    db.select({ topicId: t.mistakeRecords.topicId }).from(t.mistakeRecords).where(and(eq(t.mistakeRecords.userId, user.id), eq(t.mistakeRecords.resolved, false))),
     studyStats(db, user.id),
+    studyPracticeScores(db,user.id),
+    db.select({topicId:t.questionAttempts.topicId,attempts:count(),last:max(t.questionAttempts.attemptedAt)}).from(t.questionAttempts).where(eq(t.questionAttempts.userId,user.id)).groupBy(t.questionAttempts.topicId),
   ]);
-  const covBy = new Map(coverage.map((c) => [c.topicId, c.state as CoverageState]));
-  const mBy = new Map(mastery.map((m) => [m.topicId, m]));
-  const confBy = new Map<string, number>();
-  for (const r of ratings) if (!confBy.has(r.topicId)) confBy.set(r.topicId, r.rating);
-  const revBy = new Map(reviews.map((r) => [r.topicId, r.dueOn]));
-  const openMistakes = new Map<string, number>();
-  for (const m of mistakes) if (!m.resolved) openMistakes.set(m.topicId, (openMistakes.get(m.topicId) ?? 0) + 1);
-  const courseOf = new Map(courses.map((c) => [c.id, c]));
-
-  const rows = topics
-    .filter((x) => courseOf.has(x.courseId))
-    .sort((a, b) => courseOf.get(a.courseId)!.code.localeCompare(courseOf.get(b.courseId)!.code) || a.position - b.position)
-    .map((x) => {
-      const m = mBy.get(x.id);
-      const band = (m?.band ?? "not_enough_evidence") as MasteryBand;
-      const due = revBy.get(x.id);
-      const attention: string[] = [];
-      if (due && due <= today) attention.push("review due");
-      if (band === "emerging" || band === "developing") attention.push(`mastery ${BAND_LABEL[band].toLowerCase()}`);
-      if (openMistakes.get(x.id)) attention.push(`${openMistakes.get(x.id)} open mistake${openMistakes.get(x.id) === 1 ? "" : "s"}`);
-      return { x, course: courseOf.get(x.courseId)!, m, band, conf: confBy.get(x.id), due, cov: covBy.get(x.id) ?? "not_started", attention };
-    });
-  const counts = { attention: rows.filter((r) => r.attention.length).length, unassessed: rows.filter((r) => r.band === "not_enough_evidence").length, all: rows.length };
-  const show = (SHOWS as readonly string[]).includes(sp.show ?? "") ? (sp.show as (typeof SHOWS)[number]) : counts.attention ? "attention" : "all";
-  const course = courses.find((c) => c.code === sp.course) ?? null;
-  const visible = rows.filter((r) => (!course || r.course.id === course.id) && (show === "all" || (show === "attention" ? r.attention.length > 0 : r.band === "not_enough_evidence")));
-  const q = (o: { show?: string; course?: string | null }) => {
+  const coverageBy = new Map(coverage.map(x => [x.topicId, x.state as CoverageState]));
+  const masteryBy = new Map(mastery.map(x => [x.topicId, x]));
+  const evidenceBy = new Map(evidence.map(x=>[x.topicId,x]));
+  const confidenceBy = new Map<string, number>();
+  for (const rating of ratings) if (!confidenceBy.has(rating.topicId)) confidenceBy.set(rating.topicId, rating.rating);
+  const reviewBy = new Map(reviews.map(x => [x.topicId, x.dueOn]));
+  const mistakesBy = new Map<string, number>();
+  for (const mistake of mistakes) mistakesBy.set(mistake.topicId, (mistakesBy.get(mistake.topicId) ?? 0) + 1);
+  const nodeBy = new Map(nodes.map(x => [x.id, x]));
+  const children = new Map<string | null, typeof nodes>();
+  for (const node of nodes) children.set(node.parentId, [...(children.get(node.parentId) ?? []), node]);
+  const ordered: typeof nodes = [];
+  const visited = new Set<string>();
+  function visit(node: (typeof nodes)[number]) {
+    if (visited.has(node.id)) return;
+    visited.add(node.id); ordered.push(node);
+    for (const child of children.get(node.id) ?? []) visit(child);
+  }
+  for (const node of nodes) if (!node.parentId || !nodeBy.has(node.parentId)) visit(node);
+  for (const node of nodes) visit(node);
+  const activeIds = new Set(courses.map(x => x.id));
+  const rows: ProgressTopic[] = ordered.filter(x => activeIds.has(x.courseId) && x.status==="confirmed" && x.level === "topic").map(node => {
+    const m = masteryBy.get(node.id);
+    const reviewOn = reviewBy.get(node.id) ?? null;
+    const ancestors: string[] = [];
+    const seen = new Set([node.id]);
+    let parent = node.parentId ? nodeBy.get(node.parentId) : undefined;
+    while (parent && !seen.has(parent.id) && parent.courseId === node.courseId) {
+      seen.add(parent.id);
+      ancestors.unshift(`${parent.code ? `${parent.code} · ` : ""}${parent.title}`);
+      parent = parent.parentId ? nodeBy.get(parent.parentId) : undefined;
+    }
+    return {
+      id: node.id, title: node.title, code: node.code, courseId: node.courseId,
+      group: courses.find(c=>c.id===node.courseId)?.code==="PHYS204" ? phys204Category(node.code) : ancestors.join(" / ") || "Course topics",
+      coverage: coverageBy.get(node.id) ?? "not_started",
+      band: (m?.band ?? "not_enough_evidence") as MasteryBand,
+      score: m?.score ?? null, attempts: Number(evidenceBy.get(node.id)?.attempts ?? 0),
+      confidence: confidenceBy.get(node.id) ?? null, reviewOn,
+      reviewDue: !!reviewOn && reviewOn <= today,
+      openMistakes: mistakesBy.get(node.id) ?? 0, lastAssessed: evidenceBy.get(node.id)?.last ?? null,
+    };
+  });
+  const course = courses.find(x => x.code === sp.course) ?? null;
+  const scoped = rows.filter(x => !course || x.courseId === course.id);
+  const summary = progressSummary(rows);
+  const aiScore=Object.entries(aiScores).filter(([id])=>activeIds.has(id)).reduce((sum,[,s])=>({marks:sum.marks+s.marks,totalMarks:sum.totalMarks+s.totalMarks,answers:sum.answers+s.answers}),{marks:0,totalMarks:0,answers:0});
+  const search = typeof sp.q === "string" ? sp.q.trim().slice(0, 200) : "";
+  const show: Filter = FILTERS.some(x => x.key === sp.show) ? sp.show as Filter : "all";
+  const searched = scoped.filter(x => `${x.title} ${x.code ?? ""} ${x.group}`.toLowerCase().includes(search.toLowerCase()));
+  const matches = (topic: ProgressTopic, filter: Filter) => filter === "all" || (filter === "not_mastered" ? !isMastered(topic.band) : filter === "unassessed" ? topic.attempts === 0 && topic.band === "not_enough_evidence" : filter === "mastered" ? isMastered(topic.band) : needsReview(topic));
+  const visible = searched.filter(x => matches(x, show));
+  const href = (filter = show, code: string | null = course?.code ?? null, query = search) => {
     const p = new URLSearchParams();
-    const s = o.show ?? show;
-    const c = o.course === undefined ? course?.code : o.course;
-    if (s !== "all" || sp.show) p.set("show", s);
-    if (c) p.set("course", c);
-    const str = p.toString();
-    return str ? `/progress?${str}` : "/progress";
+    if (filter !== "all") p.set("show", filter);
+    if (code) p.set("course", code);
+    if (query) p.set("q", query);
+    return `/progress${p.size ? `?${p}` : ""}`;
   };
-  const chip = (on: boolean) => cn("rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap", on ? "bg-[#1a1a1a] text-white" : "bg-white text-[rgba(26,26,26,0.7)] hover:text-[#1a1a1a]");
-  const tested = rows.filter((r) => ["independently_tested", "completed"].includes(r.cov)).length;
-  const mastered = rows.filter((r) => r.band === "proficient" || r.band === "secure").length;
-
   return (
-    <ProgressFrame
-      active="topics"
-      context={`${tested} of ${rows.length} topics tested on your own, ${mastered} mastered. ${counts.attention ? `${counts.attention} need attention.` : "Nothing needs attention right now."} Confidence is how you feel; mastery is what the evidence shows.`}
-    >
-      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex gap-1.5 overflow-x-auto" role="group" aria-label="Show">
-          <Link href={q({ show: "attention" })} aria-current={show === "attention" ? "true" : undefined} className={chip(show === "attention")}>
-            Needs attention · {counts.attention}
-          </Link>
-          <Link href={q({ show: "unassessed" })} aria-current={show === "unassessed" ? "true" : undefined} className={chip(show === "unassessed")}>
-            Not assessed · {counts.unassessed}
-          </Link>
-          <Link href={q({ show: "all" })} aria-current={show === "all" ? "true" : undefined} className={chip(show === "all")}>
-            All · {counts.all}
-          </Link>
+    <ProgressFrame active="topics" context="Find what to practise next, one subject at a time.">
+      <p className="np-overview-scope">Overall progress · Confirmed topics across all subjects</p>
+      <section aria-label="Progress overview" className={"np-summaryGrid"}>
+        <Card className={"np-metric"}>
+          <p className={"np-metricLabel"}>Topics assessed</p>
+          <p className={"np-metricValue"}>{summary.assessedPercent}%</p>
+          <PercentBar value={summary.assessedPercent} label="Percentage of topics assessed" />
+          <p className={"np-metricDetail"}>{summary.assessed} of {summary.total} topics · {summary.learning} still building mastery</p>
+        </Card>
+        <Metric label="Mastered" count={summary.mastered} detail="Confirmed by repeated answer evidence" href={href("mastered", null, "")} />
+        <Metric label="Not assessed" count={summary.unassessed} detail="No saved answers yet" href={href("unassessed", null, "")} />
+        <Metric label="Reviews due" count={summary.reviewDue} detail={`${summary.openMistakes} unresolved mistake${summary.openMistakes===1 ? "" : "s"}`} href={href("attention", null, "")} />
+      </section>
+      <p className="np-overview-scope">A saved assessment updates Topics assessed. Mastery needs at least 3 answers per topic. Guided practice is excluded.</p>
+      {aiScore.answers>0 && <section className="np-ai-score-summary" aria-label="Saved practice score"><div><strong>Practice · {percentage(aiScore.marks,aiScore.totalMarks)}%</strong><p>{aiScore.marks}/{aiScore.totalMarks} marks · {aiScore.answers} saved {aiScore.answers===1 ? "answer" : "answers"}</p></div><span>Practice score · Separate from mastery and course grades</span><Link href="/ai-study">Continue practice →</Link></section>}
+      <section aria-label="Progress by subject" className={"np-subjects"}>
+        {courses.map(c => {
+          const s = progressSummary(rows.filter(x => x.courseId === c.id));
+          return <Link key={c.id} href={href("all", c.code, "")} aria-label={`Show all ${c.code} topics`}>
+            <Card className={"np-subject"}>
+              <div className="flex items-center justify-between gap-4"><span className="text-base font-semibold">{c.code}</span><span className="text-lg font-semibold tabular-nums">{s.assessed} / {s.total} assessed</span></div>
+              <p className={"np-metricDetail"}>{c.title}</p>
+              <PercentBar value={s.assessedPercent} label={`${c.code} topics assessed`} />
+              <p className={"np-metricDetail"}>{s.mastered} mastered · {s.learning} building mastery · {s.unassessed} not assessed</p>
+            </Card>
+          </Link>;
+        })}
+      </section>
+      <section aria-label="Topic explorer">
+        <div className={"np-sectionHeading"}>
+          <div><h2>Explore your topics</h2><p>Choose a subject, then find the topics you want to work on.</p></div>
+          <form action="/progress" className="flex w-full gap-2 sm:w-auto" role="search">
+            {course && <input type="hidden" name="course" value={course.code} />}{show !== "all" && <input type="hidden" name="show" value={show} />}
+            <label className="relative min-w-0 flex-1"><span className="sr-only">Search topics</span><Search size={17} className="absolute left-3 top-3.5 text-stone-500" aria-hidden /><Input type="search" name="q" defaultValue={search} placeholder="Search topics or chapters" className="h-11 bg-white pl-10 text-base sm:w-64" /></label>
+            <Button type="submit" className="h-11 px-4">Search</Button>
+          </form>
         </div>
-        <div className="flex gap-1.5 overflow-x-auto" role="group" aria-label="Course">
-          <Link href={q({ course: null })} aria-current={!course ? "true" : undefined} className={chip(!course)}>
-            All courses
-          </Link>
-          {courses.map((c) => (
-            <Link key={c.id} href={q({ course: c.code })} aria-current={course?.id === c.id ? "true" : undefined} className={chip(course?.id === c.id)}>
-              {c.code}
-            </Link>
-          ))}
+        <Card className={"np-filters"}>
+          <div className={"np-filterRow"} role="group" aria-label="Course filter"><Link href={href(show, null)} className={"np-filter"} aria-current={!course ? "true" : undefined}>All subjects</Link>{courses.map(c => <Link key={c.id} href={href(show, c.code)} className={"np-filter"} aria-current={course?.id === c.id ? "true" : undefined}>{c.code}</Link>)}</div>
+          <div className={"np-filterRow"} role="group" aria-label="Mastery filter">{FILTERS.map(f => <Link key={f.key} href={href(f.key)} className={"np-filter"} aria-current={show === f.key ? "true" : undefined}>{f.label}<span className="tabular-nums opacity-60">{searched.filter(x => matches(x, f.key)).length}</span></Link>)}</div>
+        </Card>
+        <div className={"np-resultCount"}><p>Showing <strong>{visible.length}</strong> of {scoped.length} topics{search ? ` matching “${search}”` : ""}{course ? ` in ${course.code}` : ""}.</p>{(search || course || show !== "all") && <Link href="/progress" className="underline underline-offset-4">Reset filters</Link>}</div>
+        <div className="space-y-6">
+          {courses.map(c => {
+            const courseRows = visible.filter(x => x.courseId === c.id);
+            if (!courseRows.length) return null;
+            const groups = new Map<string, ProgressTopic[]>();
+            for (const row of courseRows) groups.set(row.group, [...(groups.get(row.group) ?? []), row]);
+            return <section key={c.id} aria-label={`${c.code} topics`}>
+              <Card className={"np-courseList"}>
+                <div className={"np-courseHeading"}><div><h3>{c.code} <span className="font-normal text-stone-500">· {c.title}</span></h3><p>{courseRows.length} topic{courseRows.length === 1 ? "" : "s"} shown</p></div><Link href={`/courses/${c.id}`} className="text-sm text-stone-600 underline underline-offset-4">View syllabus</Link></div>
+                {[...groups].map(([name, items], index) => <details key={name} open={!!search || show !== "all" || (course?.id === c.id && index === 0)} className={"np-group"}><summary><span className="ml-2">{name}</span><span className="ml-2 font-normal text-stone-400">{items.length} topics</span></summary><ul>{items.map(topic => <TopicProgressRow key={topic.id} topic={topic} timezone={timezone} />)}</ul></details>)}
+              </Card>
+            </section>;
+          })}
+          {!visible.length && <Card className="items-center px-6 py-12 text-center"><BookOpen size={28} className="text-stone-400" aria-hidden /><h3 className="text-lg font-medium">{rows.length ? "No topics match these filters" : "Start with your course syllabus"}</h3><p className="max-w-lg text-base text-stone-500">{rows.length ? "Try a different subject, search term, or mastery filter." : "Import your syllabus or add topics to a course. Every topic will appear here, including those you have not started."}</p><Link href={rows.length ? "/progress" : "/courses"} className="text-sm font-medium underline underline-offset-4">{rows.length ? "Show all topics" : "Open My Courses"}</Link></Card>}
         </div>
-      </div>
-
-      <div className="nx-card overflow-hidden">
-        <div className="hidden grid-cols-[2fr_1fr_1fr_1.1fr_0.8fr_0.8fr_auto] gap-3 border-b border-[var(--border)] px-6 py-2.5 lg:grid">
-          {["Topic", "Coverage", "Confidence", "Demonstrated mastery", "Last assessed", "Next review", ""].map((h) => (
-            <span key={h} className="nx-mono text-[11px] text-[rgba(26,26,26,0.5)]">
-              {h}
-            </span>
-          ))}
-        </div>
-        <ul>
-          {visible.map(({ x, course: c, m, band, conf, due, cov, attention }) => (
-            <li key={x.id} className="grid grid-cols-1 items-start gap-x-3 gap-y-2 border-b border-[var(--border)] px-4 py-3 last:border-b-0 md:px-6 lg:grid-cols-[2fr_1fr_1fr_1.1fr_0.8fr_0.8fr_auto] lg:items-center">
-              <div className="min-w-0">
-                <p className="text-[15px] [overflow-wrap:anywhere]">
-                  <span className="mr-1.5 font-mono text-[12px] text-[rgba(26,26,26,0.5)]">{c.code}</span>
-                  {x.code && <span className="mr-1 text-[rgba(26,26,26,0.55)]">{x.code}</span>}
-                  {x.title}
-                </p>
-                {attention.length > 0 && <p className="text-[12px] text-[rgba(26,26,26,0.6)]">{attention.join(" · ")}</p>}
-                {/* phones: the three records on one line instead of five labelled fields */}
-                <p className="mt-0.5 text-[13px] text-[rgba(26,26,26,0.62)] lg:hidden">
-                  {COVERAGE_LABEL[cov]} · {conf ? `confidence ${conf}` : "not rated"} · {BAND_LABEL[band]}
-                  {due && due <= today ? " · review due" : ""}
-                </p>
-              </div>
-              <Cell label="Coverage">{COVERAGE_LABEL[cov]}</Cell>
-              <Cell label="Confidence">{conf ? `${conf} · ${CONFIDENCE_LABEL[conf]}` : <span className="text-[rgba(26,26,26,0.5)]">Not rated</span>}</Cell>
-              <Cell label="Mastery">
-                {BAND_LABEL[band]}
-                {m?.score != null && band !== "not_enough_evidence" && <span className="ml-1 text-[12px] text-[rgba(26,26,26,0.5)]">{Math.round(m.score * 100)}% · {m.attemptCount} attempts</span>}
-              </Cell>
-              <Cell label="Last assessed">{fmt(m?.lastEvidenceAt ?? null)}</Cell>
-              <Cell label="Next review">{due ? (due <= today ? "Due now" : due) : "—"}</Cell>
-              <div className="flex gap-2">
-                <Link href={`/focus?topic=${x.id}`} className="inline-flex h-8 items-center rounded-[9px] bg-[#1a1a1a] px-3 text-[13px] text-white hover:opacity-90">
-                  Start
-                </Link>
-                <TopicButton topicId={x.id} label={`Details for ${x.title}: coverage, confidence, mastery`} className="inline-flex h-8 items-center rounded-[9px] border border-[var(--border)] bg-white px-3 text-[13px] hover:bg-[rgb(246,246,246)]">
-                  Details
-                </TopicButton>
-              </div>
-            </li>
-          ))}
-          {!visible.length && (
-            <li className="px-6 py-6 text-[15px] text-[rgba(26,26,26,0.7)]">
-              {show === "attention" ? (
-                <>
-                  Nothing needs attention{course ? ` in ${course.code}` : ""}: no reviews due, no weak mastery, no open mistakes.{" "}
-                  <Link href={q({ show: "all" })} className="underline underline-offset-2">
-                    Show all topics
-                  </Link>
-                </>
-              ) : (
-                "No topics here."
-              )}
-            </li>
-          )}
-        </ul>
-      </div>
-      <p className="mt-3 px-1 text-[13px] text-[rgba(26,26,26,0.55)]">Studying a topic never marks it mastered: mastery needs at least three logged attempts, and Secure needs correct answers spaced over time. Open Details on any topic to rate confidence, change coverage or record a mistake.</p>
-
-      <details className="nx-card mt-6">
-        <summary className="cursor-pointer list-none px-5 py-4 text-[16px] font-medium hover:bg-[rgb(250,250,250)] md:px-6 [&::-webkit-details-marker]:hidden">Study statistics · focus time, attempts and mastery over time</summary>
-        <div className="border-t border-[var(--border)] p-4 md:p-6">
-          <StudyBento data={stats} title="Your study" subtitle="From logged work only" />
-        </div>
-      </details>
+      </section>
+      <details className={"np-help"}><summary>What do the percentages mean?</summary><div className={"np-helpContent"}><p><strong>Topics mastered</strong> is the share of topics with Proficient or Secure evidence. It is {summary.mastered} out of {summary.total} across your subjects. {summary.started} topics have been started ({percentage(summary.started, summary.total)}%).</p><p><strong>Study coverage</strong> follows six stages: Not started (0%), Introduced (20%), Learning (40%), Practising (60%), Independently tested (80%), Covered (100%). This is how far you have worked through the topic.</p><p><strong>Mastery evidence</strong> comes from your answers, weighted for hints, difficulty, and recency. Not assessed means no saved answer evidence. After an answer is saved, mastery may still need more evidence; this is not a zero score. At least three attempts and enough recent evidence are required. Secure also needs an independent medium or hard answer and spaced-retention evidence. Confidence is a separate self-rating in Details.</p></div></details>
+      <details className={"np-help"}><summary>More study statistics</summary><div className={"np-helpContent"}><StudyBento data={stats} title="Your study" subtitle="From logged work only" /></div></details>
     </ProgressFrame>
   );
 }
-
-function Cell({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <p className="text-[14px] max-lg:hidden">
-      <span className="block text-[11px] text-[rgba(26,26,26,0.5)] lg:hidden">{label}</span>
-      {children}
-    </p>
-  );
+function Metric({ label, count, detail, href }: { label: string; count: number; detail: string; href: string }) {
+  return <Link href={href}><Card className={"np-metric"}><p className={"np-metricLabel"}>{label}</p><p className={"np-metricValue"}>{count}</p><p className={"np-metricDetail"}>{detail}</p></Card></Link>;
 }

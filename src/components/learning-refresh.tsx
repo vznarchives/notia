@@ -7,7 +7,9 @@ export function LearningRefresh(){
  useEffect(()=>{
   const controller=new AbortController();let checking=false;
   async function check(){
-   if(document.visibilityState!=="visible"||checking)return;checking=true;
+   // Keep the current question, submitted working and solution visible until manual navigation.
+   // The next check after leaving the question will pick up any deferred activity.
+   if(document.visibilityState!=="visible"||checking||document.querySelector('.notia-study-active'))return;checking=true;
    try{const response=await fetch("/api/connect/activity",{cache:"no-store",signal:controller.signal});if(!response.ok)return;
     const result: {last:string|null}=await response.json();
     if(last.current!==undefined&&last.current!==result.last)router.refresh();last.current=result.last;

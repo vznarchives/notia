@@ -3,17 +3,8 @@ import { cn } from "@/lib/utils";
 
 /** The template's dark pill button with the white pixel-arrow square (as in "Start Study"). */
 export function NxButton({ href, children, className, ...rest }: { href?: string; children: React.ReactNode; className?: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const inner = (
-    <>
-      <span className="grid h-9 w-11 place-items-center rounded-[11px] bg-white">
-        <svg viewBox="0 0 30 15" width="22" height="11" className="nx-icon" aria-hidden>
-          <use href="#svg751288301_9575" width="30" height="15" />
-        </svg>
-      </span>
-      <span className="pr-4">{children}</span>
-    </>
-  );
-  const cls = cn("inline-flex h-12 items-center gap-3 rounded-[14px] bg-[#1a1a1a] p-1.5 text-[15px] text-white transition-opacity hover:opacity-90 disabled:opacity-60", className);
+  const inner = children;
+  const cls = cn("notia-primary-action inline-flex items-center justify-center text-sm font-medium transition-colors disabled:opacity-60", className);
   return href ? (
     <Link href={href} className={cls}>
       {inner}
@@ -27,7 +18,7 @@ export function NxButton({ href, children, className, ...rest }: { href?: string
 
 /** Quiet secondary action next to an NxButton. */
 export function NxGhost({ href, children, className, ...rest }: { href?: string; children: React.ReactNode; className?: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const cls = cn("inline-flex h-12 items-center gap-2 rounded-[14px] border border-[rgba(26,26,26,0.14)] bg-white px-4 text-[15px] text-[#1a1a1a] hover:bg-[rgb(248,248,248)] disabled:opacity-60", className);
+  const cls = cn("notia-secondary-action inline-flex items-center justify-center text-sm font-medium transition-colors disabled:opacity-60", className);
   return href ? (
     <Link href={href} className={cls}>
       {children}
@@ -75,52 +66,29 @@ export function BigTitle({ word, as: Tag = "h1" }: { word: string; as?: "h1" | "
  * Page header for task pages: eyebrow, title, one line of context, and the page's main action.
  * Sits on the template's grey panel, below the fixed navigation.
  */
-export function PageHeader({ eyebrow, title, big, context, actions, children }: { eyebrow: string; title: string; big?: string; context?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode }) {
-  if (big)
-    return (
-      <header className="pb-10">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 pt-6 md:pt-8">
-          <div className="min-w-0 max-w-2xl">
-            <p className="nx-mono text-[rgba(26,26,26,0.55)]">{eyebrow}</p>
-            <p className="sr-only">{title}</p>
-            {context && <div className="mt-2 text-[17px] leading-relaxed text-[rgba(26,26,26,0.7)]">{context}</div>}
-          </div>
-          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-        </div>
-        {children}
-      </header>
-    );
+export function PageHeader({ eyebrow, title, context, actions, children }: { eyebrow: string; title: string; big?: string; context?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <header className="pb-10 pt-32 md:pt-36">
-      <p className="nx-mono text-[rgba(26,26,26,0.55)]">{eyebrow}</p>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-        <div className="min-w-0 max-w-3xl">
-          <h1 className="nx-display text-[clamp(2.4rem,5vw,4rem)]">{title}</h1>
-          {context && <div className="mt-3 text-[16px] leading-relaxed text-[rgba(26,26,26,0.62)]">{context}</div>}
+    <header className="notia-page-header">
+      {eyebrow.trim().toLowerCase() !== title.trim().toLowerCase() && <p className="notia-page-eyebrow">{eyebrow}</p>}
+      <div className="notia-heading-row">
+        <div className="notia-heading-copy">
+          <h1>{title}</h1>
+          {context && <div className="notia-page-description">{context}</div>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="notia-page-actions">{actions}</div>}
       </div>
       {children}
     </header>
   );
 }
 
-/** Page frame (pass the same `big` word to PageHeader): header on white (as the template's headings are), content on the template's grey panel. */
-export function NxPage({ big, header, children }: { big?: string; header: React.ReactNode; children: React.ReactNode }) {
+/** One set of page gutters and header spacing for every application route. */
+export function NxPage({ header, children }: { big?: string; header: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="nx">
-      {big && (
-        <div className="nx-wrap">
-          <div className="pt-28 md:pt-32">
-            <BigTitle word={big} />
-          </div>
-        </div>
-      )}
+    <div className="nx notia-page">
       <div className="nx-wrap">{header}</div>
       <div className="nx-panel">
-        <div className="nx-wrap">
-          <div className="py-8 md:py-10">{children}</div>
-        </div>
+        <div className="nx-wrap notia-page-content">{children}</div>
       </div>
     </div>
   );
@@ -129,8 +97,8 @@ export function NxPage({ big, header, children }: { big?: string; header: React.
 /** Tabs as links (each tab is its own URL, so back/forward and reloads keep the place). */
 export function NxTabs({ tabs, active, label }: { tabs: { key: string; label: string; href: string; count?: number }[]; active: string; label: string }) {
   return (
-    <nav aria-label={label} className="mb-5 overflow-x-auto">
-      <ul className="flex w-max gap-1 rounded-[14px] bg-white p-1">
+    <nav aria-label={label} className="notia-page-tabs">
+      <ul className="flex w-max gap-1 rounded-lg border border-stone-200 bg-white p-1">
         {tabs.map((t) => {
           const on = t.key === active;
           return (
@@ -139,7 +107,7 @@ export function NxTabs({ tabs, active, label }: { tabs: { key: string; label: st
                 href={t.href}
                 scroll={false}
                 aria-current={on ? "page" : undefined}
-                className={cn("block rounded-[10px] px-4 py-2 text-[14px] whitespace-nowrap", on ? "bg-[#1a1a1a] text-white" : "text-[rgba(26,26,26,0.7)] hover:bg-[rgb(244,244,244)] hover:text-[#1a1a1a]")}
+                className={cn("block rounded-md px-4 py-2 text-sm whitespace-nowrap", on ? "bg-[#1a1a1a] text-white" : "text-[rgba(26,26,26,0.7)] hover:bg-[rgb(244,244,244)] hover:text-[#1a1a1a]")}
               >
                 {t.label}
                 {t.count != null && <span className={cn("ml-1.5 text-[12px]", on ? "text-white/60" : "text-[rgba(26,26,26,0.45)]")}>{t.count}</span>}

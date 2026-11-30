@@ -7,3 +7,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Notia study product rules
+
+For study-question generation, assessment persistence or study-interface work, read [the canonical study-quality policy](src/domain/study-quality.ts). The app includes these rules in its AI system instructions. Preserve Guided practice's exclusion from Learning Progress and manual Next after feedback.
+
+The reusable [Notia Study Quality skill](/Users/nadiamorhakim/.codex/skills/notia-study-quality/SKILL.md) provides the implementation map and workflow. Use it when available; the canonical policy above travels with this repository.

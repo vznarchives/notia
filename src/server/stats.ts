@@ -1,3 +1,4 @@
+import { assessmentCompletionMarks } from "./assessment-completion";
 import { and, asc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
@@ -37,6 +38,7 @@ export async function studyStats(db: Db, userId: string, now = new Date()): Prom
   const [profile] = await db.select().from(t.profiles).where(eq(t.profiles.id, userId));
   const tz = profile?.timezone ?? "America/Montreal";
   const today = isoDayInTz(now, tz);
+  const completedIds=new Set((await assessmentCompletionMarks(db,userId)).map(m=>m.assessmentId));
   const thisWeek = startOfWeekIso(today);
   const firstWeek = addDays(thisWeek, -7 * (WEEKS - 1));
   const since = new Date(`${firstWeek}T00:00:00Z`);
@@ -115,7 +117,7 @@ export async function studyStats(db: Db, userId: string, now = new Date()): Prom
     const g = await courseGrades(db, userId, c.id);
     targets.push({ code: c.code, secured: g.analysis.secured, projected: g.analysis.projected, target: g.target, gradedToDate: g.analysis.gradedToDate });
     for (const a of g.model.assessments) {
-      if (!a.dueAt || a.dueAt.getTime() < now.getTime() || g.model.resultBy.has(a.id)) continue;
+      if (!a.dueAt || a.dueAt.getTime() < now.getTime() || g.model.resultBy.has(a.id) || completedIds.has(a.id)) continue;
       const days = daysBetween(today, isoDayInTz(a.dueAt, tz));
       if (days <= 30) deadlines.push({ title: a.title, course: c.code, when: a.dueAt.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: tz }), days, kind: a.kind });
     }

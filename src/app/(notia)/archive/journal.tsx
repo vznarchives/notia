@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import type {StudyDiagram} from "@/domain/study-diagram";
+import {StudyMath} from "@/components/study-math";
 import { useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +15,7 @@ export interface JournalItem {
   topic: string;
   course: string;
   question: string;
+  diagram?:StudyDiagram|null;
   studentAnswer: string | null;
   correctAnswer: string | null;
   explanation: string | null;
@@ -117,37 +120,37 @@ export function MistakeDetail({ i, topics, today }: { i: JournalItem; topics: { 
     });
   if (editing) return <MistakeForm topics={topics} initial={i} submitLabel="Save changes" onDone={() => setEditing(false)} action={(f) => updateMistakeAction(i.id, f)} />;
   return (
-    <div className="space-y-4">
+    <div className="notia-journal-detail space-y-4">
       <p className="text-[13px] text-muted-foreground">
         {i.course} · {i.topic} · {categoryLabel(i.category)} · {i.resolved ? `resolved ${i.resolvedAt ?? ""}` : i.nextReviewOn ? (isDue(i.nextReviewOn, today) ? "review due today" : `next review ${i.nextReviewOn}`) : "no review set"}
       </p>
       <dl className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-[10px] bg-muted p-3">
           <dt className="mono-label text-muted-foreground">My answer</dt>
-          <dd className="mt-1 whitespace-pre-wrap">{i.studentAnswer || "Not recorded"}</dd>
+          <dd className="mt-1 whitespace-pre-wrap"><StudyMath text={i.studentAnswer || "Not recorded"}/></dd>
         </div>
         <div className="rounded-[10px] bg-muted p-3">
           <dt className="mono-label text-muted-foreground">Correct answer</dt>
-          <dd className="mt-1 whitespace-pre-wrap">{i.correctAnswer || "Not recorded"}</dd>
+          <dd className="mt-1 whitespace-pre-wrap"><StudyMath text={i.correctAnswer || "Not recorded"}/></dd>
         </div>
         <div className="rounded-[10px] bg-muted p-3 sm:col-span-2">
           <dt className="mono-label text-muted-foreground">Explanation</dt>
-          <dd className="mt-1 whitespace-pre-wrap">{i.explanation || "Add one in your own words when you're ready."}</dd>
+          <dd className="mt-1 whitespace-pre-wrap"><StudyMath text={i.explanation || "Add a note when you’re ready."}/></dd>
         </div>
       </dl>
       {!i.resolved ? (
         <>
           <p className="text-[12px] text-muted-foreground">
-            Review step {i.reviewStep + 1} of {REVIEW_LADDER.length}. &ldquo;Understood it&rdquo; pushes the next review out ({REVIEW_LADDER.join(" → ")} days). It doesn&apos;t resolve the mistake.
+            Review {i.reviewStep + 1} of {REVIEW_LADDER.length}. Mark it understood to schedule the next review. Resolve it after a fresh, independent correct answer.
           </p>
           <div className="flex flex-wrap gap-2">
             <button disabled={pending} onClick={() => act(() => reviewMistakeAction(i.id, "clear"), "Reviewed: next one is further out")} className="rounded-[10px] bg-primary px-3.5 py-2 text-[13px] text-primary-foreground">
-              Reviewed: understood it
+              Understood · Review later
             </button>
             <button disabled={pending} onClick={() => act(() => reviewMistakeAction(i.id, "unsure"), "Okay: it'll come back tomorrow")} className="rounded-[10px] border border-border px-3.5 py-2 text-[13px]">
-              Reviewed: still unsure
+              Still unsure · Review tomorrow
             </button>
-            <Link href={`/focus?topic=${i.topicId}`} className="rounded-[10px] border border-border px-3.5 py-2 text-[13px]">
+            <Link href={`/ai-study?topic=${i.topicId}`} className="rounded-[10px] border border-border px-3.5 py-2 text-[13px]">
               Practise this topic
             </Link>
             <button onClick={() => setResolving((r) => !r)} aria-expanded={resolving} className="rounded-[10px] border border-border px-3.5 py-2 text-[13px]">

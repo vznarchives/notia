@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "email": "ladyfx44@gmail.com",
+    "name": "Nadia"
+  },
+  "description": "Save graded practice quizzes, mock tests, answer evidence and learning progress directly to the student's Notia website through OAuth.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "category": "Productivity",
+        "developerName": "Nadia",
+        "displayName": "Notia",
+        "shortDescription": "Connect to Notia"
+      }
+    }
+  },
+  "name": "notia",
+  "version": "0.2.0"
+}

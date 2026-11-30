@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db/client";
-import * as t_ from "@/db/schema";
 import { requireUser } from "@/server/auth";
 import { dashboardData } from "@/server/dashboard";
 import { checkDrive } from "@/server/import/fall2026";
 import { todayTasks } from "@/server/plan-view";
 import { studyGlance } from "@/server/glance";
+import { StudyGlance } from "@/components/stats/study-glance";
+import { HomeBanner } from "@/notia/home-banner";
 import { readinessOverview } from "@/server/readiness";
 import { studyStats } from "@/server/stats";
 import { greeting, courseColor } from "@/lib/format";
@@ -15,8 +15,6 @@ import { READINESS_LABEL, type ReadinessStatus } from "@/domain/readiness";
 import { STAGES } from "@/domain/greenhouse";
 import { ImportCard } from "@/components/import-card";
 import { PlantArt } from "@/components/plant-art";
-import { StudyGlance } from "@/components/stats/study-glance";
-import { NotiaHero } from "@/notia/hero";
 import { NxButton, NxPage, PageHeader } from "@/notia/page-header";
 import { cn } from "@/lib/utils";
 import { TodayList } from "./plan/today-list";
@@ -26,7 +24,6 @@ export const metadata = { title: "Dashboard" };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const COUNT = ["", "One", "Two", "Three"];
-const pctOf = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : "—");
 const STATUS_STYLE: Record<ReadinessStatus, string> = {
   not_established: "border border-dashed border-[rgba(26,26,26,0.3)] text-[rgba(26,26,26,0.7)]",
   early: "bg-[rgba(26,26,26,0.06)] text-[#1a1a1a]",
@@ -65,7 +62,7 @@ export default async function Dashboard() {
   }
 
   const today = isoDayInTz(now, user.timezone);
-  const [{ items, courses }, overview, stats, glance] = await Promise.all([todayTasks(db, user.id, now), readinessOverview(db, user.id, now), studyStats(db, user.id, now), studyGlance(db, user.id, now)]);
+  const [{ items, courses }, overview, stats, glance] = await Promise.all([todayTasks(db, user.id, now), readinessOverview(db, user.id, now), studyStats(db, user.id, now), studyGlance(db,user.id,now)]);
   const open = items.filter((x) => x.status === "planned");
   const focus = open[0] ?? null;
   const count = Math.min(open.length, 3);
@@ -75,35 +72,23 @@ export default async function Dashboard() {
   const plantCourse = plant ? courses.find((c) => c.id === plant.courseId) : null;
   const courseIdByCode = new Map(courses.map((c) => [c.code, c.id]));
   const t = overview.totals;
-  const finalRows = await db
-    .select({ courseId: t_.assessments.courseId, dueAt: t_.assessments.dueAt, dateStatus: t_.assessments.dateStatus })
-    .from(t_.assessments)
-    .where(and(eq(t_.assessments.userId, user.id), eq(t_.assessments.kind, "final"), inArray(t_.assessments.courseId, courses.map((c) => c.id))));
-  const finals = courses.map((c) => {
-    const f = finalRows.filter((r) => r.courseId === c.id).sort((a, b) => (a.dueAt?.getTime() ?? Infinity) - (b.dueAt?.getTime() ?? Infinity))[0];
-    const days = f?.dueAt && f.dateStatus !== "tba" ? Math.max(0, Math.ceil((f.dueAt.getTime() - now.getTime()) / 86_400_000)) : null;
-    return { code: c.code, days, has: !!f };
-  }).filter((f) => f.has);
   const established = overview.courses.filter((c) => c.readiness.status !== "not_established");
   const examLine = exam ? `${exam.course} ${exam.title} ${exam.days == null ? "(date to be announced)" : exam.days === 0 ? "is today" : `in ${plural(exam.days, "day")}`}` : null;
 
   return (
-    <>
-      <NotiaHero
-        c={{
-          lead: `${greeting(user.displayName)}.`,
-          title: focus ? (count === 1 ? "One thing today." : `${COUNT[count]} things today.`) : "Today is clear.",
-          lede: "",
-          cta: focus ? { label: "Start Study", href: `/focus?task=${focus.id}` } : { label: "Study Plan", href: "/plan" },
-          proof: t ? `${t.tested} of ${t.required} required topics tested on your own. ${plural(t.reviewsDue, "review")} due today.` : "",
-          // One minimal countdown per course: its final exam.
-          ticker: finals.map((f) => `${f.code} final ${f.days == null ? "TBA" : f.days === 0 ? "today" : `${f.days}d`}`),
-        }}
-      />
+    <div className="notia-home-page">
+      <div className="notia-home-hero"><HomeBanner c={{
+        lead: `${greeting(user.displayName, now, user.timezone)}.`,
+        title: focus ? (count === 1 ? "One thing today." : `${COUNT[count]} things today.`) : "Today is clear.",
+        lede: "", cta: { label: focus ? "Start Study" : "Study Plan", href: focus ? `/focus?task=${focus.id}` : "/plan" },
+        proof: t ? `${t.tested} of ${t.required} required topics tested on your own. ${plural(t.reviewsDue, "review")} due today.` : "",
+        ticker: overview.courses.filter(c=>c.exam).map(c=>`${c.code} final · ${c.exam!.date ?? "Date TBA"}`),
+      }} /></div>
       <div className="nx">
-        <div className="nx-panel mt-3">
+        <div className="nx-panel">
           <div className="nx-wrap">
-            <div className="py-8 md:py-10">
+            <div className="notia-dashboard-content">
+              <section className="notia-home-stats" aria-label="Study statistics"><StudyGlance g={glance} /></section>
               <DashSections
                 nextExam={examLine ? <>Next exam: <span className="font-medium text-[#1a1a1a]">{examLine}</span></> : "No midterm or final scheduled."}
                 sections={[
@@ -114,12 +99,12 @@ export default async function Dashboard() {
                     essential: true,
                     body: (
                       <div>
-                        <div className="[&>.nx-card]:rounded-none">
-                          <TodayList tasks={items} today={today} courses={courses.map((c) => ({ id: c.id, code: c.code }))} group hideAdd />
+                        <div className="notia-home-plan">
+                          <TodayList tasks={items} today={today} courses={courses.map((c) => ({ id: c.id, code: c.code }))} hideAdd prominentDates />
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] px-5 py-3 text-[13px] text-[rgba(26,26,26,0.6)] md:px-6">
                           <span>
-                            {planned} of your {user.dailyStudyMinutes} minutes planned. Moving a task never costs you anything.
+                            {planned} of your {user.dailyStudyMinutes} minutes planned.
                           </span>
                           <Link href="/plan" className="font-medium text-[#1a1a1a] underline-offset-2 hover:underline max-md:-my-2 max-md:py-2">
                             Open Study Plan
@@ -134,8 +119,8 @@ export default async function Dashboard() {
                     summary: established.length ? established.map((c) => `${c.code}: ${READINESS_LABEL[c.readiness.status]}`).join(" · ") : "Not yet established for any course: more independent practice is needed",
                     body: (
                       <div>
-                        <div className="hidden grid-cols-[1.1fr_1.1fr_0.7fr_0.7fr_0.7fr_0.6fr_1fr_1.6fr] gap-3 border-b border-[var(--border)] px-6 py-2.5 lg:grid">
-                          {["Course", "Next exam", "Covered", "Tested", "Mastered", "Reviews", "Readiness", "Next step"].map((h) => (
+                        <div className="hidden grid-cols-[1.1fr_1.1fr_0.8fr_1.6fr] gap-3 border-b border-[var(--border)] px-6 py-2.5 lg:grid">
+                          {["Course", "Next exam", "Readiness", "Next step"].map((h) => (
                             <span key={h} className="nx-mono text-[11px] text-[rgba(26,26,26,0.5)]">
                               {h}
                             </span>
@@ -143,7 +128,7 @@ export default async function Dashboard() {
                         </div>
                         <ul>
                           {overview.courses.map((c) => (
-                            <li key={c.courseId} className="grid grid-cols-2 gap-x-3 gap-y-2 border-b border-[var(--border)] px-5 py-4 last:border-b-0 md:px-6 lg:grid-cols-[1.1fr_1.1fr_0.7fr_0.7fr_0.7fr_0.6fr_1fr_1.6fr] lg:items-center">
+                            <li key={c.courseId} className="grid grid-cols-2 gap-x-3 gap-y-2 border-b border-[var(--border)] px-5 py-4 last:border-b-0 md:px-6 lg:grid-cols-[1.1fr_1.1fr_0.8fr_1.6fr] lg:items-center">
                               <div className="col-span-2 lg:col-span-1">
                                 <Link href={`/courses/${c.courseId}`} className="font-medium hover:underline">
                                   {c.code}
@@ -154,16 +139,12 @@ export default async function Dashboard() {
                                 {c.exam ? (
                                   <>
                                     {c.exam.title}
-                                    <span className="block text-[13px] text-[rgba(26,26,26,0.6)]">{c.exam.date ? `${c.exam.date} · in ${plural(c.exam.days ?? 0, "day")}` : "Date to be announced"}</span>
+                                    <span className="block text-[13px] text-[rgba(26,26,26,0.6)]">{c.exam.date ? c.exam.date : "Date to be announced"}</span>
                                   </>
                                 ) : (
                                   <span className="text-[rgba(26,26,26,0.6)]">None scheduled</span>
                                 )}
                               </p>
-                              <Stat label="Covered" value={pctOf(c.encountered, c.topics)} sub={`${c.encountered}/${c.topics}`} />
-                              <Stat label="Tested" value={pctOf(c.tested, c.topics)} sub={`${c.tested}/${c.topics}`} />
-                              <Stat label="Mastered" value={pctOf(c.mastered, c.topics)} sub={`${c.mastered}/${c.topics}`} />
-                              <Stat label="Reviews" value={String(c.reviewsDue)} sub="due" />
                               <div className="col-span-2 lg:col-span-1">
                                 <span className={cn("inline-block rounded-full px-2.5 py-1 text-[12px]", STATUS_STYLE[c.readiness.status])} title={c.readiness.why.join(" · ")}>
                                   {READINESS_LABEL[c.readiness.status]}
@@ -177,35 +158,12 @@ export default async function Dashboard() {
                                 ) : (
                                   <span className="text-[rgba(26,26,26,0.6)]">All topics tested</span>
                                 )}
-                                <p className="text-[12px] text-[rgba(26,26,26,0.5)]">{c.readiness.why.join(" · ")}</p>
+
                               </div>
                             </li>
                           ))}
                         </ul>
-                        <p className="border-t border-[var(--border)] px-5 py-3 text-[13px] text-[rgba(26,26,26,0.6)] md:px-6">
-                          Covered means started at all; it never counts as ready on its own. Readiness needs topics tested on your own (at least 3, and a fifth of the course) and goes up with
-                          mastery; old evidence, due reviews and weak timed practice hold it back.
-                        </p>
-                      </div>
-                    ),
-                  },
-                  {
-                    key: "stats",
-                    title: "Study statistics",
-                    summary: overview.proof[0] ?? "Not enough evidence yet: focus time, attempts and grades appear as you log them",
-                    body: (
-                      <div className="space-y-3 p-1.5 md:p-4">
-                        {overview.proof.length > 1 && (
-                          <ul className="space-y-1.5 px-2 pt-1 text-[14px]">
-                            {overview.proof.slice(1).map((p) => (
-                              <li key={p} className="flex gap-2.5">
-                                <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1a1a1a]" />
-                                {p}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                        <StudyGlance g={glance} />
+                        <div className="border-t border-[var(--border)] px-6 py-4"><Link href="/progress" className="text-sm underline underline-offset-4">View topic progress</Link></div>
                       </div>
                     ),
                   },
@@ -258,15 +216,6 @@ export default async function Dashboard() {
           </div>
         </div>
       </div>
-    </>
-  );
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
-  return (
-    <p className="text-[14px]">
-      <span className="text-[13px] text-[rgba(26,26,26,0.55)] lg:hidden">{label}: </span>
-      <span className="font-medium">{value}</span> <span className="text-[12px] text-[rgba(26,26,26,0.5)]">{sub}</span>
-    </p>
+    </div>
   );
 }

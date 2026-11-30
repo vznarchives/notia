@@ -1,24 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, Check, ChevronRight, Pencil, Play, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronRight, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ConfidenceDots, MasteryBadge, StatusBadge } from "@/components/badges";
+import { StatusBadge } from "@/components/badges";
 import {
   addPrerequisiteAction,
   addQuestionAction,
   addTopicAction,
   deleteTopicAction,
   moveTopicAction,
-  rateConfidenceAction,
-  setCoverageAction,
   setPrerequisiteStatusAction,
   updateTopicAction,
 } from "@/app/actions";
-import { CONFIDENCE_LABEL, COVERAGE_LABEL, COVERAGE_ORDER, type CoverageState } from "@/domain/mastery";
+import { TopicButton } from "../../topic-panel";
 import { cn } from "@/lib/utils";
 
 const LEVELS = ["chapter", "lesson", "topic", "subtopic", "objective"] as const;
@@ -73,14 +70,14 @@ export function SyllabusTree(props: Props) {
     const root = props.topics.find((t) => t.id === props.rootId);
     if (!root) return null;
     return (
-      <div className={cn("space-y-2", pending && "opacity-80")}>
+      <div className={cn("notia-syllabus-editor space-y-3", pending && "opacity-80")}>
         <TreeNode node={root} depth={0} childrenMap={children} props={props} act={act} labelOf={labelOf} headless />
       </div>
     );
   }
   const roots = children.get(null) ?? [];
   return (
-    <div className={cn("space-y-2", pending && "opacity-80")}>
+    <div className={cn("notia-syllabus-editor space-y-3", pending && "opacity-80")}>
       {roots.map((n) => (
         <TreeNode key={n.id} node={n} depth={0} childrenMap={children} props={props} act={act} labelOf={labelOf} />
       ))}
@@ -93,7 +90,7 @@ type Act = (fn: () => Promise<{ ok: boolean; error?: string }>, msg?: string) =>
 
 function TreeNode({ node, depth, childrenMap, props, act, labelOf, headless = false }: { node: Node; depth: number; childrenMap: Map<string | null, Node[]>; props: Props; act: Act; labelOf: Map<string, string>; headless?: boolean }) {
   const kids = childrenMap.get(node.id) ?? [];
-  const [openState, setOpen] = useState(depth < 1 || node.level === "lesson");
+  const [openState, setOpen] = useState(false);
   const open = headless || openState;
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(node.title);
@@ -102,7 +99,6 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf, headless = fa
   const isTopic = node.level === "topic" || node.level === "subtopic";
   const objectiveKids = kids.filter((k) => k.level === "objective");
   const structuralKids = kids.filter((k) => k.level !== "objective");
-  const m = props.mastery[node.id];
   const myPrereqs = props.prereqs.filter((p) => p.topicId === node.id);
 
   const shell = headless ? "" : node.level === "chapter" ? "rounded-[24px] bg-card" : node.level === "lesson" ? "rounded-2xl bg-muted/60" : "";
@@ -111,7 +107,7 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf, headless = fa
     <div className={cn(shell, headless ? "" : node.level === "chapter" ? "p-4 sm:p-6" : node.level === "lesson" ? "p-3 sm:p-4" : "")}>
       <div className={cn("group flex flex-wrap items-start gap-2", isTopic && "border-t border-border py-3.5")}>
         {headless ? null : kids.length > 0 ? (
-          <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? "Collapse" : "Expand"} className="mt-0.5 rounded p-0.5 text-muted-foreground hover:bg-muted">
+          <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`${open ? "Collapse" : "Expand"} ${node.title}`} className="notia-editor-toggle">
             <ChevronRight className={cn("h-4 w-4 transition-transform", open && "rotate-90")} />
           </button>
         ) : (
@@ -143,46 +139,14 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf, headless = fa
                 {node.code && <span className="mr-1.5 text-muted-foreground tabular">{node.code}</span>}
                 {node.title}
               </span>
-              <span className="tag-pill text-muted-foreground">{node.level}</span>
+              {!isTopic && <span className="tag-pill text-muted-foreground">{node.level}</span>}
               {node.week != null && <span className="mono-label text-muted-foreground">wk {node.week}</span>}
               {node.status !== "confirmed" && <StatusBadge status={node.status} />}
               {!node.examinable && <span className="text-[11px] text-muted-foreground">not examinable</span>}
             </div>
           )}
 
-          {isTopic && !editing && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
-              <label className="flex items-center gap-1.5">
-                <span className="text-muted-foreground">Coverage</span>
-                <select
-                  value={props.coverage[node.id] ?? "not_started"}
-                  onChange={(e) => act(() => setCoverageAction(node.id, e.target.value as CoverageState), "Coverage updated")}
-                  className="h-7 rounded-full border border-input bg-background px-2.5"
-                >
-                  {COVERAGE_ORDER.map((c) => (
-                    <option key={c} value={c}>
-                      {COVERAGE_LABEL[c]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <MasteryBadge band={m?.band ?? "not_enough_evidence"} score={m?.score ?? null} />
-              {m && m.attempts > 0 && <span className="text-muted-foreground">{m.attempts} attempts</span>}
-              <span className="flex items-center gap-1">
-                <ConfidenceDots rating={props.confidence[node.id]} />
-                <span className="ml-1 flex gap-0.5 max-md:gap-1.5" role="group" aria-label="Rate confidence">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} onClick={() => act(() => rateConfidenceAction(node.id, n), `Confidence saved: ${CONFIDENCE_LABEL[n]}`)} className="h-5 w-5 rounded-full border border-border max-md:h-9 max-md:w-9 text-[10px] hover:bg-mauve-soft" title={`${n}: ${CONFIDENCE_LABEL[n]}`} aria-label={`Confidence ${n} of 5: ${CONFIDENCE_LABEL[n]}`}>
-                      {n}
-                    </button>
-                  ))}
-                </span>
-              </span>
-              {props.reviews[node.id] && <span className="text-muted-foreground">review {props.reviews[node.id]}</span>}
-              {props.questionCounts[node.id] ? <span className="text-muted-foreground">{props.questionCounts[node.id]} practice problems</span> : null}
-            </div>
-          )}
-
+          {(node.sourceRef || myPrereqs.length > 0) && <details className="notia-editor-metadata"><summary>Sources &amp; prerequisites</summary><div>
           {isTopic && myPrereqs.length > 0 && (
             <ul className="space-y-1 text-xs">
               {myPrereqs.map((p) => (
@@ -204,21 +168,19 @@ function TreeNode({ node, depth, childrenMap, props, act, labelOf, headless = fa
           )}
 
           {node.sourceRef && (
-            <p className="source-ref text-[11px] text-muted-foreground" title={node.sourceRef} tabIndex={0}>
+            <p className="notia-editor-source">
               Source: {node.sourceRef}
             </p>
           )}
+          </div></details>}
         </div>
 
-        <div className="flex items-center gap-0.5">
-          {isTopic && (
-            <Link href={`/focus?topic=${node.id}`} className="rounded-md p-1.5 text-forest hover:bg-muted max-md:p-2.5" title="Start a focus session on this topic" aria-label="Focus on this topic">
-              <Play className="h-4 w-4" />
-            </Link>
-          )}
-          <NodeMenu node={node} act={act} onEdit={() => setEditing(true)} topics={props.topics} labelOf={labelOf} />
+        <div className="notia-editor-row-actions">
+          {isTopic && <TopicButton topicId={node.id} label={`Progress for ${node.title}`} className="notia-secondary-action">Progress</TopicButton>}
+          {!editing && <button type="button" className="notia-secondary-action" onClick={() => setEditing(true)} aria-label={`Edit ${node.title}`}>Edit</button>}
         </div>
       </div>
+      <NodeMenu node={node} act={act} onEdit={null} topics={props.topics} labelOf={labelOf} />
 
       {open && (
         <div className={cn("mt-2 space-y-2", !headless && "pl-3 sm:pl-5")}>
@@ -250,34 +212,34 @@ function NodeMenu({ node, act, onEdit, topics, labelOf }: { node: Node; act: Act
   const [question, setQuestion] = useState("");
   const isTopic = node.level === "topic" || node.level === "subtopic";
   return (
-    <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted max-md:p-2.5" aria-label="Edit options">
-        {open ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+    <div className="notia-editor-menu">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="notia-editor-more" aria-label={`More options for ${node.title}`}>
+        {open ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />} More options
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-1 w-72 space-y-2 rounded-xl border border-border bg-popover p-3 text-sm shadow-lg">
-          <div className="flex flex-wrap gap-1">
+        <div className="notia-editor-options space-y-4">
+          <div className="flex flex-wrap gap-2">
             {onEdit && (
-              <Button size="xs" variant="outline" onClick={() => { onEdit(); setOpen(false); }}>
+              <Button size="sm" variant="outline" onClick={() => { onEdit(); setOpen(false); }}>
                 <Pencil className="h-3 w-3" /> Edit
               </Button>
             )}
-            <Button size="xs" variant="outline" onClick={() => act(() => moveTopicAction(node.id, "up"))}>
+            <Button size="sm" variant="outline" onClick={() => act(() => moveTopicAction(node.id, "up"))}>
               <ArrowUp className="h-3 w-3" /> Up
             </Button>
-            <Button size="xs" variant="outline" onClick={() => act(() => moveTopicAction(node.id, "down"))}>
+            <Button size="sm" variant="outline" onClick={() => act(() => moveTopicAction(node.id, "down"))}>
               <ArrowDown className="h-3 w-3" /> Down
             </Button>
             {node.status !== "confirmed" && (
-              <Button size="xs" variant="outline" onClick={() => act(() => updateTopicAction(node.id, { status: "confirmed" }), "Marked confirmed")}>
+              <Button size="sm" variant="outline" onClick={() => act(() => updateTopicAction(node.id, { status: "confirmed" }), "Marked confirmed")}>
                 <Check className="h-3 w-3" /> Confirm
               </Button>
             )}
-            <Button size="xs" variant="outline" onClick={() => act(() => updateTopicAction(node.id, { examinable: !node.examinable }), node.examinable ? "Marked not examinable" : "Marked examinable")}>
+            <Button size="sm" variant="outline" onClick={() => act(() => updateTopicAction(node.id, { examinable: !node.examinable }), node.examinable ? "Marked not examinable" : "Marked examinable")}>
               {node.examinable ? "Not examinable" : "Examinable"}
             </Button>
             <Button
-              size="xs"
+              size="sm"
               variant="destructive"
               onClick={() => {
                 if (confirm(`Delete “${node.title}” and everything under it? This can't be undone.`)) act(() => deleteTopicAction(node.id), "Deleted");
@@ -296,7 +258,7 @@ function NodeMenu({ node, act, onEdit, topics, labelOf }: { node: Node; act: Act
                   setPrereq("");
                 }}
               >
-                <select value={prereq} onChange={(e) => setPrereq(e.target.value)} className="h-7 min-w-0 flex-1 rounded-md border border-input bg-background px-1 text-xs" aria-label="Add a prerequisite">
+                <select value={prereq} onChange={(e) => setPrereq(e.target.value)} className="h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm" aria-label="Add a prerequisite">
                   <option value="">Builds on…</option>
                   {topics
                     .filter((t) => t.id !== node.id && (t.level === "topic" || t.level === "subtopic"))
@@ -306,7 +268,7 @@ function NodeMenu({ node, act, onEdit, topics, labelOf }: { node: Node; act: Act
                       </option>
                     ))}
                 </select>
-                <Button size="xs" type="submit">
+                <Button size="sm" type="submit">
                   Add
                 </Button>
               </form>
@@ -318,8 +280,8 @@ function NodeMenu({ node, act, onEdit, topics, labelOf }: { node: Node; act: Act
                   setQuestion("");
                 }}
               >
-                <Input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Add a practice problem (e.g. Tutorial 5 #3)" className="h-7 text-xs" />
-                <Button size="xs" type="submit" disabled={!question.trim()}>
+                <Input value={question} onChange={(e) => setQuestion(e.target.value)} aria-label="Practice problem" placeholder="Practice problem, e.g. Tutorial 5 #3" className="h-11 text-sm" />
+                <Button size="sm" type="submit" disabled={!question.trim()}>
                   Add
                 </Button>
               </form>

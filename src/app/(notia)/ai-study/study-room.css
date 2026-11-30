@@ -1,0 +1,540 @@
+.notia-study-room { max-width: 1000px; margin: 0 auto; display: grid; gap: 24px; font-size: 17px; line-height: 1.7; color: #2d3529; }
+.notia-study-room h2 { font-size: 23px; font-weight: 600; line-height: 1.35; margin: 0 0 20px; }
+.notia-study-room h3 { font-size: 23px; font-weight: 600; margin: 8px 0 18px; }
+.notia-study-setup,.notia-study-welcome,.notia-study-conversation { padding: 28px; border: 1px solid #d5dfcb; border-radius: 18px; background: #fff; min-width: 0; }
+.notia-study-modes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-bottom: 24px; }
+.notia-study-modes button { text-align: left; display: grid; align-content: start; gap: 6px; border: 1px solid #d5dfcb; border-radius: 12px; background: #f9faf6; padding: 18px; color: #2d3529; }
+.notia-study-modes button[aria-pressed=true] { background: #edf2e4; border: 2px solid #596b3e; padding: 17px; }
+.notia-study-modes strong { font-size: 17px; font-weight: 600; }
+.notia-study-modes span { font-size: 15px; line-height: 1.5; color: #55604e; }
+.notia-study-selects { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); gap: 18px; margin: 0 0 22px; }
+.notia-study-room label { display: grid; gap: 8px; font-size: 16px; font-weight: 500; }
+.notia-study-room select,.notia-study-room textarea { width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid #bcc9ae; border-radius: 9px; background: #fff; color: #2d3529; font: inherit; font-size: 16px; line-height: 1.6; }
+.notia-study-room textarea { resize: vertical; }
+.notia-study-room :is(button,a,input,select,textarea,summary):focus-visible { outline: 3px solid #7f965c; outline-offset: 4px; }
+.notia-study-room button { cursor: pointer; }
+.notia-study-room button:disabled { cursor: default; opacity: .6; }
+.notia-study-caption { font-size: 14px; line-height: 1.6; color: #55604e; margin: 16px 0 0; }
+.notia-study-eyebrow { font-size: 14px; font-weight: 500; color: #55604e; display: block; margin-bottom: 12px; }
+.notia-study-welcome { background: #f0f4e8; }
+.notia-study-welcome > p { max-width: 670px; }
+.notia-study-equation { padding: 22px 0 8px; }
+.notia-study-equation > span { font-size: 14px; color: #55604e; }
+.notia-study-question-heading { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin: 0 0 16px; }
+.notia-study-question-heading h2 { margin: 0; }
+.notia-study-question-heading > span { flex-shrink: 0; border: 1px solid #d5dfcb; border-radius: 8px; padding: 4px 10px; font-size: 14px; }
+.notia-study-answer { display: grid; gap: 14px; padding-top: 24px; margin-top: 24px; border-top: 1px solid #d5dfcb; }
+.notia-study-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
+.notia-study-actions a { font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.notia-study-room .notia-primary-action,.notia-study-room .notia-secondary-action { padding: 12px 18px; min-height: 46px; font-size: 16px; justify-self: start; }
+.notia-study-feedback { padding: 24px; margin-top: 28px; border: 1px solid #ccd9ba; border-radius: 12px; background: #f1f5e9; }
+.notia-study-next { padding-top: 16px; margin-top: 16px; border-top: 1px solid #d5dfcb; }
+.notia-study-room details { margin-top: 16px; }
+.notia-study-room summary { cursor: pointer; padding: 8px 0; font-size: 16px; font-weight: 500; }
+.notia-study-hint { background: #f8f3e5; padding: 18px 22px; margin-top: 24px; border-radius: 10px; border: 1px solid #e3d8b7; }
+.notia-study-notice,.notia-study-error { background: #fff0e9; border: 1px solid #e3c5b4; border-radius: 10px; padding: 16px; color: #813d29; margin-bottom: 16px; }
+.notia-study-status:empty { display: none; }
+.notia-study-status { color: #475739; font-weight: 500; }
+.notia-study-student { margin: 24px 0; padding: 18px 22px; background: #f3f5f0; border-radius: 12px; }
+.notia-study-math { overflow-wrap: anywhere; }
+.notia-study-math p { margin: 12px 0; }
+.notia-study-math :is(ul,ol) { padding-left: 24px; margin: 16px 0; }
+.notia-study-math li { margin: 8px 0; }
+.notia-study-math .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 10px 0; margin: 16px 0; }
+.notia-study-math .katex { font-size: 1.16em; }
+@media(max-width:700px) { .notia-study-setup,.notia-study-welcome,.notia-study-conversation { padding: 22px; } .notia-study-modes,.notia-study-selects { grid-template-columns: 1fr; } .notia-study-modes button { gap: 3px; padding: 14px 16px; } .notia-study-modes button[aria-pressed=true] { padding: 13px 15px; } .notia-study-feedback { padding: 20px; } .notia-study-question-heading { flex-wrap: wrap; } }
+/* Tall inline fractions need room in the line box, while long working gets its own row. */
+.notia-study-math p,.notia-study-math li { line-height: 2.2; }
+.notia-study-math .katex-display { margin: 20px 0; padding: 14px 4px; }
+.notia-study-math .katex-display > .katex { white-space: nowrap; }
+.notia-study-next { margin-top: 24px; padding-top: 20px; }
+.notia-study-solution > ol { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 16px; }
+.notia-study-solution > ol > li { padding: 20px; border: 1px solid #d5dfcb; border-radius: 12px; background: #fff; min-width: 0; }
+.notia-study-solution h4 { display: flex; gap: 12px; align-items: baseline; margin: 0 0 14px; font-size: 17px; font-weight: 600; line-height: 1.6; }
+.notia-study-solution h4 > span:first-child { display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; color: #475739; background: #edf2e4; font-size: 14px; }
+.notia-study-upload { padding: 18px; background: #f7f9f3; border: 1px dashed #a4b58d; border-radius: 12px; }
+.notia-study-upload input { font-size: 15px; padding: 8px 0; max-width: 100%; }
+.notia-study-upload input::file-selector-button { background: #fff; border: 1px solid #a4b58d; border-radius: 8px; color: #344526; padding: 10px 14px; margin-right: 12px; font: inherit; cursor: pointer; }
+.notia-study-upload p,.notia-study-readback > p { font-size: 14px; color: #55604e; line-height: 1.7; margin: 8px 0 0; }
+.notia-study-upload-selected { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 15px; overflow-wrap: anywhere; }
+.notia-study-upload-selected button { text-decoration: underline; color: #823e2a; font-size: 14px; min-height: 40px; }
+.notia-study-readback { background: #fff; border: 1px solid #d5dfcb; padding: 18px; border-radius: 10px; margin: 20px 0; }
+.notia-study-picker { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.notia-study-picker > span { font-size: 16px; font-weight: 500; }
+.notia-study-picker > button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 60px; padding: 12px 14px; border: 1px solid #bcc9ae; border-radius: 9px; text-align: left; background: #fff; color: #2d3529; font-size: 16px; line-height: 1.6; }
+.notia-study-picker > button > span:first-child { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.notia-study-picker-dialog { position: fixed; inset: 0; margin: auto; width: min(660px,calc(100% - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid #bcc9ae; border-radius: 18px; background: #fff; color: #2d3529; box-shadow: 0 24px 90px #17200f33; font-family: var(--font-readable),sans-serif; }
+.notia-study-picker-dialog::backdrop { background: #17200f66; backdrop-filter: blur(3px); }
+.notia-study-picker-inner { display: flex; flex-direction: column; gap: 16px; padding: 24px; max-height: calc(100dvh - 50px); }
+.notia-study-picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.notia-study-picker-heading h2 { margin: 0; }
+.notia-study-picker-heading > button { flex-shrink: 0; width: 42px; height: 42px; border: 1px solid #d5dfcb; border-radius: 9px; background: #f7f9f3; }
+.notia-study-picker-inner input { width: 100%; padding: 12px 14px; border: 1px solid #a4b58d; border-radius: 9px; font-size: 16px; }
+.notia-study-picker-inner > .notia-study-caption { margin: 0; }
+.notia-study-picker-options { flex: 1; min-height: 0; max-height: min(420px,48dvh); overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 4px 0 0; display: grid; gap: 6px; }
+.notia-study-picker-options button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 50px; text-align: left; white-space: normal; overflow-wrap: anywhere; padding: 12px 14px; border-radius: 9px; border: 1px solid transparent; background: #f8faf5; color: #2d3529; font-size: 16px; line-height: 1.6; }
+.notia-study-picker-options button:hover { background: #edf2e4; }
+.notia-study-picker-options button[aria-pressed=true] { border-color: #7f965c; background: #eaf0df; }
+.notia-math-editor-label { display: block; margin-bottom: 10px; font-weight: 500; font-size: 16px; }
+.notia-math-editor-field math-field { display: block; width: 100%; min-height: 80px; padding: 16px; border: 1px solid #a4b58d; border-radius: 10px; background: #fff; font-size: 25px; --hue: 90; --highlight-color: #e5edd9; --selection-background-color: #dbe5c9; }
+.notia-math-editor-field math-field:focus-within { outline: 3px solid #7f965c; outline-offset: 3px; }
+.notia-math-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.notia-math-toolbar button { padding: 8px 13px; min-height: 42px; border: 1px solid #c7d2bb; border-radius: 8px; color: #344526; background: #f7f9f3; font-size: 15px; }
+.notia-study-submitted { padding: 18px; background: #f7f9f3; border-radius: 12px; }
+@media(max-width:700px) { .notia-study-picker-inner { padding: 20px; } .notia-study-picker-options button { font-size: 16px; } }
+
+.notia-study-solution h4 > .notia-study-math { min-width:0; flex:1; line-height:1.7; }
+.notia-assessment-metrics { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }
+.notia-assessment-metrics>div { display:grid;align-content:start;gap:12px;border:1px solid #ccd7c0;border-radius:14px;background:#fff;padding:22px; }
+.notia-assessment-metrics span { color:#55604e;font-size:14px; }
+.notia-assessment-metrics strong { font-size:28px;font-weight:600;line-height:1.4; }
+.notia-assessment-metrics small { font-size:14px;color:#55604e;font-weight:400; }
+.notia-assessment-topics { background:#fff;border:1px solid #ccd7c0;border-radius:12px;margin-top:16px; }
+.notia-assessment-topics>summary { padding:18px 22px;font-weight:500;font-size:16px;cursor:pointer; }
+.notia-assessment-topics>div { padding:0 22px 22px; }
+.notia-assessment-filters,.notia-question-formats { display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px; }
+.notia-assessment-filters button,.notia-question-formats button { min-height:42px;padding:9px 13px;border:1px solid #ccd7c0;border-radius:8px;background:#fff;color:#475739;font-size:14px; }
+.notia-assessment-filters button[aria-pressed=true],.notia-question-formats button[aria-pressed=true] { background:#eaf0df;border-color:#8ea573;color:#344526; }
+.notia-assessment-topics input { width:100%;padding:11px 14px;margin-bottom:18px;border:1px solid #bcc9ae;border-radius:8px;font-size:16px; }
+.notia-assessment-topics ul { max-height:400px;overflow-y:auto;list-style:none;padding:0;margin:0; }
+.notia-assessment-topics li { display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0;border-top:1px solid #dce3d3; }
+.notia-assessment-topics li strong { display:block;font-size:16px;font-weight:500;line-height:1.6; }
+.notia-assessment-topics li span { display:block;font-size:14px;line-height:1.6;color:#55604e;margin-top:6px; }
+.notia-assessment-topics li button { flex-shrink:0;min-height:42px;padding:9px 14px;font-size:14px; }
+.notia-diagnostic-option { display:flex!important;align-items:center;gap:10px!important;margin:8px 0 20px;font-size:15px!important; }
+.notia-diagnostic-option input { width:19px;height:19px;accent-color:#596b3e; }
+.notia-diagnostic-progress { padding:20px 24px;background:#eaf0df;border:1px solid #a4b88a;border-radius:12px; }
+.notia-diagnostic-progress>div { display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:16px; }
+.notia-diagnostic-progress span { font-size:14px;color:#475739; }
+.notia-diagnostic-progress progress { width:100%;height:8px;accent-color:#596b3e;margin-top:12px; }
+.notia-diagnostic-progress p { font-size:14px;color:#475739;line-height:1.6;margin-top:8px; }
+.notia-study-history { font-size:14px;color:#55604e;background:#f3f6ed;padding:9px 12px;border-radius:8px;margin:14px 0 22px; }
+@media(max-width:700px){.notia-assessment-metrics{grid-template-columns:1fr;gap:12px}.notia-assessment-metrics>div{padding:20px}.notia-assessment-topics li{align-items:start;flex-wrap:wrap}.notia-mcq-options>button:not(.notia-secondary-action){padding:16px;gap:12px}}
+#study-question-title { scroll-margin-top:120px;outline:none; }
+.notia-study-conversation>.notia-study-message>.notia-study-math { font-size:19px; }
+/* Answer rows use the reference's open layout and coloured letter circles. */
+.notia-study-submitted .notia-study-math { font-size:20px; }
+.notia-study-math p,.notia-study-math li { line-height:1.8; }
+.notia-study-math p:has(.mfrac) { line-height:2.2; }
+.notia-study-conversation>.notia-study-message>.notia-study-math { font-size:18px; }
+.notia-mcq-options { display:grid;gap:12px;margin-top:22px; }
+.notia-mcq-options>button:not(.notia-secondary-action) { display:flex;align-items:flex-start;gap:18px;width:100%;min-height:60px;padding:10px 0;text-align:left;border:0;border-radius:0;background:transparent;color:#2d3529;font-size:18px; }
+.notia-mcq-options>button:hover:not(:disabled) { background:#f7f9f3; }
+.notia-mcq-options>button:disabled { opacity:1;cursor:default; }
+.notia-mcq-letter { display:inline-flex;justify-content:center;align-items:center;flex-shrink:0;width:36px;height:36px;border:1px solid #dce3d3;border-radius:50%;font-size:18px;line-height:1; }
+.notia-mcq-content { display:block;min-width:0;flex:1; }
+.notia-mcq-answer-heading { display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 14px;min-height:36px; }
+.notia-mcq-answer-heading>.notia-study-math { font-size:18px;line-height:1.8; }
+.notia-mcq-answer-heading .katex { font-size:1.06em; }
+.notia-mcq-answer-heading>strong { font-size:13px;font-weight:500;line-height:1.5; }
+.notia-mcq-correct .notia-mcq-letter { background:#11853c;border-color:#11853c;color:white; }
+.notia-mcq-wrong .notia-mcq-letter { background:#b7463c;border-color:#b7463c;color:white; }
+.notia-mcq-correct strong { color:#376428; }
+.notia-mcq-wrong strong { color:#92392f; }
+.notia-mcq-options>button:disabled:not(.notia-mcq-correct):not(.notia-mcq-wrong) { color:#7b8176; }
+.notia-mcq-explanation { display:block;margin-top:4px;color:#55604e;text-align:left; }
+.notia-mcq-explanation>.notia-study-math { font-size:16px;line-height:1.7; }
+.notia-mcq-explanation .katex-display { display:block;margin:4px 0;padding:4px 0;text-align:left; }
+.notia-mcq-explanation .katex-display>.katex { display:block;text-align:left; }
+.notia-mcq-explanation .katex { font-size:1.06em; }
+.notia-ai-subject-tabs { max-width:1000px;margin:0 auto 22px; }
+.notia-ai-subject-tabs .notia-page-tabs { margin-bottom:0; }
+.notia-topic-tabs { min-width:0;padding:20px;border:1px solid #ccd7c0;border-radius:14px;background:#fff; }
+.notia-topic-tabs-heading { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:14px; }
+.notia-topic-tabs-heading h2 { margin:0;font-size:19px; }
+.notia-topic-tabs-heading input { width:260px;max-width:100%;min-height:40px;padding:8px 12px;border:1px solid #c1cdb4;border-radius:8px;font-size:15px;background:#fff; }
+ .notia-topic-tabs-list { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0; }
+.notia-topic-tabs-list>[role=tab] { display:flex;align-items:baseline;gap:9px;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #d5dfcb;border-radius:8px;background:#fff;color:#2d3529;text-align:left;white-space:normal; }
+.notia-topic-tabs-list>[role=tab][aria-selected=true] { border-color:#718653;background:#edf2e4;box-shadow:inset 0 0 0 1px #718653; }
+.notia-topic-tabs-list>[role=tab]>span { flex-shrink:0;font-size:13px;font-weight:500;color:#55604e;line-height:1.6; }
+.notia-topic-tabs-list strong { font-size:15px;font-weight:500;line-height:1.6;overflow-wrap:anywhere; }
+.notia-topic-expand { margin-top:12px;min-height:40px;padding:7px 0;color:#475739;font-size:14px;text-decoration:underline;text-underline-offset:4px; }
+#study-topic-panel { display:grid;gap:24px;min-width:0; }
+@media(max-width:850px){.notia-topic-tabs-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.notia-topic-tabs{padding:16px}.notia-topic-tabs-heading label,.notia-topic-tabs-heading input{width:100%}.notia-topic-tabs-list{grid-template-columns:1fr}}
+.notia-marked-working { min-width:0; }
+.notia-marked-working>header h3 { margin:0 0 8px;font-size:21px; }
+.notia-marked-working>header p { margin:0 0 20px;color:#55604e;font-size:14px;line-height:1.7; }
+.notia-marked-body>ol { list-style:none;padding:0;margin:0;display:grid;gap:14px; }
+.notia-marked-step { padding:18px 20px;border:1px solid #d8dfd0;border-left:4px solid #a6b29a;border-radius:10px;background:#fafbf8; }
+.notia-marked-correct { border-color:#bed2b4;border-left-color:#477c36;background:#f3f9ef; }
+.notia-marked-incorrect { border-color:#e2bdb4;border-left-color:#b24939;background:#fff3ef; }
+.notia-marked-partial { border-color:#dfcea2;border-left-color:#a57a2b;background:#fff9eb; }
+.notia-marked-unclear { border-color:#d9cba5;border-left-color:#8e7950;background:#faf7ee; }
+.notia-marked-step-header { display:flex;align-items:start;justify-content:space-between;gap:14px;margin-bottom:12px; }
+.notia-marked-step-header>div { display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;min-width:0; }
+.notia-marked-step-header strong { font-weight:500;font-size:16px; }
+.notia-marked-status { font-size:13px;color:#55604e; }
+.notia-marked-incorrect .notia-marked-transcription { color:#913a2d; }
+.notia-marked-incorrect .notia-marked-status { color:#913a2d; }
+.notia-marked-correct .notia-marked-status { color:#37612b; }
+.notia-step-credit { flex-shrink:0;border:1px solid #ccd7c0;border-radius:7px;padding:4px 9px;background:#fff;color:#344526;font-size:14px;font-weight:500;white-space:nowrap; }
+.notia-marked-note { font-size:15px;color:#47513f;line-height:1.7;margin:12px 0 0; }
+.notia-marked-correction { padding:14px 16px;border:1px solid #c6d8bc;border-radius:8px;background:#fff;margin-top:14px;color:#344c29; }
+.notia-marked-correction>strong { font-size:14px;font-weight:500; }
+.notia-marked-total { padding:16px 0 0;font-size:16px;line-height:1.7;color:#475739; }
+.notia-marked-working .notia-study-math { font-size:17px; }
+.notia-marked-working .katex-display,.notia-marked-working .katex-display>.katex { text-align:left; }
+.notia-marked-working .katex-display { margin:12px 0;padding:8px 0; }
+@media(max-width:550px){.notia-marked-step{padding:16px}.notia-marked-step-header{flex-wrap:wrap}.notia-step-credit{margin-left:0}}
+
+.notia-marked-step-header .notia-study-math { font-size:16px; }
+.notia-marked-note .notia-study-math { font-size:15px; }
+
+/* Compact results: keep the score and actions visible; reveal detail on demand. */
+.notia-study-answer-reviewed { display:none; }
+.notia-study-feedback { padding:20px;margin-top:20px;background:#fff; }
+.notia-result-score { display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;border:1px solid #c5d4b8;border-radius:10px;background:#edf3e5;scroll-margin-top:100px; }
+.notia-result-score:focus { outline:2px solid #718653;outline-offset:3px; }
+.notia-result-score>div:last-child { display:grid;gap:4px;text-align:right;font-size:14px;color:#48573c; }
+.notia-result-marks { display:flex;align-items:baseline;gap:9px;margin-top:6px; }
+.notia-result-marks>strong { font-size:32px;line-height:1.2;font-weight:600;color:#2f4225; }
+.notia-result-marks small { font-size:20px;font-weight:400;color:#58654d; }
+.notia-result-marks>span { font-size:14px;color:#58654d; }
+.notia-result-percent { font-size:24px;font-weight:500;line-height:1.3; }
+.notia-result-incorrect { background:#fff3ef;border-color:#e2bdb4; }
+.notia-result-uncertain { background:#fff9eb;border-color:#dfcea2; }
+.notia-result-summary { margin:16px 0; }
+.notia-result-summary .notia-study-math { font-size:16px; }
+.notia-study-feedback>.notia-study-actions { margin:0 0 12px; }
+.notia-study-feedback>.notia-study-caption { margin:0 0 18px;font-size:13px; }
+.notia-result-disclosure { min-width:0;border:1px solid #d5dfcb;border-radius:9px;background:#fff;margin-top:10px; }
+.notia-result-disclosure>summary { display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;padding:14px 16px;cursor:pointer;list-style:none;color:#35432c;line-height:1.6; }
+.notia-result-disclosure>summary::-webkit-details-marker { display:none; }
+.notia-result-disclosure>summary::before { content:"›";display:inline-block;font-size:22px;line-height:1;transition:transform .15s; }
+.notia-result-disclosure[open]>summary::before { transform:rotate(90deg); }
+.notia-result-disclosure>summary>strong { font-size:16px;font-weight:500; }
+.notia-result-disclosure>summary>span { font-size:13px;color:#5b6752; }
+.notia-result-disclosure>summary:focus-visible { outline:2px solid #718653;outline-offset:2px;border-radius:8px; }
+.notia-marked-body { padding:0 14px 14px; }
+.notia-marked-caption { margin:0 0 12px;font-size:13px;color:#55604e;line-height:1.6; }
+.notia-marked-body>ol { gap:10px; }
+.notia-marked-step { padding:14px 16px; }
+.notia-marked-working .katex-display { margin:8px 0;padding:4px 0; }
+.notia-study-solution>ol { margin:0;padding:0 14px 14px;gap:10px; }
+.notia-study-solution>ol>li { padding:14px 16px;border-radius:8px; }
+.notia-study-solution .katex-display { margin:10px 0;padding:6px 0; }
+.notia-study-tutor>.notia-study-answer { margin:0;padding:0 16px 16px;border-top:0; }
+@media(max-width:550px){.notia-study-feedback{padding:14px}.notia-result-score{padding:16px}.notia-result-marks>strong{font-size:28px}}
+/* One workspace: subject tabs, a topic browser, and the practice area. */
+.notia-ai-page .notia-page-header,.notia-ai-page .notia-page-content { max-width:1120px;margin-left:auto;margin-right:auto; }
+.notia-ai-page .notia-page-header { padding-bottom:20px; }
+.notia-ai-page .notia-page-header h1 { font-size:36px;line-height:1.2; }
+.notia-ai-page .notia-page-description { margin-top:10px;font-size:17px; }
+.notia-ai-subject-tabs { max-width:none;margin:0 0 18px; }
+
+
+
+.notia-study-room { max-width:none;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start; }
+.notia-study-room>#study-topic-panel { gap:18px; }
+.notia-study-room>.notia-topic-tabs { margin:0;padding:0;border-radius:12px;overflow:hidden; }
+.notia-topic-tabs>summary { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 10px;list-style:none; }
+.notia-topic-tabs>summary::-webkit-details-marker { display:none; }
+.notia-topic-tabs>summary>strong { font-size:17px;font-weight:600; }
+.notia-topic-tabs>summary>span { font-size:12px;font-weight:400;color:#637057; }
+.notia-topic-browser { padding:4px 10px 10px; }
+.notia-topic-browser>label { margin:0 4px 12px; }
+.notia-topic-browser input { width:100%;min-width:0;min-height:40px;border:1px solid #c6d1bc;border-radius:7px;padding:8px 10px;background:#fafbf8;font-size:14px; }
+.notia-topic-filters { display:flex;gap:4px;margin:0 4px 10px; }
+.notia-topic-filters>button { padding:5px 7px;border-radius:5px;font-size:12px;line-height:1.5;white-space:nowrap;color:#637057; }
+.notia-topic-filters>button[aria-pressed=true] { background:#eaf0e2;color:#354a29;font-weight:500; }
+.notia-topic-tabs-list { display:flex;flex-direction:column;gap:4px;max-height:450px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 3px 2px 0; }
+.notia-topic-tabs-list>[role=tab] { align-items:start;gap:9px;border:0;border-radius:7px;min-height:48px;padding:10px;box-shadow:none;background:#fff; }
+.notia-topic-tabs-list>[role=tab]:hover { background:#f3f6ed; }
+.notia-topic-tabs-list>[role=tab][aria-selected=true] { background:#eaf0e2;box-shadow:inset 3px 0 #64794b;border:0; }
+.notia-topic-tabs-list>[role=tab]>.notia-topic-code { font-size:12px;line-height:1.8;min-width:24px;color:#6a775d; }
+.notia-topic-tabs-list>[role=tab]>.notia-topic-label { flex:1;min-width:0;white-space:normal; }
+.notia-topic-label strong { display:block;font-size:14px;font-weight:500;line-height:1.55; }
+.notia-topic-label small { display:block;margin-top:3px;color:#6b7563;font-size:11px;font-weight:400;line-height:1.4; }
+.notia-topic-check { color:#4c6b37;font-size:14px; }
+.notia-study-room .notia-study-setup { padding:22px;border-radius:12px; }
+.notia-study-setup h2 { margin-bottom:16px;font-size:21px; }
+.notia-selected-topic { margin:0 0 22px;padding:12px 14px;background:#f3f6ee;border-radius:8px;border:1px solid #e1e7d8; }
+.notia-selected-topic>span { display:block;font-size:12px;color:#647158;margin-bottom:3px; }
+.notia-selected-topic>strong { display:block;font-weight:500;font-size:16px;line-height:1.5; }
+.notia-study-field-label { display:block;font-size:13px;font-weight:500;color:#59664e;margin-bottom:8px; }
+.notia-study-modes { gap:8px;margin-bottom:20px; }
+.notia-study-modes button { padding:12px;border-radius:8px;gap:5px; }
+.notia-study-modes button[aria-pressed=true] { border:1px solid #718653;box-shadow:inset 0 0 0 1px #718653;padding:12px; }
+.notia-study-modes strong { font-size:15px; }
+.notia-study-modes span { font-size:12px;line-height:1.5; }
+.notia-format-field { margin-bottom:16px; }
+.notia-question-formats { margin:0;gap:6px; }
+.notia-question-formats>button { padding:7px 11px;font-size:13px;border-radius:7px; }
+.notia-study-setup .notia-diagnostic-option { font-size:14px;margin:12px 0 18px; }
+.notia-study-setup .notia-study-caption { font-size:12px;margin:12px 0 0; }
+.notia-study-setup>p.notia-study-caption { margin-bottom:14px; }
+.notia-study-setup>p:last-child { margin-bottom:0; }
+.notia-study-room .notia-assessment-overview { padding:18px 20px;border-radius:12px; }
+.notia-assessment-overview h2 { font-size:17px;margin-bottom:14px; }
+.notia-assessment-metrics { gap:12px; }
+.notia-assessment-metrics>div { padding:0;background:transparent;border:0; }
+.notia-assessment-metrics>div+div { border-left:1px solid #dce4d3;padding-left:16px; }
+.notia-assessment-metrics span { font-size:12px; }
+.notia-assessment-metrics strong { font-size:25px;line-height:1.4; }
+.notia-assessment-metrics small { font-size:11px; }
+.notia-assessment-overview>.notia-study-caption { font-size:12px;margin-top:12px; }
+@media(max-width:850px){.notia-study-room{grid-template-columns:235px minmax(0,1fr);gap:14px}.notia-study-modes{grid-template-columns:1fr}.notia-study-modes button{display:flex;align-items:center;justify-content:space-between;gap:12px}.notia-topic-filters>button{padding:5px;font-size:11px}.notia-study-room .notia-study-setup{padding:18px}}
+@media(max-width:650px){.notia-study-room{grid-template-columns:1fr}.notia-topic-tabs-list{max-height:200px}.notia-topic-tabs>summary{padding:12px 14px}.notia-topic-tabs>summary::after{content:"⌄"}.notia-topic-tabs>summary>span{margin-left:auto}.notia-ai-page .notia-page-header h1{font-size:30px}.notia-study-modes button{display:grid}.notia-study-modes{grid-template-columns:repeat(3,minmax(0,1fr))}.notia-assessment-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.notia-assessment-metrics>div+div{padding-left:10px}.notia-assessment-metrics strong{font-size:22px}}
+.notia-ai-page .notia-page-header { padding-top:104px;padding-bottom:16px; }
+.notia-ai-subject-tabs { margin-bottom:14px; }
+.notia-study-room .notia-study-setup { padding:20px; }
+.notia-selected-topic { margin-bottom:14px; }
+.notia-study-modes { margin-bottom:14px; }
+.notia-assessment-metrics>div { border-radius:0;gap:8px; }
+@media(max-width:650px){.notia-ai-page .notia-page-header{padding-top:100px}.notia-study-modes{grid-template-columns:1fr}.notia-study-modes button{display:flex;align-items:center;justify-content:space-between;gap:12px}.notia-study-modes span{max-width:55%;text-align:right}}
+/* The editor is white even when macOS prefers dark controls. Override both selection layers. */
+.notia-math-editor-field math-field { color-scheme:light;color:#293522;--selection-color:#23321e;--selection-background-color:#dbe7ca;--contains-highlight-background-color:#edf2e4;--contains-highlight-color:#435a32;--caret-color:#4f6839;--smart-fence-color:#435a32; }
+/* Single study card, with topic browsing kept in an on-demand dialog. */
+.notia-ai-page .notia-page-header,.notia-ai-page .notia-page-content { max-width:none; }
+.notia-study-room { display:block; }
+#study-topic-panel { padding:24px;border:1px solid #d7dfcf;border-radius:16px;background:#fff;gap:22px; }
+.notia-study-room .notia-study-setup { border:0;padding:0;background:transparent; }
+.notia-study-setup h2 { font-size:20px;margin-bottom:18px; }
+.notia-topic-selector { margin-bottom:22px;min-width:0; }
+.notia-choose-topic { display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;text-align:left;padding:14px 0;border-bottom:1px solid #dce4d5;background:transparent; }
+.notia-choose-topic>span:first-child { min-width:0; }
+.notia-choose-topic small { display:block;font-size:12px;color:#647158;margin-bottom:4px; }
+.notia-choose-topic strong { display:block;font-size:17px;font-weight:500;line-height:1.5; }
+.notia-choose-topic>span:last-child { flex-shrink:0;font-size:13px;color:#526741; }
+.notia-study-modes { display:flex;padding:4px;border-radius:9px;background:#f0f3eb;gap:4px;margin:0; }
+.notia-study-modes button,.notia-study-modes button[aria-pressed=true] { flex:1;display:block;text-align:center;padding:9px 10px;border:0;border-radius:6px;box-shadow:none;background:transparent; }
+.notia-study-modes button[aria-pressed=true] { background:#fff;box-shadow:0 1px 4px #263a191a;color:#3c5529; }
+.notia-study-modes strong { font-size:14px;font-weight:500; }
+.notia-mode-description { margin:8px 0 20px;color:#65715d;font-size:13px; }
+.notia-study-room .notia-study-conversation { padding:0;border:0;border-radius:0; }
+.notia-study-room .notia-assessment-overview { padding:18px 0 0;border:0;border-top:1px solid #e0e6d9;border-radius:0; }
+.notia-study-tutor { margin-top:0; }
+.notia-topic-dialog { width:min(620px,calc(100vw - 32px));max-height:min(80vh,760px);margin:auto;padding:22px;border:1px solid #d3ddc9;border-radius:16px;background:#fff;color:#2d3529;box-shadow:0 24px 80px #1d2d1933; }
+.notia-topic-dialog::backdrop { background:#23331d66;backdrop-filter:blur(3px); }
+.notia-topic-dialog>header { display:flex;align-items:start;justify-content:space-between;gap:20px;margin-bottom:16px; }
+.notia-topic-dialog h2 { margin:0;font-size:22px; }
+.notia-topic-dialog header p { margin:4px 0 0;font-size:13px;color:#65715d; }
+.notia-topic-dialog header>button { width:36px;height:36px;border:1px solid #d7dfcf;border-radius:8px;font-size:16px; }
+.notia-topic-dialog .notia-topic-browser { padding:0; }
+.notia-topic-dialog .notia-topic-tabs-list { max-height:46vh; }
+.notia-topic-dialog .notia-topic-label strong { font-size:15px; }
+.notia-topic-dialog .notia-topic-label small { font-size:12px; }
+.notia-topic-dialog .notia-topic-filters>button { font-size:13px;padding:6px 10px; }
+@media(max-width:650px){#study-topic-panel{padding:18px}.notia-choose-topic{flex-wrap:wrap}.notia-study-modes button,.notia-study-modes button[aria-pressed=true]{padding:9px 5px}.notia-study-modes strong{font-size:13px}.notia-topic-dialog{padding:18px}}
+.notia-ai-page { width:100%;min-width:0;align-self:stretch; }
+.notia-ai-page .nx-wrap { width:100%; }
+.notia-answer-parts { display:grid;gap:18px; }
+.notia-math-editor-compact math-field { min-height:64px;padding:12px 14px;font-size:23px; }
+.notia-math-symbols { margin-top:10px;border:1px solid #dce4d4;border-radius:8px;background:#fff; }
+.notia-study-room .notia-math-symbols>summary { padding:9px 12px;font-size:13px;color:#526741; }
+.notia-math-symbols>div { display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px; }
+.notia-math-symbols button { min-width:40px;min-height:38px;padding:6px 10px;border:1px solid #d5dfcb;border-radius:6px;background:#f8faf5;font-size:17px;color:#34492a; }
+/* Consistent type and row geometry across the card and its dialog. */
+.notia-ai-page,.notia-ai-page :is(button,input,textarea,summary) { font-family:var(--font-readable),sans-serif; }
+.notia-ai-page .notia-page>.nx-wrap { max-width:none;margin-inline:0; }
+.notia-study-setup h2 { margin-bottom:8px; }
+.notia-topic-selector { margin-bottom:18px; }
+.notia-choose-topic { padding:10px 0 14px; }
+.notia-choose-topic strong { font-size:18px;font-weight:500;letter-spacing:-.01em; }
+.notia-study-modes strong { font-size:15px;font-weight:500; }
+.notia-question-formats>button { font-size:14px; }
+.notia-topic-dialog .notia-topic-browser>label { margin:0 0 12px; }
+.notia-topic-dialog .notia-topic-filters { margin:0 0 12px; }
+.notia-topic-dialog .notia-topic-tabs-list { padding:0 4px 0 0;gap:4px; }
+.notia-topic-dialog .notia-topic-tabs-list>[role=tab] { flex-shrink:0;height:auto;min-height:52px;align-items:center;padding:12px; }
+.notia-topic-dialog .notia-topic-label strong { font-size:16px;font-weight:500;line-height:1.55; }
+.notia-topic-tabs-list>[role=tab]>.notia-topic-new { font-size:11px;line-height:1.6;padding:2px 7px;background:#f1f4ec;border-radius:5px;color:#647158; }
+/* Use the same full-width page gutters as Home, Courses, and Plan. */
+#main.spartan .notia-ai-page .notia-page>.nx-wrap,
+#main.spartan .notia-ai-page .notia-page-content,
+#main.spartan .notia-ai-page .notia-page-header { width:100%;max-width:none;margin-inline:0; }
+.notia-study-message>.notia-study-math { max-width:1000px; }
+#main.spartan .notia-study-modes { width:fit-content; }
+#main.spartan .notia-study-modes button { flex:none;min-width:140px; }
+@media(max-width:650px){#main.spartan .notia-study-modes{width:100%}#main.spartan .notia-study-modes button{flex:1;min-width:0}}
+
+.notia-answer-support { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:12px 16px;border:1px solid #dce4d4;border-radius:9px;background:#f8faf5;margin:16px 0; }
+.notia-study-room .notia-answer-support label { display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer; }
+.notia-answer-support input { width:17px;height:17px;accent-color:#596b3e; }
+.notia-answer-support p { margin:4px 0 0 27px;font-size:13px;line-height:1.5;color:#65715d; }
+.notia-dont-know { display:flex;align-items:center;flex-wrap:wrap;gap:12px; }
+.notia-dont-know>span { font-size:13px;color:#65715d; }
+.notia-assisted-label { font-size:14px;font-weight:500;color:#526741; }
+
+.notia-diagnostic-complete { border:1px solid #c7d7b7;border-radius:12px;padding:20px;background:#f1f6eb; }
+.notia-diagnostic-complete h2 { margin:0 0 8px;font-size:22px; }
+.notia-diagnostic-complete p { margin-bottom:12px; }
+.notia-previous-answer { border:1px solid #dce4d4;border-radius:9px;padding:0 16px;background:#f8faf5; }
+.notia-study-room .notia-previous-answer>summary { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-size:14px; }
+.notia-previous-answer summary>span { color:#526741; }
+.notia-previous-answer h3 { font-size:18px; }
+.notia-previous-answer ol { padding-left:20px; }
+.notia-question-diagram { width:min(100%,720px);margin:20px 0;padding:16px;border:1px solid #d8e1d0;border-radius:12px;background:#fff; }
+.notia-question-diagram svg { width:100%;height:auto;display:block;overflow:visible;font-family:var(--font-readable),sans-serif; }
+.notia-question-diagram text { fill:#35452c;font-size:15px;stroke:none;paint-order:stroke; }
+.notia-diagram-axes line { stroke:#718167;stroke-width:1.4; }
+.notia-diagram-axes .notia-diagram-grid { stroke:#e9eee4;stroke-width:1; }
+.notia-diagram-axes text { font-size:13px; }
+.notia-diagram-path polyline { stroke:#536f3e;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round; }
+.notia-diagram-arrow polyline { stroke:#536e87; }
+.notia-diagram-dashed polyline { stroke:#87947d;stroke-dasharray:6 5; }
+.notia-diagram-object ellipse { stroke:#536f3e;stroke-width:2; }
+.notia-question-diagram figcaption { font-size:14px;line-height:1.6;color:#59664f;margin-top:8px; }
+.notia-question-diagram figcaption>span { display:block;margin-top:4px;font-size:12px; }
+/* A focused reading width during a question, with full-width setup retained. */
+#main.spartan .notia-study-room.notia-study-active { width:100%;max-width:1080px;margin-inline:auto; }
+.notia-diagnostic-progress progress { display:block;width:100%;height:10px;appearance:none;-webkit-appearance:none;border:0;border-radius:999px;overflow:hidden;background:#e3eadb;color:#7b9160; }
+.notia-diagnostic-progress progress::-webkit-progress-bar { background:#e3eadb;border-radius:999px; }
+.notia-diagnostic-progress progress::-webkit-progress-value { background:#7b9160;border-radius:999px; }
+.notia-diagnostic-progress progress::-moz-progress-bar { background:#7b9160;border-radius:999px; }
+/* One aligned study column: heading, controls, setup and question share gutters. */
+#main.spartan .notia-ai-page .notia-page>.nx-wrap,
+#main.spartan .notia-ai-page .notia-page-content { max-width:1104px;width:100%;margin-inline:auto;padding-inline:24px; }
+#main.spartan .notia-ai-page .notia-page-header { padding-top:132px;padding-bottom:24px; }
+#main.spartan .notia-study-room.notia-study-active { max-width:none;margin:0; }
+.notia-study-navigation { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px; }
+.notia-study-navigation .notia-page-tabs,.notia-study-navigation .notia-ai-subject-tabs { margin:0; }
+#main.spartan .notia-ai-page .notia-page-tabs a { padding:9px 15px;min-height:40px; }
+#main.spartan .notia-ai-page #study-topic-panel { padding:28px;gap:22px; }
+.notia-study-settings { display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0; }
+.notia-study-settings:empty { display:none; }
+.notia-study-settings .notia-study-field-label { display:block;margin:0 0 9px;font-size:13px;font-weight:500; }
+.notia-study-settings .notia-mode-description { margin:8px 0 0; }
+#main.spartan .notia-study-settings :is(.notia-study-modes,.notia-question-formats) { width:100%;flex-wrap:nowrap; }
+#main.spartan .notia-study-settings :is(.notia-study-modes,.notia-question-formats) button { flex:1;min-width:0;padding:9px 10px;font-size:14px; }
+.notia-study-launch { display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:20px; }
+.notia-study-launch .notia-study-caption { margin:0;font-size:13px; }
+.notia-study-room .notia-assessment-overview { padding-top:22px; }
+.notia-study-room .notia-assessment-overview h2 { font-size:17px;margin:0 0 14px; }
+.notia-study-room .notia-assessment-metrics { gap:12px; }
+.notia-study-room .notia-assessment-metrics>div { padding:14px 16px;border:1px solid #dce4d4;border-radius:10px;background:#f8faf5;gap:5px; }
+.notia-study-room .notia-assessment-metrics strong { font-size:25px; }
+.notia-study-room .notia-assessment-metrics small { font-size:12px; }
+.notia-diagnostic-progress { background:#f6f8f1;border-color:#c7d4b8; }
+.notia-diagnostic-progress progress { height:12px;background:#d0dac3;border:1px solid #b7c6a8;color:#596f3f; }
+.notia-diagnostic-progress progress::-webkit-progress-bar { background:#d0dac3;border-radius:999px; }
+.notia-diagnostic-progress progress::-webkit-progress-value { background:#596f3f;border-radius:999px; }
+.notia-diagnostic-progress progress::-moz-progress-bar { background:#596f3f;border-radius:999px; }
+@media(max-width:950px){.notia-study-settings{grid-template-columns:1fr;gap:18px}}
+@media(max-width:650px){#main.spartan .notia-ai-page .notia-page>.nx-wrap,#main.spartan .notia-ai-page .notia-page-content{padding-inline:20px}#main.spartan .notia-ai-page #study-topic-panel{padding:20px}.notia-study-navigation{align-items:stretch;gap:12px}.notia-study-room .notia-assessment-metrics{grid-template-columns:1fr}.notia-study-room .notia-assessment-metrics>div{padding:12px 14px}.notia-study-launch{align-items:flex-start;flex-direction:column}}
+.notia-paper-length { margin:18px 0; }
+.notia-paper-length>span { display:block;font-size:13px;margin-bottom:8px; }
+.notia-paper-length>div { display:flex;flex-wrap:wrap;gap:8px; }
+.notia-paper-length button { padding:10px 14px;border:1px solid #cbd7bf;border-radius:9px;background:#fff;font-size:14px; }
+.notia-paper-length button[aria-pressed=true] { border-color:#637d48;background:#edf3e5;color:#344d25; }
+.notia-exam-workspace { display:grid;gap:20px; }
+.notia-exam-toolbar { display:flex;align-items:center;flex-wrap:wrap;gap:16px;font-size:14px;padding:14px 18px;border:1px solid #dce4d4;border-radius:12px;background:#fff; }
+.notia-exam-toolbar>span { margin-left:auto;color:#5d6b53; }
+.notia-exam-toolbar>strong { font-size:12px;border-radius:20px;padding:5px 10px;background:#edf3e5;color:#526d3d; }
+.notia-exam-instructions,.notia-exam-preview { padding:0 20px;border:1px solid #dce4d4;border-radius:12px;background:#fff; }
+.notia-exam-workspace summary { padding:14px 0;cursor:pointer;font-size:15px;font-weight:500; }
+.notia-exam-preview section { padding:16px 0;border-top:1px solid #e4e9dd; }
+.notia-exam-instructions>.notia-study-math { padding-bottom:16px;font-size:15px; }
+.notia-exam-question-nav { display:flex;flex-wrap:wrap;gap:7px; }
+.notia-exam-question-nav button { min-width:42px;height:40px;border:1px solid #cad7bd;border-radius:8px;background:#fff;font-size:14px; }
+.notia-exam-question-nav button[aria-current=step] { background:#596f3f;border-color:#596f3f;color:#fff; }
+.notia-exam-question { padding:28px;border:1px solid #d3dfc9;border-radius:14px;background:#fff; }
+.notia-exam-question h2 { font-size:22px;font-weight:600; }
+.notia-exam-question h2 small { display:block;margin-top:5px;font-size:14px;font-weight:400;color:#647158; }
+.notia-exam-question label { display:grid;gap:8px;font-size:15px; }
+.notia-exam-question textarea { padding:12px;border:1px solid #c9d7bd;border-radius:8px;background:#fff; }
+.notia-exam-question .notia-study-math { font-size:17px;line-height:1.8; }
+.notia-exam-answer-tools { display:flex;flex-wrap:wrap;gap:20px;margin:22px 0;padding:12px 16px;border:1px solid #dce4d4;border-radius:9px;background:#f8faf5; }
+.notia-exam-answer-tools label { display:flex;align-items:center;gap:9px;font-size:14px; }
+.notia-exam-answer-tools input { accent-color:#596f3f; }
+.notia-exam-choices { display:grid;gap:10px;margin:16px 0; }
+.notia-exam-choices button { display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;border:1px solid #d0ddc3;border-radius:9px;background:#fff; }
+.notia-exam-choices button[aria-pressed=true] { border:2px solid #637d48;background:#f0f5e8; }
+.notia-exam-upload { margin:18px 0;padding:14px;border:1px solid #dce4d4;border-radius:9px;font-size:13px!important; }
+.notia-exam-submit { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:20px;border:1px solid #d2dec7;border-radius:12px;background:#f6f9f1; }
+.notia-exam-submit p { font-size:13px;color:#617154;max-width:450px;margin-top:6px; }
+.notia-exam-score { display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px;border:1px solid #c4d4b4;border-radius:12px;background:#edf4e5; }
+.notia-exam-score>div { display:grid;gap:5px; }
+.notia-exam-score strong { font-size:30px;line-height:1.3; }
+.notia-exam-score span { font-size:14px;color:#536747; }
+.notia-exam-question-result { margin-top:20px;padding-top:20px;border-top:1px solid #dce4d4; }
+.notia-exam-question-result h3 { font-size:21px; }
+.notia-saved-papers { display:grid;gap:12px;margin-top:24px; }
+.notia-saved-papers>a { display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px;border:1px solid #d4dfc9;border-radius:12px;background:#fff; }
+.notia-saved-papers>a>div { display:grid;gap:6px; }
+.notia-saved-papers span { font-size:14px;color:#5d7050; }
+@media(max-width:650px){.notia-exam-question{padding:20px}.notia-exam-toolbar>span{margin-left:0}.notia-exam-submit{align-items:flex-start;flex-direction:column}.notia-exam-score{align-items:flex-start}.notia-saved-papers>a{align-items:flex-start;flex-direction:column}}
+.notia-study-priorities { margin-top:20px;padding:24px;border:1px solid #d7e0ce;border-radius:14px;background:#fff; }
+.notia-study-priorities>header { display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px; }
+.notia-study-priorities h2 { margin:0;font-size:20px; }
+.notia-study-priorities header p,.notia-study-priorities li p { margin:4px 0 0;font-size:13px;line-height:1.6;color:#637357; }
+.notia-study-priorities a { font-size:14px;font-weight:500;color:#4b6536; }
+.notia-study-priorities ul { margin:0;padding:0;list-style:none; }
+.notia-study-priorities li { display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:14px 0;border-top:1px solid #e4eadc; }
+.notia-study-priorities li strong { font-size:15px;font-weight:500; }
+.notia-study-priorities li>span { font-size:12px;padding:5px 9px;border-radius:6px;background:#f2f5ed;color:#5c704b; }
+.notia-study-priorities footer { display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #e4eadc;font-size:13px;color:#647657; }
+.notia-priorities-empty { font-size:14px;color:#647657;margin:14px 0; }
+@media(max-width:650px){.notia-study-priorities{padding:20px}.notia-study-priorities li{grid-template-columns:1fr auto}.notia-study-priorities li>div{grid-column:1/-1}}
+.notia-question-diagram .notia-diagram-label { font-size:14px;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round; }
+.notia-diagram-leader { stroke:#a4b29a;stroke-width:1; }
+.notia-exam-question-nav button[data-result=incorrect]:not([aria-current=step]) { color:#a34034;border-color:#e7beb4;background:#fff2ed; }
+.notia-exam-question-nav button[data-result=partial]:not([aria-current=step]) { color:#89651e;border-color:#e3d0a6;background:#fff8e8; }
+.notia-exam-question-nav button[data-result=correct]:not([aria-current=step]) { color:#3c6431;border-color:#c1d2b6;background:#eff6e9; }
+.notia-guided-help { padding:18px 20px;border:1px solid #d5dfcb;border-radius:12px;background:#f7f9f2;margin:20px 0; }
+.notia-guided-help>p { margin:0 0 14px;line-height:1.6; }
+.notia-guided-help h3 { font-size:16px;margin:18px 0 10px; }
+#main.spartan .notia-study-settings .notia-study-modes { flex-wrap:wrap; }
+#main.spartan .notia-study-settings .notia-study-modes button { flex:1 1 calc(50% - 4px); }
+.notia-result-guided>div:last-child { display:block;text-align:left; }
+.notia-result-guided strong { display:block;font-size:18px;font-weight:600; }
+.notia-result-guided p { margin:6px 0 0;font-size:14px; }
+.notia-review-content { margin-top:24px; }
+.notia-review-content>h3 { font-size:16px;font-weight:600;margin:0 0 12px; }
+.notia-review-footer { display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:24px;padding-top:20px;border-top:1px solid #dce4d3; }
+.notia-review-footer p { margin:0;color:#56664b;font-size:13px; }
+.notia-review-footer .notia-study-actions { margin:10px 0 0; }
+.notia-review-next { flex-shrink:0; }
+@media(max-width:600px){.notia-review-footer{align-items:stretch;flex-direction:column}.notia-review-next{width:100%;justify-content:center}}
+/* Clear action hierarchy: optional help, expandable review, then navigation. */
+.notia-guided-help { background:#f2f5ed;border:1px solid #becbb0;padding:20px; }
+.notia-guided-help>header { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px; }
+.notia-guided-help>header h3 { margin:0;font-size:16px;font-weight:600;color:#293a22; }
+.notia-guided-help>header>span { color:#526249;font-size:13px; }
+.notia-guided-controls { display:flex;flex-wrap:wrap;gap:10px; }
+.notia-guided-controls :is(button,a) { display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 16px;border:1px solid #8e9f7d;border-radius:8px;background:#fff;color:#2e4126;font-size:15px;font-weight:600;line-height:1.4;text-decoration:none;box-shadow:0 1px 2px #263a190d; }
+.notia-guided-controls :is(button,a):hover:not(:disabled) { background:#e7eedf;border-color:#596f43; }
+.notia-guided-controls .notia-help-solution { margin-left:0;background:#e3ead9;border-color:#8e9f7d; }
+.notia-study-room .notia-guided-controls button:disabled { opacity:1;color:#5e6857;background:#edf0e9;border-style:dashed;cursor:progress;box-shadow:none; }
+.notia-guided-reveal { padding:16px 0 0;scroll-margin-top:110px; }
+.notia-guided-help details .notia-guided-reveal { padding:0 16px 14px; }
+.notia-review-content>.notia-result-disclosure>summary,.notia-study-tutor>summary { background:#f5f7f1;border-radius:8px;padding:15px 18px;color:#293b21; }
+.notia-review-content>.notia-result-disclosure,.notia-study-tutor { border-color:#b4c3a4; }
+.notia-review-content>.notia-result-disclosure>summary:hover,.notia-study-tutor>summary:hover { background:#e8efdf; }
+.notia-review-content>.notia-result-disclosure>summary::before,.notia-study-tutor>summary::before { font-weight:600;color:#425b30; }
+.notia-review-footer { background:#f5f7f1;border:1px solid #d3ddc8;border-radius:10px;padding:18px 20px; }
+.notia-review-footer .notia-secondary-action { background:#fff;color:#2e4126;border:1px solid #8e9f7d;font-weight:600; }
+.notia-study-room .notia-review-next { background:#526738;color:#fff;border:1px solid #526738;font-weight:600;min-width:170px; }
+.notia-study-room .notia-review-next:hover:not(:disabled) { background:#3d5228;border-color:#3d5228; }
+.notia-study-room .notia-review-next:disabled { opacity:1;background:#e5e9e0;border-color:#c0c9b5;color:#55614b; }
+@media(max-width:600px){.notia-guided-controls{display:grid;grid-template-columns:1fr 1fr}.notia-guided-controls .notia-help-solution{grid-column:1/-1;margin-left:0}.notia-guided-help{padding:16px}.notia-review-footer{padding:16px}}
+.notia-selected-topic-summary { margin:8px 0 0;overflow-wrap:anywhere;color:#5e6c53;font-size:13px;line-height:1.5; }
+.notia-topic-dialog[open] { display:flex;flex-direction:column;overflow:hidden; }
+.notia-topic-dialog .notia-topic-browser { min-height:0;display:flex;flex-direction:column;overflow:hidden; }
+.notia-topic-dialog .notia-topic-multiselect { min-height:80px;max-height:35vh;overflow-y:auto;flex-shrink:1; }
+.notia-topic-selection-tools { display:flex;gap:8px;flex-wrap:wrap;margin:12px 0; }
+.notia-topic-selection-tools button { border:1px solid #b9c7aa;border-radius:7px;padding:7px 10px;background:#fff;color:#3b502d;font-size:13px;font-weight:500; }
+.notia-topic-selection-tools button[aria-pressed=true] { background:#e5eddc;border-color:#718653; }
+.notia-topic-selection-note { margin:0 0 10px;color:#5a6c4b;font-size:13px;line-height:1.5; }
+.notia-topic-dialog .notia-topic-option { display:flex;align-items:flex-start;gap:12px;padding:13px 12px;margin:0;border:1px solid transparent;border-radius:8px;cursor:pointer; }
+.notia-topic-option:hover { background:#f3f6ef; }
+.notia-topic-option[data-selected] { background:#edf3e5;border-color:#bacaa7; }
+.notia-topic-option input { width:18px;height:18px;margin:3px 0 0;accent-color:#596f3f;flex-shrink:0; }
+.notia-topic-option .notia-topic-code { padding-top:2px;min-width:30px; }
+.notia-topic-option .notia-topic-label { display:grid;gap:4px;flex:1;min-width:0; }
+.notia-topic-option .notia-topic-label strong { font-weight:500;line-height:1.5; }
+.notia-topic-dialog-footer { flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:16px;margin-top:12px;border-top:1px solid #dbe3d2;font-size:14px;color:#4c603b; }
+.notia-study-room .notia-topic-dialog-footer button { padding:10px 15px;font-size:14px; }
+.notia-difficulty-field { padding-top:6px;margin:0 0 18px; }
+.notia-difficulty-field .notia-study-field-label { display:block;margin-bottom:9px; }
+.notia-difficulty-field p { margin:8px 0 0;font-size:13px;color:#5b6c4e;line-height:1.5; }
+@media(max-width:600px){.notia-topic-dialog{max-height:90svh}.notia-topic-dialog .notia-topic-multiselect{max-height:32svh}.notia-topic-dialog-footer{gap:10px}.notia-difficulty-field .notia-question-formats{width:100%;display:flex}.notia-difficulty-field .notia-question-formats button{flex:1;padding-inline:8px}}
+
+/* Keep the divider below the complete selection, including wrapped summaries. */
+.notia-topic-selector { padding-bottom:16px;border-bottom:1px solid #dce4d5; }
+.notia-topic-selector .notia-choose-topic { border-bottom:0;padding-bottom:0; }
+.notia-topic-selector .notia-selected-topic-summary { padding:0; }
+.notia-study-diagram-action { margin:12px 0 20px; }
+/* Keep short inline equations such as x = −π/6 together when prose wraps. */
+.notia-study-math .katex:not(.katex-display > .katex) { display:inline-block;white-space:nowrap;max-width:100%; }

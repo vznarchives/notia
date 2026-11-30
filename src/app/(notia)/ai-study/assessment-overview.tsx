@@ -1,0 +1,5 @@
+import type { PracticeScore, StudyCourse } from "@/domain/ai-study";
+export function AssessmentOverview({course,score}:{course:StudyCourse|undefined;score:PracticeScore|undefined}){
+ const topics=course?.topics.filter(t=>t.confirmed) ?? [],assessed=topics.filter(t=>t.attempts>0).length;
+ return <section className="notia-assessment-overview" aria-label="Topic assessment overview"><h2>{course?.code} progress</h2><div className="notia-assessment-metrics"><div><span>Assessed</span><strong>{assessed} <small>/ {topics.length}</small></strong></div><div><span>Not assessed</span><strong>{topics.length-assessed}</strong></div><div><span>Practice score</span><strong>{score?.totalMarks ? `${Math.round(score.marks/score.totalMarks*100)}%` : "—"}</strong><small>{score?.totalMarks ? `${score.marks}/${score.totalMarks} marks · ${score.answers} ${score.answers===1 ? "answer" : "answers"}` : "Complete a scored answer to start"}</small></div></div><p className="notia-study-caption">Saved first attempts · Separate from course grades</p></section>;
+}

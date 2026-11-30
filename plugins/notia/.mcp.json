@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "notia": {
+      "type": "streamable-http",
+      "url": "https://notia-vzn.vercel.app/api/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
+            "defaultScopes": [
+              "learning"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

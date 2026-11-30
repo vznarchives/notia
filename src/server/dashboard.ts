@@ -1,3 +1,4 @@
+import { assessmentCompletionMarks } from "./assessment-completion";
 import { and, asc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import type { Db } from "@/db/create";
 import * as t from "@/db/schema";
@@ -92,15 +93,16 @@ export async function dashboardData(db: Db, userId: string, now = new Date()) {
     .from(t.plantGrowthEvents)
     .where(and(eq(t.plantGrowthEvents.userId, userId), gte(t.plantGrowthEvents.createdAt, since)));
   const today = isoDayInTz(now, tz);
+  const completedIds=new Set((await assessmentCompletionMarks(db,userId)).map(m=>m.assessmentId));
 
   const exams: { course: string; title: string; days: number | null }[] = [];
   const snapshot = [];
   for (const c of courses) {
     const g = await courseGrades(db, userId, c.id);
-    const next = g.model.assessments.find((a) => a.dueAt && a.dueAt.getTime() >= now.getTime() && !g.model.resultBy.has(a.id));
-    const tbaExam = g.model.assessments.find((a) => !a.dueAt && (a.kind === "final" || a.kind === "midterm") && !g.model.resultBy.has(a.id));
+    const next = g.model.assessments.find((a) => a.dueAt && a.dueAt.getTime() >= now.getTime() && !g.model.resultBy.has(a.id) && !completedIds.has(a.id));
+    const tbaExam = g.model.assessments.find((a) => !a.dueAt && (a.kind === "final" || a.kind === "midterm") && !g.model.resultBy.has(a.id) && !completedIds.has(a.id));
     for (const a of g.model.assessments) {
-      if ((a.kind !== "final" && a.kind !== "midterm") || g.model.resultBy.has(a.id)) continue;
+      if ((a.kind !== "final" && a.kind !== "midterm") || g.model.resultBy.has(a.id) || completedIds.has(a.id)) continue;
       if (a.dueAt && a.dueAt.getTime() < now.getTime()) continue;
       exams.push({ course: c.code, title: a.title, days: a.dueAt ? daysBetween(today, isoDayInTz(a.dueAt, tz)) : null });
     }

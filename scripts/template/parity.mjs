@@ -1,9 +1,14 @@
 // Parity for the static port: plain browser (no frozen clock needed: the port has no runtime animations),
 // scrolled to the original's recorded positions, compared with the remake's recorded screens and noise masks.
 import fs from "node:fs";
-import { chromium } from "/Users/saintxxx/.remake/node_modules/playwright/index.mjs";
-import { decode, pngToMask, compare, diffImage, strip } from "/Users/saintxxx/.remake/engine/lib/diff.mjs";
-const proj = "/Users/saintxxx/remakes/spartanai-framer-website";
+import os from "node:os";
+import path from "node:path";
+import { remakeFile, referenceProject } from "./remake-paths.mjs";
+const proj = referenceProject();
+const { chromium } = await import(remakeFile("node_modules/playwright/index.mjs"));
+const { decode, pngToMask, compare, diffImage, strip } = await import(remakeFile("engine/lib/diff.mjs"));
+const outputDir = path.join(os.tmpdir(), "port");
+fs.mkdirSync(outputDir, { recursive: true });
 const cfg = JSON.parse(fs.readFileSync(proj + "/remake/remake.json", "utf8"));
 const [url, vpName = "desktop", onlyArg] = process.argv.slice(2);
 const vp = cfg.viewports[vpName];
@@ -32,7 +37,7 @@ for (let i = 0; i < meta.targets.length; i++) {
   const B = decode(await page.screenshot({ animations: "disabled", caret: "hide" }));
   const mask = pngToMask(fs.readFileSync(`${dir}/${n}.noise.png`));
   const c = compare(A, B, mask);
-  fs.writeFileSync(`${process.env.TMPDIR}/port/parity-${vpName}-${n}.png`, strip(A, B, diffImage(B, c.diff, mask)));
+  fs.writeFileSync(path.join(outputDir, `parity-${vpName}-${n}.png`), strip(A, B, diffImage(B, c.diff, mask)));
   scores.push(`${i + 1}:${c.score.toFixed(1)}`);
 }
 console.log(`${vpName}: ${scores.join("  ")}`);

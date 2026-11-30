@@ -1,0 +1,4 @@
+import {notFound} from 'next/navigation';import {getDb} from '@/db/client';import {requireUser} from '@/server/auth';import {examPaperView} from '@/server/exam-papers';import {NxPage,PageHeader} from '@/notia/page-header';import {ExamPaperRoom} from './paper-room';import 'katex/dist/katex.min.css';import '../../study-room.css';
+export const maxDuration=300;
+export const metadata={title:'Mock exam paper'};
+export default async function ExamPaperPage({params}:{params:Promise<{id:string}>}){const user=await requireUser(),{id}=await params;let paper;try{paper=await examPaperView(await getDb(),user.id,id);}catch{notFound();}return <div className="notia-ai-page"><NxPage header={<PageHeader eyebrow={paper.courseCode} title={paper.title} context="Your saved mock exam paper."/>}><ExamPaperRoom initial={paper}/></NxPage></div>;}

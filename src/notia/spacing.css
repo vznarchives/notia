@@ -1,0 +1,96 @@
+/* Application spacing: use the same gutters and content rhythm on every route. */
+#main.spartan {
+  --notia-page-width: 1280px;
+  --notia-gutter: 32px;
+  --notia-card-padding: 24px;
+  --notia-header-top: 128px;
+  --notia-section-gap: 24px;
+}
+.nx {
+  padding: 0;
+  border-radius: 0;
+  background: #fafbf9;
+  min-width: 0;
+  font-family: var(--font-readable), var(--font-sans), sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  --muted-foreground: #526158;
+}
+.nx-panel-root { font-family: var(--font-readable), var(--font-sans), sans-serif; font-size: 16px; line-height: 1.6; }
+.nx :is(h1, h2, h3, h4) { text-wrap: pretty; }
+.nx h1 { font-family: var(--font-sans), sans-serif; }
+.nx :is(.font-light, .font-extralight) { font-weight: 400; }
+.nx [class*="text-[rgba(26,26,26,0."] { color: #526158; }
+.nx :is([class~="text-[11px]"], [class~="text-[12px]"], [class~="text-xs"]) { font-size: 13px; line-height: 1.5; }
+.nx :is([class~="text-[13px]"], [class~="text-[14px]"], [class~="text-sm"]) { font-size: 15px; line-height: 1.55; }
+.nx [class~="text-[15px]"] { font-size: 16px; line-height: 1.6; }
+.nx :is(.text-stone-400, .text-stone-500, .text-stone-600, .text-muted-foreground) { color: #526158; }
+.nx .nx-mono { font-family: var(--font-readable), sans-serif; font-weight: 500; text-transform: none; letter-spacing: .02em; }
+.nx .text-stone-400 { color: #5c6c62; }
+.nx [class*="tracking-[-0.02em]"] { letter-spacing: 0; }
+.nx-wrap {
+  max-width: var(--notia-page-width);
+  padding-inline: var(--notia-gutter);
+  min-width: 0;
+}
+.nx-panel {
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow-x: visible;
+}
+.notia-page-content, .notia-dashboard-content { padding-block: 0 64px; }
+.notia-page { min-height: 100svh; }
+.notia-page-header { padding-top: var(--notia-header-top); padding-bottom: 32px; }
+.notia-page-eyebrow { margin: 0 0 12px; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #6f7c76; }
+.notia-heading-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px; }
+.notia-heading-copy { min-width: 0; max-width: 760px; flex: 1 1 400px; }
+.notia-heading-copy h1 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; line-height: 1.2; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.notia-page-description { margin-top: 12px; max-width: 720px; font-size: 16px; line-height: 1.65; color: #66716d; }
+.notia-page-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.notia-page-actions > div { display: flex; flex-wrap: wrap; gap: 12px; }
+.notia-primary-action, .notia-secondary-action { min-height: 44px; padding: 10px 16px; border-radius: 8px; gap: 8px; line-height: 1.4; }
+.notia-primary-action { border: 1px solid #244c40; background: #244c40; color: #fff; }
+.notia-primary-action:hover { background: #183a30; }
+.notia-secondary-action { border: 1px solid #dce2de; background: #fff; color: #35453d; }
+.notia-secondary-action:hover { background: #f1f5f2; }
+.notia-page-tabs { margin: 0 0 24px; max-width: 100%; overflow-x: auto; padding: 1px; }
+.nx-card { border: 1px solid #e4e9e6; border-radius: 12px; }
+.nx :is(.nx-card.p-4, .nx-card.p-5, .nx-card.p-6) { padding: var(--notia-card-padding); }
+.nx :is(.px-5, .px-6) { padding-inline: var(--notia-card-padding); }
+.nx .nx-card > ul > li:not(.nx-card) { padding-block: 18px; }
+.nx :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]), select) { min-height: 40px; }
+.nx textarea { padding: 12px; line-height: 1.6; }
+.nx .nx-card > :is(h2, h3) { line-height: 1.4; }
+.notia-settings-group { padding: var(--notia-card-padding); }
+.notia-exam-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.notia-exam-strip span { border: 1px solid #e4e9e6; border-radius: 6px; padding: 7px 10px; background: #fff; font-size: 13px; color: #66716d; }
+.nx-card :is(details, form) { min-width: 0; }
+.nx :is(section, aside, form, fieldset) { min-width: 0; }
+.nx :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #5d8c74; outline-offset: 3px; }
+.np-workspace { max-width: var(--notia-page-width); padding-inline: var(--notia-gutter); padding-top: var(--notia-header-top); }
+@media (max-width: 700px) {
+  #main.spartan { --notia-gutter: 20px; --notia-card-padding: 20px; --notia-header-top: 104px; }
+  .notia-page-header { padding-bottom: 28px; }
+  .notia-heading-row { align-items: flex-start; gap: 20px; }
+  .notia-heading-copy { flex-basis: 100%; }
+  .notia-page-description { line-height: 1.6; }
+  .notia-page-content, .notia-dashboard-content { padding-bottom: 48px; }
+  .nx .nx-card > ul > li:not(.nx-card) { padding-block: 20px; }
+  .notia-page-actions { width: 100%; }
+}
+/* Keep secondary explanation out of the main reading path. */
+.notia-help { margin-top: 20px; padding: 0; border: 1px solid #e4e9e6; border-radius: 12px; background: #fff; }
+.notia-help > summary { padding: 18px 24px; cursor: pointer; font-size: 15px; font-weight: 500; }
+.notia-help > p, .notia-help > div { padding: 0 24px 24px; line-height: 1.7; color: #526158; }
+#main.spartan .framer-no1ell-container { position: relative !important; inset: auto !important; height: auto !important; min-height: 0 !important; z-index: 2 !important; width: 100% !important; }
+#main.spartan .framer-uug7ug { display: none !important; }
+.notia-simple-footer { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px var(--notia-gutter); border-top: 1px solid #e4e9e6; background: #fafbf9; color: #526158; font-family: var(--font-readable), sans-serif; font-size: 15px; }
+.notia-simple-footer > div, .notia-simple-footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+.notia-simple-footer strong { color: #202525; font-weight: 600; }
+.notia-simple-footer a:hover, .notia-simple-footer button:hover { text-decoration: underline; }
+@media (max-width: 700px) {
+ .notia-simple-footer { align-items: flex-start; flex-direction: column; gap: 16px; padding-block: 24px; }
+ .notia-simple-footer > div, .notia-simple-footer nav { gap: 16px; }
+}

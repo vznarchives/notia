@@ -6,6 +6,8 @@ only from real academic work.
 
 ## Run it
 
+For the transferred MacBook setup, current passcode sign-in, and data restoration notes, see [Local setup](docs/LOCAL-SETUP.md). The email/signup instructions below describe the earlier authentication implementation.
+
 ```bash
 npm install
 npm run dev          # http://localhost:3000

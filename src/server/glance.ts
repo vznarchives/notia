@@ -35,6 +35,7 @@ export interface GlanceActivity {
 /** Everything the study bento on the Dashboard shows. Saved records only; nothing is estimated or simulated. */
 export interface Glance {
   name: string;
+  timezone: string;
   goal: number;
   daily: { day: string; minutes: number }[];
   today: { minutes: number; sessions: number };
@@ -42,7 +43,7 @@ export interface Glance {
   weeks: { start: string; minutes: number }[];
   byCourse: { code: string; minutes: number }[];
   courses: GlanceCourse[];
-  attempts: { id: string; correct: boolean; hint: string; difficulty: number; topic: string; at: string }[];
+  attempts: { id: string; correct: boolean; hint: string; difficulty: number; topic: string; topicId: string; course: string; question: string | null; at: string }[];
   activity: GlanceActivity[];
   nextExam: {
     course: string;
@@ -72,9 +73,10 @@ export async function studyGlance(db: Db, userId: string, now = new Date()): Pro
   const [sessions, attemptRows, mistakes, results, growth, practice, overview, grades] = await Promise.all([
     db.select().from(t.studySessions).where(and(eq(t.studySessions.userId, userId), eq(t.studySessions.status, "completed"), gte(t.studySessions.startedAt, since182))),
     db
-      .select({ a: t.questionAttempts, title: t.syllabusTopics.title, code: t.syllabusTopics.code })
+      .select({ a: t.questionAttempts, title: t.syllabusTopics.title, code: t.syllabusTopics.code, courseId: t.syllabusTopics.courseId, question: t.practiceQuestions.prompt })
       .from(t.questionAttempts)
       .innerJoin(t.syllabusTopics, eq(t.questionAttempts.topicId, t.syllabusTopics.id))
+      .leftJoin(t.practiceQuestions, and(eq(t.questionAttempts.questionId,t.practiceQuestions.id),eq(t.practiceQuestions.userId,userId)))
       .where(eq(t.questionAttempts.userId, userId))
       .orderBy(desc(t.questionAttempts.attemptedAt))
       .limit(42),
@@ -166,6 +168,7 @@ export async function studyGlance(db: Db, userId: string, now = new Date()): Pro
 
   return {
     name: profile?.displayName ?? "Nadia",
+    timezone: tz,
     goal: profile?.dailyStudyMinutes ?? 120,
     daily,
     today: { minutes: todays.reduce((n, s) => n + s.focusedMinutes, 0), sessions: todays.length },
@@ -173,7 +176,7 @@ export async function studyGlance(db: Db, userId: string, now = new Date()): Pro
     weeks,
     byCourse,
     courses: glanceCourses,
-    attempts: attemptRows.reverse().map(({ a, title, code }) => ({ id: a.id, correct: a.correct, hint: a.hintLevel, difficulty: a.difficulty, topic: `${code ? `${code} ` : ""}${title}`, at: a.attemptedAt.toISOString() })),
+    attempts: attemptRows.reverse().map(({ a, title, code, courseId, question }) => ({ topicId: a.topicId, course: codeOf.get(courseId) ?? "Course", question, id: a.id, correct: a.correct, hint: a.hintLevel, difficulty: a.difficulty, topic: `${code ? `${code} ` : ""}${title}`, at: a.attemptedAt.toISOString() })),
     activity,
     nextExam: examCourse?.exam
       ? {

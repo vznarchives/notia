@@ -11,6 +11,7 @@ import type { CoverageState } from "@/domain/mastery";
 import { normalizePrefs, PREFS_COOKIE } from "@/domain/prefs";
 import type { CareResource } from "@/domain/rewards";
 import { requireUser, signInWithPasscode, signOut } from "@/server/auth";
+import { setAssessmentCompletion } from "@/server/assessment-completion";
 import * as grades from "@/server/grades";
 import * as gh from "@/server/greenhouse";
 import * as journal from "@/server/journal";
@@ -136,17 +137,24 @@ export async function topicSummaryAction(topicId: string) {
   return run(async ({ db, userId }) => {
     const [x] = await db.select().from(t.syllabusTopics).where(and(eq(t.syllabusTopics.id, topicId), eq(t.syllabusTopics.userId, userId)));
     if (!x) throw new Error("Topic not found");
-    const [[course], [cov], [m], [conf], [rev], openMistakes] = await Promise.all([
+    const [[course], [cov], [m], [conf], [rev], openMistakes, objectives, questions] = await Promise.all([
       db.select({ id: t.courses.id, code: t.courses.code }).from(t.courses).where(eq(t.courses.id, x.courseId)),
       db.select().from(t.topicCoverage).where(and(eq(t.topicCoverage.topicId, topicId), eq(t.topicCoverage.userId, userId))),
       db.select().from(t.topicMastery).where(and(eq(t.topicMastery.topicId, topicId), eq(t.topicMastery.userId, userId))),
       db.select().from(t.confidenceRatings).where(and(eq(t.confidenceRatings.topicId, topicId), eq(t.confidenceRatings.userId, userId))).orderBy(desc(t.confidenceRatings.createdAt)).limit(1),
       db.select().from(t.reviewSchedules).where(and(eq(t.reviewSchedules.topicId, topicId), eq(t.reviewSchedules.userId, userId))),
       db.$count(t.mistakeRecords, and(eq(t.mistakeRecords.userId, userId), eq(t.mistakeRecords.topicId, topicId), eq(t.mistakeRecords.resolved, false))),
+      db.select({id: t.syllabusTopics.id, title: t.syllabusTopics.title}).from(t.syllabusTopics).where(and(eq(t.syllabusTopics.userId, userId), eq(t.syllabusTopics.parentId, topicId), eq(t.syllabusTopics.level, "objective"))).orderBy(t.syllabusTopics.position),
+      db.select({id: t.practiceQuestions.id, prompt: t.practiceQuestions.prompt}).from(t.practiceQuestions).where(and(eq(t.practiceQuestions.userId,userId),eq(t.practiceQuestions.topicId,topicId),eq(t.practiceQuestions.origin,"outline_recommended"))),
     ]);
     return {
       id: x.id,
       label: `${x.code ? `${x.code} ` : ""}${x.title}`,
+      sourceRef: x.sourceRef,
+      scopeStatus: x.status,
+      week: x.week,
+      objectives,
+      questions,
       course: (course ?? null) as { id: string; code: string } | null,
       coverage: (cov?.state ?? "not_started") as CoverageState,
       confidence: (conf?.rating ?? null) as number | null,
@@ -170,6 +178,10 @@ export async function setPrerequisiteStatusAction(id: string, status: "confirmed
 }
 export async function addQuestionAction(topicId: string, prompt: string, difficulty: number) {
   return run(({ db, userId }) => syl.addPracticeQuestion(db, userId, topicId, prompt, difficulty).then((q) => ({ id: q.id })));
+}
+
+export async function setAssessmentCompletionAction(assessmentId: string, status: "done" | "missed" | null) {
+  return run(({db,userId}) => setAssessmentCompletion(db,userId,assessmentId,status), ["/courses", "/"]);
 }
 
 /* ─────────────── Grades ─────────────── */

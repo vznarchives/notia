@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { addTaskAction, rescheduleTaskAction, updateTaskAction } from "@/app/actions";
 import { addDays, formatDay } from "@/domain/dates";
 import { cn } from "@/lib/utils";
+import { DueDate } from "@/components/due-date";
 
 import type { PlanTask } from "@/server/plan-view";
 import { TopicButton } from "../topic-panel";
@@ -19,7 +20,7 @@ const small = "inline-flex h-9 items-center gap-1.5 rounded-[10px] border border
 
 /** Today's tasks as one ordered list. Each row: start, mark done, or open it to move, pin or edit. */
 /** `group`: show tasks under their course (Dashboard); numbers still give the overall priority order. `hideAdd`: no inline add row. */
-export function TodayList({ tasks, today, courses, group = false, hideAdd = false }: { tasks: PlanTask[]; today: string; courses: { id: string; code: string }[]; group?: boolean; hideAdd?: boolean }) {
+export function TodayList({ tasks, today, courses, group = false, hideAdd = false, prominentDates = false, enhancedControls = false }: { tasks: PlanTask[]; today: string; courses: { id: string; code: string }[]; group?: boolean; hideAdd?: boolean; prominentDates?: boolean; enhancedControls?:boolean }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const open = tasks.filter((t) => t.status === "planned");
@@ -41,7 +42,7 @@ export function TodayList({ tasks, today, courses, group = false, hideAdd = fals
     });
 
   return (
-    <div className="nx-card overflow-hidden">
+    <div className={cn("nx-card overflow-hidden", prominentDates && "notia-focus-tasks")}>
       <ol aria-label="Today's tasks, in order">
         {rowsOf(open, group).map(({ t, i, header }) => {
           if (header)
@@ -53,9 +54,9 @@ export function TodayList({ tasks, today, courses, group = false, hideAdd = fals
           const expanded = openId === t.id;
           return (
             <li key={t.id} className="border-b border-[var(--border)] last:border-b-0">
-              <div className="flex flex-wrap items-start gap-x-4 gap-y-3 px-5 py-4 md:flex-nowrap md:px-6">
-                <span className="nx-mono w-6 shrink-0 pt-1 text-[rgba(26,26,26,0.45)]">{String(i + 1).padStart(2, "0")}</span>
-                <div className="min-w-0 flex-1">
+              <div className={prominentDates ? "notia-focus-task" : "flex flex-wrap items-start gap-x-4 gap-y-3 px-5 py-4 md:flex-nowrap md:px-6"}>
+                {!prominentDates && <span className="nx-mono w-6 shrink-0 pt-1 text-[rgba(26,26,26,0.45)]">{String(i + 1).padStart(2, "0")}</span>}
+                <div className="notia-focus-task-copy min-w-0 flex-1">
                   <p className="text-[17px] font-medium leading-snug tracking-[-0.02em]">
                     {t.label}
                     {t.pinned && <Pin className="ml-1.5 inline h-3.5 w-3.5 align-[-1px] text-[rgba(26,26,26,0.5)]" aria-label="Pinned" />}
@@ -71,17 +72,20 @@ export function TodayList({ tasks, today, courses, group = false, hideAdd = fals
                     <span>· {t.durationMin} min</span>
                     {t.carried && <span>· carried over, no penalty</span>}
                   </p>
-                  {t.reason && <p className="mt-1.5 text-[14px] leading-relaxed text-[rgba(26,26,26,0.72)]">{t.reason.split(" · ")[0]}</p>}
+                  {t.reason && !(prominentDates && t.deadline) && <p className="mt-1.5 text-[14px] leading-relaxed text-[rgba(26,26,26,0.72)]">{t.reason.split(" · ")[0]}</p>}
                 </div>
-                <div className="flex w-full shrink-0 items-center gap-2 pl-10 md:w-auto md:pl-0">
+                {prominentDates && t.deadline && <DueDate deadline={t.deadline} today={today} />}
+                <div className={prominentDates ? "notia-focus-task-actions" : "flex w-full shrink-0 items-center gap-2 pl-10 md:w-auto md:pl-0"}>
                   <Link href={`/focus?task=${t.id}`} className="inline-flex h-9 items-center rounded-[10px] bg-[#1a1a1a] px-3.5 text-[13px] text-white hover:opacity-90">
                     Start
                   </Link>
                   <button type="button" className={small} disabled={pending} onClick={() => patch(t.id, { status: "done" }, "Marked done", { status: "planned" })} aria-label={`Mark “${t.title}” done`}>
                     <Check className="h-4 w-4" /> Done
                   </button>
+                  {enhancedControls && <button type="button" className={small} disabled={pending} onClick={()=>move(t.id,addDays(today,1))}>Tomorrow</button>}
+                  {enhancedControls && t.topicId && <Link href={`/ai-study?topic=${t.topicId}`} className={small}>Assess topic</Link>}
                   <button type="button" className={small} aria-expanded={expanded} aria-controls={`task-${t.id}`} onClick={() => setOpenId(expanded ? null : t.id)} aria-label={`More for “${t.title}”`}>
-                    <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && "rotate-180")} />
+                    <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && "rotate-180")} />{enhancedControls && "Move / edit"}
                   </button>
                 </div>
               </div>

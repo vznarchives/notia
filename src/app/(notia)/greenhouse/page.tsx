@@ -9,18 +9,19 @@ import { DISCOVERIES } from "@/domain/discoveries";
 import { ALL_SPECIES, STAGE_THRESHOLDS, STAGES, type PlantArt as Art } from "@/domain/greenhouse";
 import { PlantArt } from "@/components/plant-art";
 import { courseColor } from "@/lib/format";
-import { NxPage, PageHeader } from "@/notia/page-header";
+import { NxPage, NxTabs, PageHeader } from "@/notia/page-header";
 import { PlantButton } from "./plant-button";
 
 export const metadata = { title: "Conservatory" };
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * Conservatory: the plants growing now (one per course), the collection as a grid (plant a discovered
  * species for any course; every species' five stages one click away), recent growth and milestones.
  */
-export default async function ConservatoryPage() {
+export default async function ConservatoryPage({searchParams}:{searchParams:Promise<{view?:string}>}) {
+  const {view:requested}=await searchParams;
+  const view=["collection","activity"].includes(requested ?? "") ? requested! : "growing";
   const user = await requireUser();
   const db = await getDb();
   const [courses, zones, plants, events, achievements, sync] = await Promise.all([
@@ -49,12 +50,13 @@ export default async function ConservatoryPage() {
           big="Conservatory"
           eyebrow="Conservatory"
           title="Conservatory"
-          context={`${plural(growing.length, "plant")} growing, one per course · ${found.length} of ${DISCOVERIES.length} Anthuriums discovered. Plants grow only from real learning, never wilt, and never lose a stage.`}
+          context="Your learning, growing one course at a time. Plants never wilt or lose progress."
         />
       }
     >
-      <div className="space-y-8">
-        <section aria-labelledby="growing-h">
+      <div className="notia-plants-workspace"><div className="notia-plan-overview"><div><span>Growing now</span><strong>{growing.length}</strong><small>One plant per course</small></div><div><span>Species discovered</span><strong>{found.length} <small>/ {DISCOVERIES.length}</small></strong><small>Unlocked through learning</small></div><div><span>Milestones reached</span><strong>{got}</strong><small>Of {Object.keys(ACHIEVEMENTS).length} milestones</small></div></div>
+        <NxTabs label="Plant sections" active={view} tabs={[{key:"growing",label:"Growing now",href:"/greenhouse"},{key:"collection",label:"Collection",href:"/greenhouse?view=collection"},{key:"activity",label:"Growth & milestones",href:"/greenhouse?view=activity"}]}/>
+        {view==="growing" && <section aria-labelledby="growing-h">
           <h2 id="growing-h" className="mb-3 px-1 text-[20px] font-medium tracking-[-0.02em]">
             Growing now
           </h2>
@@ -63,7 +65,7 @@ export default async function ConservatoryPage() {
               const c = courses.find((x) => x.id === p.courseId);
               const last = p.stage >= STAGES.length - 1;
               return (
-                <li key={p.id} className="nx-card flex flex-col p-5">
+                <li key={p.id} className="nx-card notia-growing-plant">
                   <div className="grid h-44 place-items-end justify-center rounded-[16px] bg-[rgb(244,244,240)]">
                     <PlantArt art={p.art} stage={p.stage} id={`grow-${p.id}`} size={150} potColor={courseColor(c?.color).pot} title={`${p.name}, ${p.stageName}`} />
                   </div>
@@ -80,9 +82,9 @@ export default async function ConservatoryPage() {
             })}
             {!growing.length && <li className="nx-card px-6 py-6 text-[15px] text-[rgba(26,26,26,0.7)]">Plants appear here once you have a course.</li>}
           </ul>
-        </section>
+        </section>}
 
-        <section aria-labelledby="collection-h">
+        {view==="collection" && <section aria-labelledby="collection-h">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 px-1">
             <h2 id="collection-h" className="text-[20px] font-medium tracking-[-0.02em]">
               The collection · {found.length} of {DISCOVERIES.length}
@@ -96,7 +98,7 @@ export default async function ConservatoryPage() {
               const where = plantedFor(d.slug);
               const [n, goal] = d.progress(sync.counts);
               return (
-                <li key={d.slug} className="nx-card flex flex-col p-4">
+                <li key={d.slug} className="nx-card notia-collection-plant">
                   <div className={isFound ? "grid h-32 place-items-end justify-center" : "grid h-32 place-items-end justify-center opacity-30 grayscale"}>
                     {art && <PlantArt art={art} stage={isFound ? 3 : 1} id={`col-${d.slug}`} size={110} potColor="#9c7b62" title={d.scientificName} />}
                   </div>
@@ -124,9 +126,9 @@ export default async function ConservatoryPage() {
               );
             })}
           </ul>
-        </section>
+        </section>}
 
-        <div className="grid items-start gap-3 lg:grid-cols-2">
+        {view==="activity" && <div className="notia-plants-activity grid items-start gap-6 lg:grid-cols-2">
           <section aria-labelledby="growth-h" className="nx-card p-5">
             <h2 id="growth-h" className="text-[18px] font-medium tracking-[-0.02em]">
               Recent growth
@@ -167,7 +169,7 @@ export default async function ConservatoryPage() {
               })}
             </ul>
           </section>
-        </div>
+        </div>}
       </div>
     </NxPage>
   );

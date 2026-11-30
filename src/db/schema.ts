@@ -298,6 +298,14 @@ export const assessments = pgTable(
   (t) => [index("assessments_course_idx").on(t.courseId)],
 );
 
+/** Completion tracking is independent of scores and the grade calculator. */
+export const assessmentCompletion = pgTable("assessment_completion", {
+  assessmentId: uuid("assessment_id").primaryKey().references(() => assessments.id, { onDelete: "cascade" }),
+  userId: userId(),
+  status: text("status").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, () => [check("assessment_completion_status_ck", sql`status in ('done','missed')`)]);
+
 /** Which syllabus topics an assessment (usually an exam) covers. */
 export const assessmentTopics = pgTable(
   "assessment_topics",
@@ -737,4 +745,12 @@ export const connectionTokens = pgTable("connection_tokens", {
   resource: text("resource").notNull(), expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   refreshExpiresAt: timestamp("refresh_expires_at", { withTimezone: true }).notNull(),
   revokedAt: timestamp("revoked_at", { withTimezone: true }), createdAt: createdAt(),
+});
+
+/** Generated mock papers, drafts and grading remain separate from official assessments. */
+export const examPapers = pgTable("exam_papers", {
+ id:id(),userId:userId(),courseId:uuid("course_id").notNull().references(()=>courses.id,{onDelete:"cascade"}),
+ title:text("title").notNull(),status:text("status").notNull().default("draft"),durationMin:integer("duration_min").notNull(),totalMarks:integer("total_marks").notNull(),instructions:text("instructions").notNull(),
+ questions:jsonb("questions").notNull(),draftAnswers:jsonb("draft_answers").notNull().default({}),gradedAnswers:jsonb("graded_answers").notNull().default({}),
+ practiceExamId:uuid("practice_exam_id").references(()=>practiceExams.id,{onDelete:"set null"}),createdAt:createdAt(),submittedAt:timestamp("submitted_at",{withTimezone:true}),
 });

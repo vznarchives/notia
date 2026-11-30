@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Geist_Mono, Inter } from "next/font/google";
+import { DM_Sans, Cormorant_Garamond, Geist_Mono, Inter } from "next/font/google";
 import { cookies } from "next/headers";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,6 +8,7 @@ import "./globals.css";
 
 // Inter for text and display (tight tracking), Geist Mono for labels and numbers.
 const body = Inter({ variable: "--font-sans", subsets: ["latin"], weight: ["300", "400", "500", "600"] });
+const readable = DM_Sans({ variable: "--font-readable", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "500", "600"] });
 // Engraved serif used only by Immersive mode headings.
 const display = Cormorant_Garamond({ variable: "--font-display", subsets: ["latin"], weight: ["500", "600"] });
@@ -40,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang="en"
       {...attrs}
       style={prefsToVars(prefs) as React.CSSProperties}
-      className={`${body.variable} ${mono.variable} ${display.variable} h-full antialiased`}
+      className={`${body.variable} ${readable.variable} ${mono.variable} ${display.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full">

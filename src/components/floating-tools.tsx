@@ -76,7 +76,7 @@ export function FloatingTools({ docked = true }: { docked?: boolean }) {
     { key: "calc", label: "Scientific calculator", icon: Calculator },
     { key: "notes", label: "Quick notes", icon: NotebookPen },
     { key: "timer", label: "Focus timer", icon: Timer },
-    { key: "ai", label: "AI study assistant", icon: Bot },
+    { key: "ai", label: "Study assistant", icon: Bot },
   ];
 
   return (
@@ -152,11 +152,8 @@ export function FloatingTools({ docked = true }: { docked?: boolean }) {
           )}
           {tool === "ai" && (
             <div className="space-y-3 p-4 text-sm">
-              <p>The AI study assistant isn&apos;t connected yet.</p>
-              <p className="text-muted-foreground">
-                It will explain concepts, give hints without spoiling answers and write practice questions, all clearly labelled as AI-generated. It needs an
-                API key on the server (Phase 2). Nothing here pretends to be the assistant in the meantime.
-              </p>
+              <p>Practise your syllabus with diagnostics, topic reviews, and exam-style questions.</p>
+              <Link href="/ai-study" className="notia-primary-action inline-flex" onClick={() => setTool(null)}>Open Study</Link>
             </div>
           )}
         </section>

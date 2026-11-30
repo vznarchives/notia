@@ -6,30 +6,17 @@ import { usePrefs } from "@/components/prefs-provider";
 import { NotiaFooter } from "@/template/notia-footer";
 import { NotiaShell } from "./shell";
 
-/** Labels with a short form for tablet widths, where seven full labels would run under "Start Study". */
-const label = (long: string, short?: string) =>
-  short ? (
-    <>
-      <span className="nl-long">{long}</span>
-      <span className="nl-short" aria-hidden>
-        {short}
-      </span>
-    </>
-  ) : (
-    long
-  );
 const NAV = [
-  { label: label("Dashboard", "Home"), href: "/" },
-  { label: label("My Courses", "Courses"), href: "/courses" },
-  { label: label("Study Plan", "Plan"), href: "/plan" },
-  { label: label("Learning Progress", "Progress"), href: "/progress" },
-  { label: "Grades", href: "/grades" },
-  { label: label("Conservatory", "Plants"), href: "/greenhouse" },
-  { label: "Settings", href: "/settings" },
+  { label:"Home",href:"/" },
+  { label:"Courses",href:"/courses" },
+  { label:"Study",href:"/ai-study" },
+  { label:"Plan",href:"/plan" },
+  { label:"Progress",href:"/progress" },
 ];
+const SECONDARY=[{label:"Grades",href:"/grades"},{label:"Plants",href:"/greenhouse"},{label:"Settings",href:"/settings"}];
 
 const isActive = (path: string, href: string) =>
-  href === "/" ? path === "/" : href === "/progress" ? ["/progress", "/practice", "/archive"].some((p) => path.startsWith(p)) : path.startsWith(href);
+  href === "/" ? path === "/" : href === "/progress" ? ["/progress", "/practice", "/archive"].some((p) => path.startsWith(p)) : href === "/courses" ? path.startsWith("/courses") || path.startsWith("/grades") : href === "/ai-study" ? path.startsWith("/ai-study") || path.startsWith("/focus") : path.startsWith(href);
 
 /** The template's page frame with Notia's navigation and the halftone Notia footer. */
 export function NotiaFrame({ children }: { children: React.ReactNode }) {
@@ -46,7 +33,8 @@ export function NotiaFrame({ children }: { children: React.ReactNode }) {
   return (
     <NotiaShell
       nav={NAV.map((n) => ({ ...n, active: isActive(path, n.href) }))}
-      cta={{ label: <span className="nl-cta">Start Study</span>, href: "/focus" }}
+      secondary={SECONDARY.map(n=>({...n,active:path.startsWith(n.href)}))}
+      cta={{ label: "Start focus", href: "/focus" }}
       menuOpen={menuOpen}
       onMenu={() => setMenu({ open: !menuOpen, path })}
       footer={<NotiaFooter quiet={prefs.reducedMotion || prefs.focusOverride} />}

@@ -1,6 +1,11 @@
 import "@/template/spartan.css";
 import "@/template/isolation.css";
 import "@/notia/notia.css";
+import "@/notia/spacing.css";
+import "./progress/progress.css";
+import "@/notia/theme.css";
+import "@/notia/workspaces.css";
+import "@/notia/controls.css";
 import { LearningRefresh } from "@/components/learning-refresh";
 import { FloatingTools } from "@/components/floating-tools";
 import { PrefsProvider } from "@/components/prefs-provider";

@@ -25,7 +25,7 @@ export function AuthForm() {
               Your courses, syllabus, grades and study plan in one calm place. Coverage and mastery are kept apart, grades are calculated honestly, and a small Anthurium collection grows only from real learning.
             </p>
           </div>
-          <form action={action} className="space-y-4 rounded-[20px] bg-card p-7">
+          <form action={action} className="space-y-4 rounded-xl border border-border bg-card p-6 sm:p-8">
             <h2 className="text-2xl font-medium tracking-[-0.035em]">Welcome back</h2>
             <div className="space-y-1.5">
               <Label htmlFor="passcode">Passcode</Label>

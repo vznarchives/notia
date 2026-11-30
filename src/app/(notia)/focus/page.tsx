@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { StudyWorkspaceTabs } from "@/notia/workspace-tabs";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import * as t from "@/db/schema";
@@ -63,6 +65,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
         />
       }
     >
+      <StudyWorkspaceTabs active="focus"/>
       <FocusMode
         task={task ? { id: task.id, title: task.title, reason: task.reason, durationMin: task.durationMin, kind: task.kind } : null}
         course={course ? { id: course.id, code: course.code } : null}
@@ -91,11 +94,13 @@ async function ChooseFocus({ userId, tz }: { userId: string; tz: string }) {
 
   return (
     <NxPage
-      header={<PageHeader eyebrow="Focus" title="What to focus on" context={open.length ? `Start today's first task, or pick any topic. ${open.length} task${open.length === 1 ? "" : "s"} open today.` : "Nothing open today. You can still focus on any topic you like."} />}
+      header={<PageHeader eyebrow="Focus" title="Choose your next focus" context={open.length ? `Choose one task to begin. ${open.length} task${open.length === 1 ? "" : "s"} open today.` : "Choose a topic to practise."} />}
     >
-      <div className="mx-auto max-w-4xl space-y-6">
+      <StudyWorkspaceTabs active="focus"/>
+      <div className="space-y-6">
         <ResumeBanner />
-        {open.length > 0 && <TodayList tasks={items} today={today} courses={courses.map((c) => ({ id: c.id, code: c.code }))} hideAdd />}
+        {open.length > 0 && <TodayList tasks={open.slice(0,1)} today={today} courses={courses.map((c) => ({ id: c.id, code: c.code }))} hideAdd prominentDates />}
+        {open.length>1 && <Link href="/plan" className="notia-secondary-action inline-flex">See all {open.length} tasks in Plan →</Link>}
         <section aria-labelledby="any-topic" className="nx-card p-5 md:p-6">
           <h2 id="any-topic" className="mb-3 text-[18px] font-medium tracking-[-0.02em]">
             Focus on any topic

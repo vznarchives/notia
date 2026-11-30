@@ -1,9 +1,9 @@
 /* eslint-disable */
 // @ts-nocheck -- derived from the verbatim template port (src/template/shell.tsx); only content is swapped. Regenerate with scripts/template/notia-content.mjs.
-import Link from "next/link";
+import { AppNavigation } from "./app-navigation";
 import type { NotiaNavItem } from "./types";
 
-export function NotiaShell({ children, footer, nav, cta, menuOpen = false, onMenu }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; cta: { label: React.ReactNode; href: string }; menuOpen?: boolean; onMenu?: () => void }) {
+export function NotiaShell({ children, footer, nav, secondary = [], cta, menuOpen = false, onMenu }: { children?: React.ReactNode; footer?: React.ReactNode; nav: NotiaNavItem[]; secondary?: NotiaNavItem[]; cta: { label: React.ReactNode; href: string }; menuOpen?: boolean; onMenu?: () => void }) {
   return (
     <div className="framer-Z8hVM framer-u3qn7x" data-layout-template="true" style={{"minHeight":"100vh","width":"auto"}}>
       <div className="framer-1g21kgg-container">
@@ -26,77 +26,7 @@ export function NotiaShell({ children, footer, nav, cta, menuOpen = false, onMen
       <div className="framer-no1ell-container">
         {footer}
       </div>
-      <div className="ssr-variant hidden-z9ppoh">
-        <div className="framer-1qu0ub1-container" data-framer-appear-id="1qu0ub1" style={{"opacity":"1","transform":"none"}}>
-          <div className="framer-TFhzF framer-PrkU3 framer-b2MlG framer-1fa40hx framer-v-1fa40hx" data-border="true" data-framer-name="Desktop" style={{"--border-bottom-width":"1px","--border-color":"var(--token-4a25c684-3670-4b2a-bae7-5c23bcc7c2d3, rgba(26, 26, 26, 0.1))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","backgroundColor":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}}>
-            <div className="framer-189xs7a">
-              <a className="framer-bgd74x framer-12kasyw" data-border="true" href="/" data-framer-page-link-current="true" style={{"--border-bottom-width":"6px","--border-color":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","--border-left-width":"6px","--border-right-width":"6px","--border-style":"solid","--border-top-width":"6px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}} />
-            </div>
-            <div className="framer-1gkesmg">
-              {nav.map((n) => (
-              <Link key={n.href} className="framer-1dk65z8 framer-12kasyw" href={n.href} aria-current={n.active ? "page" : undefined} style={{ opacity: n.active ? 1 : 0.65 }}>
-                <div className="framer-zfahbv" data-framer-component-type="RichTextContainer" style={{"--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
-                  <p className="framer-text framer-styles-preset-g3iomj" data-styles-preset="rpFaT2gyu" dir="auto">
-                    {n.label}
-                  </p>
-                </div>
-              </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="ssr-variant hidden-u3qn7x hidden-17qhrii">
-        <div className="framer-1qu0ub1-container" data-framer-appear-id="1qu0ub1" style={{"opacity":"1","transform":"none"}}>
-          <div className={`framer-TFhzF framer-PrkU3 framer-b2MlG framer-1fa40hx ${menuOpen ? "framer-v-16di32a" : "framer-v-1gsheem"}`} data-border="true" data-framer-name="Phone" style={{"--border-bottom-width":"1px","--border-color":"var(--token-4a25c684-3670-4b2a-bae7-5c23bcc7c2d3, rgba(26, 26, 26, 0.1))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","backgroundColor":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","width":"100%","borderBottomLeftRadius":"20px","borderBottomRightRadius":"20px","borderTopLeftRadius":"20px","borderTopRightRadius":"20px"}}>
-            <div className="framer-189xs7a">
-              <a className="framer-bgd74x framer-12kasyw" data-border="true" href="/" data-framer-page-link-current="true" style={{"--border-bottom-width":"6px","--border-color":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","--border-left-width":"6px","--border-right-width":"6px","--border-style":"solid","--border-top-width":"6px","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}} />
-              <div className="framer-1i2hyxe" data-highlight="true" tabIndex={0} role="button" aria-expanded={menuOpen} aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={onMenu} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onMenu?.(); } }}>
-                <div className="framer-1b2dvdv" style={{ transform: menuOpen ? "rotate(45deg)" : undefined, transition: "transform 200ms ease, top 200ms ease", "backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}} />
-                <div className="framer-1m9k4ub" style={{ transform: menuOpen ? "rotate(-45deg)" : undefined, transition: "transform 200ms ease, top 200ms ease", "backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(26, 26, 26))","borderBottomLeftRadius":"100px","borderBottomRightRadius":"100px","borderTopLeftRadius":"100px","borderTopRightRadius":"100px"}} />
-              </div>
-            </div>
-            {menuOpen && (
-              <div className="framer-1gkesmg">
-                {nav.map((n) => (
-                  <Link key={n.href} onClick={onMenu} className="framer-1dk65z8 framer-12kasyw" href={n.href} aria-current={n.active ? "page" : undefined} style={{ opacity: n.active ? 1 : 0.65 }}>
-                <div className="framer-zfahbv" data-framer-component-type="RichTextContainer" style={{"--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
-                  <p className="framer-text framer-styles-preset-g3iomj" data-styles-preset="rpFaT2gyu" dir="auto">
-                    {n.label}
-                  </p>
-                </div>
-              </Link>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="framer-1ord3gc-container hidden-z9ppoh" data-framer-appear-id="1ord3gc" style={{"opacity":"1","transform":"none"}}>
-        <a className="framer-vm9ze framer-Za4l6 framer-PrkU3 framer-1wpq3gf framer-v-1owf9ff framer-1ygsj5w" data-framer-name="Primary small" data-border="true" href={cta.href} style={{"--border-bottom-width":"1px","--border-color":"var(--token-4a25c684-3670-4b2a-bae7-5c23bcc7c2d3, rgba(26, 26, 26, 0.1))","--border-left-width":"1px","--border-right-width":"1px","--border-style":"solid","--border-top-width":"1px","backgroundColor":"var(--token-7bbf4f4d-a8fb-4fe0-a164-a8cf2fd0048a, rgb(255, 255, 255))","width":"100%","borderBottomLeftRadius":"12px","borderBottomRightRadius":"12px","borderTopLeftRadius":"12px","borderTopRightRadius":"12px"}}>
-          <div className="framer-1emdssz" style={{"backgroundColor":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","borderBottomLeftRadius":"10px","borderBottomRightRadius":"10px","borderTopLeftRadius":"10px","borderTopRightRadius":"10px"}}>
-            <div className="framer-x5l8-container" style={{"filter":"contrast(2) invert(0.95)","WebkitFilter":"contrast(2) invert(0.95)"}}>
-              <div className="framer-B37bi framer-935gnt framer-v-935gnt" data-framer-name="Animation 1" data-highlight="true" style={{"height":"100%","width":"100%"}}>
-                <div data-framer-component-type="SVG" parentsize="0" _constraints="[object Object]" rotation="0" shadows="" className="framer-10351p9" aria-hidden="true" style={{"imageRendering":"pixelated","flexShrink":"0"}}>
-                  <div className="svgContainer" style={{"width":"100%","height":"100%","aspectRatio":"inherit"}}>
-                    <svg style={{"width":"100%","height":"100%","overflow":"visible"}}>
-                      <use href="#svg751288301_9575" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="framer-yk1t5j" style={{"borderBottomLeftRadius":"14px","borderBottomRightRadius":"14px","borderTopLeftRadius":"14px","borderTopRightRadius":"14px"}}>
-            <div className="framer-1xuhufw" data-framer-component-type="RichTextContainer" style={{"--extracted-r6o4lv":"var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31))","--framer-link-text-color":"rgb(0, 153, 255)","--framer-link-text-decoration":"underline","transform":"none"}}>
-              <p className="framer-text framer-styles-preset-g3iomj" data-styles-preset="rpFaT2gyu" dir="auto" style={{"--framer-text-color":"var(--extracted-r6o4lv, var(--token-2ddcea38-bb42-4986-8e36-4a45eb0c9596, rgb(31, 31, 31)))"}}>
-                {cta.label}
-              </p>
-            </div>
-          </div>
-        </a>
-      </div>
-      <div className="framer-uug7ug" data-framer-name="Spacer" />
+      <AppNavigation nav={nav} secondary={secondary} cta={cta} menuOpen={menuOpen} onMenu={onMenu}/>
     </div>
   );
 }

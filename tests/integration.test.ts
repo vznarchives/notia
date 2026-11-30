@@ -40,11 +40,11 @@ describe("Fall 2026 import", () => {
     const prereqs = await db.select().from(t.topicPrerequisites).where(eq(t.topicPrerequisites.userId, userId));
     expect(prereqs.every((p) => p.status === "ai_proposed" || p.status === "suggested_prerequisite")).toBe(true);
 
-    // never fabricate MATH final dates
+    // Dates now come from the user-provided confirmed exam schedule.
     const finals = await db.select().from(t.assessments).where(and(eq(t.assessments.userId, userId), eq(t.assessments.kind, "final")));
     const byTitle = finals.map((f) => ({ src: f.sourceRef, due: f.dueAt, status: f.dateStatus }));
-    expect(byTitle.filter((f) => f.due === null && f.status === "tba")).toHaveLength(2);
-    expect(byTitle.filter((f) => f.due !== null)).toHaveLength(1);
+    expect(byTitle.every((f) => f.due !== null && f.status === "confirmed")).toBe(true);
+    expect(finals.map(f => f.dueAt?.toISOString()).sort()).toEqual(["2026-12-10T00:00:00.000Z", "2026-12-12T00:00:00.000Z", "2026-12-19T00:00:00.000Z"]);
   });
 
   it("marks topics from weeks already taught as Introduced (from the schedule), later ones Not started", async () => {

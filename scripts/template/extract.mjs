@@ -1,6 +1,7 @@
 // Extract a subtree from the remake's SSR HTML (all breakpoints) and convert it to exact JSX.
 import fs from "node:fs";
-import { parse } from "/Users/saintxxx/.remake/node_modules/parse5/dist/index.js";
+import { remakeFile } from "./remake-paths.mjs";
+const { parse } = await import(remakeFile("node_modules/parse5/dist/index.js"));
 const [src, selClass, outFile, compName, slotClass, extra = ""] = process.argv.slice(2);
 // extra slots: "class=prop,class=prop" → that element keeps its own tag and classes, its contents become {prop}
 const SLOTS = Object.fromEntries(extra.split(",").filter(Boolean).map((x) => x.split("=")));
