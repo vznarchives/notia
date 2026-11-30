@@ -1,6 +1,6 @@
 # Local setup on this MacBook
 
-Run commands from `/Users/nadiamorhakim/Documents/ChatGPT/notia` (macOS currently resolves its physical name as `Notia`). Node 24.12.0 and npm 11.6.2 were used; `.node-version` records the tested Node version.
+Run commands from your local Notia repository directory. Node 24.12.0 and npm 11.6.2 were used; `.node-version` records the tested Node version.
 
 ```sh
 npm ci
@@ -11,7 +11,7 @@ Open http://localhost:3217/login and use the existing passcode. The `.claude/lau
 
 ## Environment and data
 
-The transferred, Git-ignored `.env.local` already contains `NOTIA_PASSCODE_HASH` and `AUTH_SECRET`. Keep both intact. The current app uses passcode-only sign-in; the original README's email/signup instructions are historical. No model API key is needed.
+Keep `.env.local` private and Git-ignored. Configure `NOTIA_PASSCODE_HASH` and `AUTH_SECRET` locally; never commit their values. The current app uses passcode-only sign-in; the original README's email/signup instructions are historical. No model API key is needed.
 
 No `DATABASE_URL`, `POSTGRES_URL`, or Supabase storage credentials are configured locally. The app therefore uses embedded Postgres in `.data/pglite`, applies local migrations automatically, and saves uploaded materials under `.data/materials`. This does not contact the hosted database. `/api/health` reports the database mode and availability.
 
@@ -20,7 +20,7 @@ No `DATABASE_URL`, `POSTGRES_URL`, or Supabase storage credentials are configure
 ## Machine-specific paths
 
 - Core app assets, database migrations and material storage resolve relative to the project; no old home-directory path is needed.
-- The historical Fall 2026 source folder defaults to `/Volumes/kitty bunny/Kitty/Study/01 Fall 2026`. It is not mounted here. The transcribed syllabus import still works, but original source files are unavailable. Set `NOTIA_COURSE_ROOT` in `.env.local` to the copied course folder if available, then restart. Original provenance in `fall2026-data.ts` is preserved; this setting does not rewrite document paths already saved in a database.
+- The Fall 2026 course source folder may not be present on other machines. The transcribed syllabus import still works, but original source files are unavailable. Set `NOTIA_COURSE_ROOT` in `.env.local` to the copied course folder if available, then restart. Original provenance in `fall2026-data.ts` is preserved; this setting does not rewrite document paths already saved in a database.
 - `scripts/template/extract.mjs` and `parity.mjs` are optional development tools. They require the separate Remake installation, which was not transferred. Export `NOTIA_REMAKE_ROOT` (defaults to `~/.remake`) and, for parity, `NOTIA_TEMPLATE_PROJECT` pointing to the Spartan reference project. These standalone scripts read shell environment variables, not `.env.local`. They now report missing resources without relying on the previous MacBook's home directory. These resources are unnecessary to run Notia.
 - `NOTIA_PUBLIC_URL` is intentionally unset locally. Regular study features work; OAuth discovery requires a canonical origin. Use a separate local/test configuration if testing OAuth later. The live ChatGPT plugin configuration is unchanged.
 
@@ -37,7 +37,7 @@ Initial checks passed: 126 tests, TypeScript, lint (four pre-existing warnings),
 
 ## AI study room
 
-Open `/ai-study` for diagnostic questions, individual topic reviews, or multi-part final-exam-style practice. Only confirmed syllabus topics are offered; exam mode also requires an examinable topic. These are original AI questions, not official exams. Questions use KaTeX for readable maths, with worked solutions separated into numbered steps. A visual MathLive equation editor supports fractions, roots, powers, and matrices, with optional working notes. Subject tabs switch between courses. Searchable topic tabs within each subject show full titles and assessment status, as compact wrapping tabs with keyboard navigation. Search covers every topic, and Show all topics expands the full list without horizontal clipping. Answers also accept one JPG/PNG/WebP/PDF attachment up to 3 MB. Uploaded working is sent to the configured provider for feedback, with an answer readback for review; the raw file is not retained by Notia. After feedback, choose **Save to my progress** to record the attempt. Hinted practice is distinguished from independent work, partial answers need review, and uncertain grades cannot update mastery. This does not edit official assessment grades.
+Open `/ai-study` for diagnostic questions, individual topic reviews, or multi-part final-exam-style practice. Only confirmed syllabus topics are offered; exam mode also requires an examinable topic. These are original AI questions, not official exams. Questions use KaTeX for readable maths, with worked solutions separated into numbered steps. A visual MathLive equation editor supports fractions, roots, powers, and matrices, with optional working notes. Subject tabs switch between courses. Searchable topic tabs within each subject show full titles and assessment status, as compact wrapping tabs with keyboard navigation. Search covers every topic, and Show all topics expands the full list without horizontal clipping. Answers also accept one JPG/PNG/WebP/PDF attachment up to 3 MB. Uploaded working is sent to the configured provider for feedback, with an answer readback for review; the raw file is not retained by Notia. Eligible scored first attempts are saved automatically after feedback. Guided practice, uncertain results and retries do not contribute to scored progress. Hinted practice is distinguished from independent work, partial answers need review, and uncertain grades cannot update mastery. This does not edit official assessment grades.
 
 Configure one server-only credential in the ignored `.env.local` file:
 
@@ -52,7 +52,7 @@ AI quality depends on the provider; feedback should be reviewed before saving. W
 
 AI Study shows assessed/unassessed topics for the selected subject and the accumulated marks from saved, scored AI answers. This score is separate from mastery and official results. A diagnostic defaults to unassessed topics and avoids revisiting a topic during that run. Question counters and topic history make the distinction visible; the run itself is held in the current page.
 
-Choose mixed questions, written answers, or multiple choice. MCQs provide four choices and show correct/incorrect feedback immediately after the first selection; choices lock after feedback. Save the result to keep it in assessment history, then use Next question. Saved learning records now retain optional practice marks and total marks; older records without marks remain intact and do not enter the accumulated-score denominator.
+Choose mixed questions, written answers, or multiple choice. MCQs provide four choices and show correct/incorrect feedback immediately after the first selection; choices lock after feedback. Eligible scored first attempts save automatically; use Next question when ready. Saved learning records now retain optional practice marks and total marks; older records without marks remain intact and do not enter the accumulated-score denominator.
 
 PHYS 204's course and progress views group the 40 existing topics into physics categories derived from the Fall 2026 outline. This is a display grouping: original topic IDs, source references, and saved academic records are preserved. Settings and plant categories use dedicated sections, and official midterm/final score cards use the same grade-saving actions as the assessment table.
 
